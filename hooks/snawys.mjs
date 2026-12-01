@@ -39,8 +39,6 @@ const FLAG_NAME = '.snawys-law-active';
 const RULES_FILE = ['rules', 'answering.md'];
 const LAW_FILE = ['skills', 'snawys-law', 'SKILL.md'];
 const LINT_FILE = ['scripts', 'snawys_lint.py'];
-const VAULT_RULES_FILE = ['rules', 'vault.md'];
-const VAULT_PLACEHOLDER = '{{VAULT}}';
 const NO_PROJECTS = 'none yet';
 
 const hooksDir = dirname(fileURLToPath(import.meta.url));
@@ -81,7 +79,6 @@ function sessionIdFrom(payload) {
 }
 
 function vaultText(cwd) {
-  const rules = pluginFile(VAULT_RULES_FILE).replace(VAULT_PLACEHOLDER, vaultDir);
   const projects = readProjects();
   const names = projects.map((project) => project.name).join(', ') || NO_PROJECTS;
   const match = projectForCwd(projects, cwd);
@@ -89,7 +86,7 @@ function vaultText(cwd) {
   const matchText = hasMatch
     ? `\nThis session's project: ${match.name}. Its Read_First:\n\n${match.note}\n`
     : `\nNo vault project lists the working folder ${cwd}.\n`;
-  return `\n${rules}\nVault projects: ${names}.\n${matchText}`;
+  return `\nVault: ${vaultDir}. Projects: ${names}.\n${matchText}`;
 }
 
 function sessionText(payload) {

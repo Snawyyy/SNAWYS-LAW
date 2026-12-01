@@ -11,9 +11,10 @@ Claude Code plugin that enforces Snawy's Law.
   commands, read before overwrite, scripts that stop on failure, a review
   before every commit, plain commits without attribution, short lists and PR
   descriptions.
-- `SessionStart` and `SubagentStart` hooks inject the vault rules: project
-  rules, notes and lessons live in one Obsidian vault (`~/Vault`, or
-  `SNAWYS_VAULT`), one folder per project under `Projects/`. The hook matches
+- `SessionStart` and `SubagentStart` hooks inject the skill, whose vault
+  section says project rules, notes and lessons live in one Obsidian vault
+  (`~/Vault`, or `SNAWYS_VAULT`), one folder per project under `Projects/`.
+  The hook matches
   the working folder against the `folders:` frontmatter of each project's
   `Read_First.md` and injects the matching one.
 - `vault` MCP server (`mcp/vault-server.mjs`, no packages) gives Claude
