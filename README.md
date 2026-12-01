@@ -1,30 +1,42 @@
 # snawys_law
 
-Claude Code plugin that enforces Snawy's Law.
+Codex skill and Claude Code plugin that enforce Snawy's Law.
 
-- `UserPromptSubmit` hook injects the answering rules and the multi-part
-  work rule into every turn: a prompt asking for several changes in different
-  parts of the code goes into the built-in todo list with `TaskCreate` first,
-  then one task at a time, each followed by a one-line "done" message. The
-  same hook injects the workflow rules: the task loop (say it, read, list,
-  ask, start), branches from a fresh main branch, dedicated tools over shell
-  commands, read before overwrite, scripts that stop on failure, a review
-  before every commit, plain commits without attribution, short lists and PR
-  descriptions.
-- `SessionStart` and `SubagentStart` hooks inject the skill, whose vault
-  section says project rules, notes and lessons live in one Obsidian vault
-  (`~/Vault`, or `SNAWYS_VAULT`), one folder per project under `Projects/`.
-  The hook matches
-  the working folder against the `folders:` frontmatter of each project's
-  `Read_First.md` and injects the matching one.
+## Codex
+
+Install `skills/snawys-law` in the Codex skills directory. Codex loads the
+rules automatically for C and C++ work.
+
+```bash
+cp -R skills/snawys-law "${CODEX_HOME:-$HOME/.codex}/skills/snawys-law"
+```
+
+Install the general answering and multi-part work rules as always-on Codex
+instructions:
+
+```bash
+cp codex/AGENTS.md "${CODEX_HOME:-$HOME/.codex}/AGENTS.md"
+```
+
+The Codex skill provides agent-level enforcement. The Claude plugin below
+keeps its product-specific prompt and post-edit hooks.
+
+## Claude Code
+
+- `SessionStart` hook injects the answering and work rules once per session
+  (again after a clear or a compaction), and `SubagentStart` hands the same
+  rules to each agent. They are not repeated on every prompt: that cost
+  context and attention for no gain.
+- The same hooks inject the skill, whose vault section says project rules,
+  notes and lessons live in one Obsidian vault (`~/Vault`, or
+  `SNAWYS_VAULT`), one folder per project under `Projects/`. The hook
+  matches the working folder against the `folders:` frontmatter of each
+  project's `Read_First.md` and injects the matching one.
 - `vault` MCP server (`mcp/vault-server.mjs`, no packages) gives Claude
   tools to work the vault: list projects and notes, read a note, a section
   or its outline, search every project, find backlinks, create a note,
   append under a heading, replace text. Paths cannot leave the vault.
-- `PostToolUse` hook lints every C/C++ file written or edited and exits 2 on
-  a violation, so Claude has to fix it.
-- `snawys-law` skill carries the full design rules for Claude to read while
-  writing code.
+- `snawys-law` skill carries the vault rules and the C++ design rules.
 
 ## Install
 
@@ -39,12 +51,7 @@ Or as a marketplace, from a clone of this repo:
 /plugin install snawys_law@snawys-law
 ```
 
-## Windows and Linux
-
-Every hook runs through `hooks/snawys.mjs`, so the only hard requirement is
-`node`, which Claude Code already ships on. The linter needs Python and the
-launcher differs per platform, so `snawys.mjs` probes `py -3`, then `python3`,
-then `python`, and stays silent if none of them exist.
+## Statusline
 
 Statusline badge (green when the plugin is live in this session, red when it
 is not), in `settings.json`:
@@ -63,5 +70,4 @@ Set `SNAWYS_LAW_STATUSLINE=0` to hide it.
 ```bash
 node hooks/snawys.mjs --self-test
 node mcp/vault-server.mjs --self-test
-python3 scripts/snawys_lint.py --self-test   # py -3 on Windows
 ```

@@ -1,19 +1,15 @@
 #!/usr/bin/env node
 // Cross-platform hook entry point for the snawys_law plugin.
 //
-// One node process replaces bash + cat + jq + a hardcoded python3, so the same
-// hooks.json works on Windows and on Linux. Node is guaranteed: Claude Code
-// runs on it. Python is only needed for the linter, and the interpreter name
-// differs per platform, so it is probed instead of assumed.
+// One node process replaces bash + cat + jq, so the same hooks.json works on
+// Windows and on Linux. Node is guaranteed: Claude Code runs on it.
 //
 //   node snawys.mjs law           print the answering rules
-//   node snawys.mjs session-start stamp the session flag, print rules + law
+//   node snawys.mjs session-start stamp the session flag, print the rules
 //   node snawys.mjs subagent      same text, wrapped for SubagentStart
-//   node snawys.mjs lint          hand the PostToolUse payload to the linter
 //   node snawys.mjs statusline    print the badge
 //   node snawys.mjs --self-test   check the checkable parts
 
-import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, lstatSync, openSync, readSync, closeSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
@@ -30,15 +26,9 @@ const STAMP_MAX_BYTES = 64;
 const BADGE_ON = '\u001b[38;5;71m[SNAWYS LAW]\u001b[0m';
 const BADGE_OFF = '\u001b[38;5;131m[SNAWYS LAW: OFF]\u001b[0m';
 const STATUSLINE_DISABLED = '0';
-const LINT_MISSING_EXIT = 0;
-// cmd.exe and the Windows App Execution Alias both report a missing program
-// this way; node itself only reports spawn errors for the alias case.
-const WINDOWS_COMMAND_NOT_FOUND = 9009;
-const PYTHON_CANDIDATES = [['py', '-3'], ['python3'], ['python']];
 const FLAG_NAME = '.snawys-law-active';
 const RULES_FILE = ['rules', 'answering.md'];
 const LAW_FILE = ['skills', 'snawys-law', 'SKILL.md'];
-const LINT_FILE = ['scripts', 'snawys_lint.py'];
 const NO_PROJECTS = 'none yet';
 
 const hooksDir = dirname(fileURLToPath(import.meta.url));
@@ -89,6 +79,10 @@ function vaultText(cwd) {
   return `\nVault: ${vaultDir}. Projects: ${names}.\n${matchText}`;
 }
 
+function lawText() {
+  return pluginFile(RULES_FILE) + pluginFile(LAW_FILE);
+}
+
 function sessionText(payload) {
   return lawText() + vaultText(payloadField(payload, 'cwd'));
 }
@@ -112,27 +106,6 @@ function readStamp() {
   } finally {
     closeSync(handle);
   }
-}
-
-function lawText() {
-  return pluginFile(RULES_FILE) + pluginFile(LAW_FILE);
-}
-
-function runLint(payload) {
-  const script = join(pluginRoot, ...LINT_FILE);
-  for (const [command, ...args] of PYTHON_CANDIDATES) {
-    const result = spawnSync(command, [...args, script], { input: payload, encoding: 'utf8' });
-    const interpreterMissing =
-      result.error !== undefined || result.status === WINDOWS_COMMAND_NOT_FOUND;
-    if (interpreterMissing) {
-      continue;
-    }
-    process.stdout.write(result.stdout || '');
-    process.stderr.write(result.stderr || '');
-    return result.status ?? LINT_MISSING_EXIT;
-  }
-  // No python anywhere: stay quiet rather than fail every Write and Edit.
-  return LINT_MISSING_EXIT;
 }
 
 function selfTest() {
@@ -167,9 +140,6 @@ async function main() {
     return 0;
   }
   const payload = await readStdin();
-  if (command === 'lint') {
-    return runLint(payload);
-  }
   if (command === 'session-start') {
     const session = sessionIdFrom(payload);
     if (session) {
