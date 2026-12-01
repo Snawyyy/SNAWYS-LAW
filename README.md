@@ -11,6 +11,11 @@ Claude Code plugin that enforces Snawy's Law.
   commands, read before overwrite, scripts that stop on failure, a review
   before every commit, plain commits without attribution, short lists and PR
   descriptions.
+- `SessionStart` and `SubagentStart` hooks inject the vault rules: project
+  rules, notes and lessons live in one Obsidian vault (`~/Vault`, or
+  `SNAWYS_VAULT`), one folder per project under `Projects/`. The hook matches
+  the working folder against the `folders:` frontmatter of each project's
+  `Read_First.md` and injects the matching one.
 - `PostToolUse` hook lints every C/C++ file written or edited and exits 2 on
   a violation, so Claude has to fix it.
 - `snawys-law` skill carries the full design rules for Claude to read while

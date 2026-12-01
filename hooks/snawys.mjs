@@ -16,9 +16,12 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, lstatSync, openSync, readSync, closeSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert';
+import {
+  vaultDir, readProjects, projectForCwd, frontmatterFolders,
+} from '../lib/vault.mjs';
 
 const UNSAFE_ID_CHARS = /[^A-Za-z0-9-]/g;
 // Some Windows shells prepend a UTF-8 BOM when they pipe; JSON.parse chokes on it.
@@ -36,6 +39,9 @@ const FLAG_NAME = '.snawys-law-active';
 const RULES_FILE = ['rules', 'answering.md'];
 const LAW_FILE = ['skills', 'snawys-law', 'SKILL.md'];
 const LINT_FILE = ['scripts', 'snawys_lint.py'];
+const VAULT_RULES_FILE = ['rules', 'vault.md'];
+const VAULT_PLACEHOLDER = '{{VAULT}}';
+const NO_PROJECTS = 'none yet';
 
 const hooksDir = dirname(fileURLToPath(import.meta.url));
 const pluginRoot = process.env.CLAUDE_PLUGIN_ROOT || dirname(hooksDir);
@@ -58,16 +64,36 @@ async function readStdin() {
   return Buffer.concat(chunks).toString('utf8').replace(LEADING_BOM, '');
 }
 
-// Session ids land in a file that a statusline renders on every keystroke, so
-// anything that is not id-shaped is stripped rather than trusted.
-function sessionIdFrom(payload) {
+function payloadField(payload, name) {
   try {
-    const id = JSON.parse(payload).session_id;
-    const isUsable = typeof id === 'string';
-    return isUsable ? id.replace(UNSAFE_ID_CHARS, '') : '';
+    const value = JSON.parse(payload)[name];
+    const isString = typeof value === 'string';
+    return isString ? value : '';
   } catch {
     return '';
   }
+}
+
+// Session ids land in a file that a statusline renders on every keystroke, so
+// anything that is not id-shaped is stripped rather than trusted.
+function sessionIdFrom(payload) {
+  return payloadField(payload, 'session_id').replace(UNSAFE_ID_CHARS, '');
+}
+
+function vaultText(cwd) {
+  const rules = pluginFile(VAULT_RULES_FILE).replace(VAULT_PLACEHOLDER, vaultDir);
+  const projects = readProjects();
+  const names = projects.map((project) => project.name).join(', ') || NO_PROJECTS;
+  const match = projectForCwd(projects, cwd);
+  const hasMatch = match !== null;
+  const matchText = hasMatch
+    ? `\nThis session's project: ${match.name}. Its Read_First:\n\n${match.note}\n`
+    : `\nNo vault project lists the working folder ${cwd}.\n`;
+  return `\n${rules}\nVault projects: ${names}.\n${matchText}`;
+}
+
+function sessionText(payload) {
+  return lawText() + vaultText(payloadField(payload, 'cwd'));
 }
 
 function readStamp() {
@@ -118,6 +144,18 @@ function selfTest() {
   assert.equal(sessionIdFrom('not json'), '');
   assert.equal(sessionIdFrom('{"session_id":42}'), '');
   assert.ok(lawText().length > 0, 'law text is readable');
+  const note = '---\nfolders:\n  - "C:\\\\a b"\n  - /srv/x\nother: 1\n---\n# x';
+  assert.deepEqual(frontmatterFolders(note), ['C:\\\\a b', '/srv/x']);
+  assert.deepEqual(frontmatterFolders('# no frontmatter'), []);
+  const root = resolve('/srv/x');
+  const projects = [
+    { name: 'outer', folders: [root] },
+    { name: 'inner', folders: [join(root, 'sub')] },
+  ];
+  assert.equal(projectForCwd(projects, join(root, 'sub', 'deep')).name, 'inner');
+  assert.equal(projectForCwd(projects, root).name, 'outer');
+  assert.equal(projectForCwd(projects, resolve('/srv/xy')), null);
+  assert.equal(projectForCwd(projects, ''), null);
   console.log('self-test passed');
   return 0;
 }
@@ -140,14 +178,14 @@ async function main() {
     if (session) {
       writeFileSync(flagPath, session);
     }
-    process.stdout.write(lawText());
+    process.stdout.write(sessionText(payload));
     return 0;
   }
   if (command === 'subagent') {
     const envelope = {
       hookSpecificOutput: {
         hookEventName: 'SubagentStart',
-        additionalContext: lawText(),
+        additionalContext: sessionText(payload),
       },
     };
     process.stdout.write(JSON.stringify(envelope));
