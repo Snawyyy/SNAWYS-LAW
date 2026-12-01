@@ -99,6 +99,10 @@ checked returns - is on you; the linter cannot see it.
 - Write as you go: a new rule, decision, finding, path or root cause goes in
   the right note when it happens, dated. A lesson another project could use
   goes in `Lessons/<topic>.md`, linking the project it came from.
+- The vault is a local git repo with no remote. When the user says "done",
+  commit the vault: `git -C <vault> add -A`, then one commit with a plain
+  subject that says what changed in the notes, straight on `main`. No
+  branches in the vault, never push.
 - Note names are unique across the vault, except `Read_First` and `Home`,
   which every project has: link those by path,
   `[[Projects/<name>/Read_First|Read_First]]`.
