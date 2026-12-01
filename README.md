@@ -16,6 +16,10 @@ Claude Code plugin that enforces Snawy's Law.
   `SNAWYS_VAULT`), one folder per project under `Projects/`. The hook matches
   the working folder against the `folders:` frontmatter of each project's
   `Read_First.md` and injects the matching one.
+- `vault` MCP server (`mcp/vault-server.mjs`, no packages) gives Claude
+  tools to work the vault: list projects and notes, read a note, a section
+  or its outline, search every project, find backlinks, create a note,
+  append under a heading, replace text. Paths cannot leave the vault.
 - `PostToolUse` hook lints every C/C++ file written or edited and exits 2 on
   a violation, so Claude has to fix it.
 - `snawys-law` skill carries the full design rules for Claude to read while
@@ -57,5 +61,6 @@ Set `SNAWYS_LAW_STATUSLINE=0` to hide it.
 
 ```bash
 node hooks/snawys.mjs --self-test
+node mcp/vault-server.mjs --self-test
 python3 scripts/snawys_lint.py --self-test   # py -3 on Windows
 ```

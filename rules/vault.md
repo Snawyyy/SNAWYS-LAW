@@ -9,6 +9,10 @@ SNAWY'S LAW - VAULT
   folders under `folders:`. The session start matches the working folder
   against them and puts that project's Read_First below. No match: say so
   in one line and ask which project, or offer to make one.
+- Work the vault through the `vault` MCP tools, not shell commands:
+  vault_projects, vault_list, vault_read (a whole note, one section, or the
+  outline), vault_search, vault_backlinks, vault_create, vault_append (at
+  the end of a section), vault_replace.
 - Read the project's Read_First before any work, then the notes the task
   needs.
 - Before writing a tool, a script or a fix, search the whole vault, every
