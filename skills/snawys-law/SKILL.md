@@ -26,12 +26,14 @@ if (is_stream_ready) {
 - Project rules, notes and lessons live in one Obsidian vault: `~/Vault`, or
   `SNAWYS_VAULT` when set.
   Not in a project CLAUDE.md: never create one or add to one.
-- Layout: `Vault.md` is the map. `Projects/<name>/` holds one project, its
-  entry note is `Read_First.md`. `Lessons/` holds lessons that hold across
-  projects.
-- A project's `Read_First.md` starts with frontmatter that lists its working
-  folders under `folders:`. The session start matches the working folder
-  against them and puts that project's Read_First below. No match: say so
+- Layout: `Vault.md` is the map. `Projects/<name>/` or `Projects/<name>.md`
+  holds one project. A folder's entry note is `Read_First.md`, or else its
+  hub `<name>.md` plus any `* Rules.md` beside it. `Lessons/` holds lessons
+  that hold across projects.
+- A project's entry note starts with frontmatter that lists its working
+  folders under `folders:`, or names one with `project: <path>`. The session
+  start matches the working folder against them and puts that project's
+  notes below. No match: say so
   in one line and ask which project, or offer to make one.
 - Work the vault through the `vault` MCP tools, not shell commands:
   vault_projects, vault_list, vault_read (a whole note, one section, or the

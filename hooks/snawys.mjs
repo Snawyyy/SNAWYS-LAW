@@ -74,7 +74,7 @@ function vaultText(cwd) {
   const match = projectForCwd(projects, cwd);
   const hasMatch = match !== null;
   const matchText = hasMatch
-    ? `\nThis session's project: ${match.name}. Its Read_First:\n\n${match.note}\n`
+    ? `\nThis session's project: ${match.name}. Its notes:\n\n${match.note}\n`
     : `\nNo vault project lists the working folder ${cwd}.\n`;
   return `\nVault: ${vaultDir}. Projects: ${names}.\n${matchText}`;
 }
@@ -117,6 +117,8 @@ function selfTest() {
   const note = '---\nfolders:\n  - "C:\\\\a b"\n  - /srv/x\nother: 1\n---\n# x';
   assert.deepEqual(frontmatterFolders(note), ['C:\\\\a b', '/srv/x']);
   assert.deepEqual(frontmatterFolders('# no frontmatter'), []);
+  const hub = '---\nproject: "/srv/y"  # moved\ntags: [a]\n---\n# y';
+  assert.deepEqual(frontmatterFolders(hub), ['/srv/y']);
   const root = resolve('/srv/x');
   const projects = [
     { name: 'outer', folders: [root] },

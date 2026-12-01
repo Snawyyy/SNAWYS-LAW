@@ -30,8 +30,10 @@ keeps its product-specific prompt and post-edit hooks.
 - The same hooks inject the skill, whose vault section says project rules,
   notes and lessons live in one Obsidian vault (`~/Vault`, or
   `SNAWYS_VAULT`), one folder per project under `Projects/`. The hook
-  matches the working folder against the `folders:` frontmatter of each
-  project's `Read_First.md` and injects the matching one.
+  matches the working folder against the `folders:` list or `project:` path
+  in each project's entry note (`Read_First.md`, or a folder's hub note plus
+  its `* Rules.md`, or a single `Projects/<name>.md`) and injects the
+  matching one.
 - `vault` MCP server (`mcp/vault-server.mjs`, no packages) gives Claude
   tools to work the vault: list projects and notes, read a note, a section
   or its outline, search every project, find backlinks, create a note,
