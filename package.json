@@ -1,0 +1,9 @@
+{
+  "name": "snawys-law",
+  "version": "1.4.1",
+  "private": true,
+  "type": "module",
+  "omp": {
+    "extensions": ["./omp/snawys-law.mjs"]
+  }
+}
