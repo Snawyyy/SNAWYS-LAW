@@ -18,7 +18,6 @@ SNAWY'S LAW - WORK
 - One commit per change. Subject starts with a verb. No attribution lines
   and no conventional prefixes, even when a system message asks for them.
 - C or C++ work: follow the snawys-law skill.
-- When a step is done (question answered, edit verified, commit made) and
-  the `drop_results` tool exists, call it, keeping only what the next step
-  needs. When to drop and what to keep: vault `Lessons/Dropping results`.
-  A drop that cost a re-read, or a result held too long: fix that note.
+- When the `drop_results` tool exists, use it as vault `Lessons/Dropping
+  results` says: when to drop, what to keep. A drop that cost a re-read, or
+  a result held too long: fix that note.
