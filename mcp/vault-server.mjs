@@ -74,7 +74,7 @@ function projectsTool({ cwd }) {
 const TOOLS = [
   {
     name: 'vault_projects',
-    description: 'List the vault projects with their working folders, and mark the one '
+    description: 'vault_projects(cwd?). List the vault projects with their working folders, and mark the one '
       + 'the session is in. Start here.',
     inputSchema: {
       type: 'object',
@@ -84,7 +84,7 @@ const TOOLS = [
   },
   {
     name: 'vault_list',
-    description: 'List note paths in the vault, or in one project, or in a folder of it.',
+    description: 'vault_list(project?, folder?). List note paths in the vault, or in one project, or in a folder of it.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -97,7 +97,7 @@ const TOOLS = [
   },
   {
     name: 'vault_read',
-    description: 'Read a note with line numbers. Pass section to get only that heading\'s '
+    description: 'vault_read(note, project?, section?, outline?). Read a note with line numbers. Pass section to get only that heading\'s '
       + 'part, or outline to get only the headings.',
     inputSchema: {
       type: 'object',
@@ -113,7 +113,7 @@ const TOOLS = [
   },
   {
     name: 'vault_search',
-    description: 'Search every note (or one project) for text, case insensitive. Returns '
+    description: 'vault_search(query, project?, regex?, limit?). Search every note (or one project) for text, case insensitive. Returns '
       + 'path:line: text. Use it before building something: another project may have it.',
     inputSchema: {
       type: 'object',
@@ -129,7 +129,7 @@ const TOOLS = [
   },
   {
     name: 'vault_backlinks',
-    description: 'List the lines in other notes that [[link]] to this note.',
+    description: 'vault_backlinks(note, project?). List the lines in other notes that [[link]] to this note.',
     inputSchema: {
       type: 'object',
       properties: { note: NOTE_ARG, project: PROJECT_ARG },
@@ -139,7 +139,7 @@ const TOOLS = [
   },
   {
     name: 'vault_create',
-    description: 'Create a new note. Refuses to overwrite. For a cross-project lesson use '
+    description: 'vault_create(path, content, project?). Create a new note. Refuses to overwrite. For a cross-project lesson use '
       + 'path "Lessons/<topic>" with no project.',
     inputSchema: {
       type: 'object',
@@ -155,7 +155,7 @@ const TOOLS = [
   },
   {
     name: 'vault_append',
-    description: 'Append text to a note, at the end of a section when one is given, '
+    description: 'vault_append(note, text, project?, section?). Append text to a note, at the end of a section when one is given, '
       + 'otherwise at the end of the note.',
     inputSchema: {
       type: 'object',
@@ -175,7 +175,7 @@ const TOOLS = [
   },
   {
     name: 'vault_replace',
-    description: 'Replace text in a note. old must appear exactly once.',
+    description: 'vault_replace(note, old, new, project?). Replace text in a note. old must appear exactly once.',
     inputSchema: {
       type: 'object',
       properties: {
