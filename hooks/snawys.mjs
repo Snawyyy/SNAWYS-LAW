@@ -10,14 +10,12 @@
 //   node snawys.mjs statusline    print the badge
 //   node snawys.mjs --self-test   check the checkable parts
 
-import { readFileSync, writeFileSync, lstatSync, openSync, readSync, closeSync } from 'node:fs';
+import { writeFileSync, lstatSync, openSync, readSync, closeSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, resolve } from 'node:path';
 import assert from 'node:assert';
-import {
-  vaultDir, readProjects, projectForCwd, frontmatterFolders,
-} from '../lib/vault.mjs';
+import { projectForCwd, frontmatterFolders } from '../lib/vault.mjs';
+import { rulesText, lawText, sessionText } from '../lib/law.mjs';
 
 const UNSAFE_ID_CHARS = /[^A-Za-z0-9-]/g;
 // Some Windows shells prepend a UTF-8 BOM when they pipe; JSON.parse chokes on it.
@@ -27,18 +25,9 @@ const BADGE_ON = '\u001b[38;5;71m[SNAWYS LAW]\u001b[0m';
 const BADGE_OFF = '\u001b[38;5;131m[SNAWYS LAW: OFF]\u001b[0m';
 const STATUSLINE_DISABLED = '0';
 const FLAG_NAME = '.snawys-law-active';
-const RULES_FILE = ['rules', 'answering.md'];
-const LAW_FILE = ['skills', 'snawys-law', 'SKILL.md'];
-const NO_PROJECTS = 'none yet';
 
-const hooksDir = dirname(fileURLToPath(import.meta.url));
-const pluginRoot = process.env.CLAUDE_PLUGIN_ROOT || dirname(hooksDir);
 const configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
 const flagPath = join(configDir, FLAG_NAME);
-
-function pluginFile(parts) {
-  return readFileSync(join(pluginRoot, ...parts), 'utf8');
-}
 
 async function readStdin() {
   const noInput = process.stdin.isTTY === true;
@@ -66,25 +55,6 @@ function payloadField(payload, name) {
 // anything that is not id-shaped is stripped rather than trusted.
 function sessionIdFrom(payload) {
   return payloadField(payload, 'session_id').replace(UNSAFE_ID_CHARS, '');
-}
-
-function vaultText(cwd) {
-  const projects = readProjects();
-  const names = projects.map((project) => project.name).join(', ') || NO_PROJECTS;
-  const match = projectForCwd(projects, cwd);
-  const hasMatch = match !== null;
-  const matchText = hasMatch
-    ? `\nThis session's project: ${match.name}. Its notes:\n\n${match.note}\n`
-    : `\nNo vault project lists the working folder ${cwd}.\n`;
-  return `\nVault: ${vaultDir}. Projects: ${names}.\n${matchText}`;
-}
-
-function lawText() {
-  return pluginFile(RULES_FILE) + pluginFile(LAW_FILE);
-}
-
-function sessionText(payload) {
-  return lawText() + vaultText(payloadField(payload, 'cwd'));
 }
 
 function readStamp() {
@@ -138,7 +108,7 @@ async function main() {
     return selfTest();
   }
   if (command === 'law') {
-    process.stdout.write(pluginFile(RULES_FILE));
+    process.stdout.write(rulesText());
     return 0;
   }
   const payload = await readStdin();
@@ -147,14 +117,14 @@ async function main() {
     if (session) {
       writeFileSync(flagPath, session);
     }
-    process.stdout.write(sessionText(payload));
+    process.stdout.write(sessionText(payloadField(payload, 'cwd')));
     return 0;
   }
   if (command === 'subagent') {
     const envelope = {
       hookSpecificOutput: {
         hookEventName: 'SubagentStart',
-        additionalContext: sessionText(payload),
+        additionalContext: sessionText(payloadField(payload, 'cwd')),
       },
     };
     process.stdout.write(JSON.stringify(envelope));
