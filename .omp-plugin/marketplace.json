@@ -1,0 +1,16 @@
+{
+  "name": "snawys-law",
+  "description": "Snawy's answering rules and C++ coding law.",
+  "owner": {
+    "name": "Snawy",
+    "url": "https://github.com/Snawyyy"
+  },
+  "plugins": [
+    {
+      "name": "snawys-law",
+      "description": "One-line replies, named bools, one manager per concern.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

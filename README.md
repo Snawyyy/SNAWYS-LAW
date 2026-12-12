@@ -1,6 +1,6 @@
 # snawys_law
 
-Codex skill and Claude Code plugin that enforce Snawy's Law.
+Codex skill, Claude Code plugin and omp plugin that enforce Snawy's Law.
 
 ## Codex
 
@@ -51,6 +51,19 @@ Or as a marketplace, from a clone of this repo:
 ```
 /plugin marketplace add /path/to/snawys_law
 /plugin install snawys_law@snawys-law
+```
+
+## omp
+
+omp loads the same skill and `vault` MCP server. It does not run Claude Code
+command hooks, so `omp/snawys-law.mjs`, an omp extension, adds the session
+text to the system prompt instead, in every session and subagent. omp names
+cannot hold `_`, so the omp catalog (`.omp-plugin/marketplace.json`) names
+the plugin `snawys-law`.
+
+```bash
+omp plugin marketplace add Snawyyy/SNAWYS-LAW
+omp plugin install snawys-law@snawys-law
 ```
 
 ## Statusline
