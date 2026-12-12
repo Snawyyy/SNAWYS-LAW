@@ -139,8 +139,8 @@ const TOOLS = [
   },
   {
     name: 'vault_create',
-    description: 'vault_create(path, content, project?). Create a new note. Refuses to overwrite. For a cross-project lesson use '
-      + 'path "Lessons/<topic>" with no project.',
+    description: 'vault_create(path, content, project?). Create a new note. Refuses to overwrite. For a memory note use path '
+      + '"Memory/<folder>/<slug>", for a lesson for every project "Memory/global/<slug>", both with no project.',
     inputSchema: {
       type: 'object',
       properties: {
