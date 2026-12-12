@@ -66,5 +66,9 @@ if (is_stream_ready) {
   - Link related notes with `[[links]]`, across projects too.
 - A new project note, or a change to the global rules: run `sync.sh` in the
   vault to rebuild `Index.md`.
+- The vault is a local git repo with no remote. When the user says "done",
+  commit the vault: `git -C <vault> add -A`, then one commit with a plain
+  subject that says what changed in the notes, straight on `main`. No
+  branches in the vault, never push.
 - Note names are unique across the vault: wiki pages carry the project
   prefix, memory notes a plain slug.
