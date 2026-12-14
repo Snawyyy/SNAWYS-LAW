@@ -214,18 +214,21 @@ function recallSelfTest() {
   mkdirSync(join(vault, 'Projects'), { recursive: true });
   mkdirSync(memory, { recursive: true });
   writeFileSync(join(vault, 'Projects', 'Alpha.md'), `---\nproject: "${work}"\n---\n# Alpha\n`);
-  writeFileSync(join(memory, 'wasps.md'), '---\ndescription: wasps stop attacking past give_up_range 40\n---\nother\n');
+  writeFileSync(join(memory, 'wasps.md'), '---\ndescription: wasps stop attacking past give_up_range 40\n---\ngreat, you know they sting\n');
   const payload = JSON.stringify({ prompt: 'Why do wasps stop attacking?', cwd: work });
   const run = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'prompt'], {
     input: payload, encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: vault },
   });
   const context = JSON.parse(run.stdout).hookSpecificOutput.additionalContext;
   assert.match(context, /wasps\.md:2: description: wasps stop attacking past give_up_range 40/);
-  const silent = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'prompt'], {
-    input: JSON.stringify({ prompt: 'unrelated words only', cwd: work }),
-    encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: vault },
-  });
-  assert.equal(silent.stdout, '');
+  // Words nothing shares, or everyday words the vault happens to hold, recall nothing.
+  for (const prompt of ['unrelated words only', 'great, you know?']) {
+    const silent = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'prompt'], {
+      input: JSON.stringify({ prompt, cwd: work }),
+      encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: vault },
+    });
+    assert.equal(silent.stdout, '', prompt);
+  }
   rmSync(root, { recursive: true, force: true });
 }
 
