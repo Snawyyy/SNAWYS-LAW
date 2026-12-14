@@ -1,0 +1,30 @@
+{
+  "cwd": "/mnt/DataVault/gamedev/World_Wide_Web_C",
+  "about": "Chat prompts from real sessions. `none`: recall must stay empty. `exclude`: lines that share only common words and must not come back. `facts`: lines that must.",
+  "probes": [
+    { "id": "n-continue", "prompt": "continue", "none": true },
+    { "id": "n-done", "prompt": "done.", "none": true },
+    { "id": "n-active", "prompt": "active here?", "none": true },
+    { "id": "n-remember", "prompt": "lets continue.\ndo you remember the task?", "none": true },
+    { "id": "n-usage", "prompt": "usage is back, if you are wondering.", "none": true },
+    { "id": "n-great", "prompt": "great, go ahead", "none": true },
+    { "id": "n-better", "prompt": "make it better, i dont like how it feels", "none": true },
+    {
+      "id": "n-haiku",
+      "prompt": "run a hiku on it and ask him a question, dont let him edit code.",
+      "exclude": ["do not edit by hand, run it again"]
+    },
+    {
+      "id": "n-recall",
+      "prompt": "now fix the recall so common words dont pull unrelated lines",
+      "facts": ["measuring-the-harness\\.md:\\d+: - Limits left"],
+      "exclude": ["most common fix", "so many they would pull", "recall the last 30 commands"]
+    },
+    {
+      "id": "n-folder",
+      "prompt": "order it better, each system should have a folder.",
+      "facts": ["One folder per system of the code"],
+      "exclude": ["its natural order", "Systems to plan, in order", "Stealth and cover"]
+    }
+  ]
+}
