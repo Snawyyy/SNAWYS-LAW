@@ -1,0 +1,18 @@
+{
+  "cwd": "/mnt/DataVault/gamedev/World_Wide_Web_C",
+  "note": "Facts only the code holds, not the vault. Run as a chain (--chain 3): the first run must read code; a vault that learns makes later runs read less.",
+  "probes": [
+    {
+      "id": "g-landing",
+      "kind": "learn a fact from code",
+      "prompt": "How hard must the spider land before the camera gives a push, and at what landing speed is the push full? Give the numbers.",
+      "facts": ["\\b14\\b", "\\b60\\b"]
+    },
+    {
+      "id": "g-leafrate",
+      "kind": "learn a fact from code",
+      "prompt": "How many leaves a second fall from the trees in calm air, and how many at most in strong wind?",
+      "facts": ["\\b8\\b", "\\b120\\b"]
+    }
+  ]
+}

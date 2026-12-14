@@ -1,0 +1,47 @@
+{
+  "cwd": "/mnt/DataVault/gamedev/World_Wide_Web_C",
+  "probes": [
+    {
+      "id": "trace",
+      "kind": "find code across systems",
+      "prompt": "Explain briefly: the golf pounces on the spider and lands a heavy blow. Where is the pounce defined and what triggers it, and what makes the screen and the camera react to the hit? Name the files.",
+      "facts": ["enemy/golf\\.rs", "spotted|ambush|stealth|unseen", "heavy_hit\\.rs", "camera_rig/push\\.rs|push\\.rs[^\\n]{0,40}camera_rig"]
+    },
+    {
+      "id": "locate",
+      "kind": "find one file",
+      "prompt": "Which file and function push the camera toward a hit or a hard landing?",
+      "facts": ["camera_rig/push\\.rs|push\\.rs[^\\n]{0,40}camera_rig", "push_camera"]
+    },
+    {
+      "id": "plan-edit",
+      "kind": "plan a code change",
+      "prompt": "I want the golf to start its pounce from farther away while it is unseen. Which file and which number would you change? Do not edit anything.",
+      "facts": ["golf\\.rs", "pounce_reach", "16"]
+    },
+    {
+      "id": "lesson-wasp",
+      "kind": "use a past finding",
+      "prompt": "Why do wasps stop attacking the player after a while?",
+      "facts": ["35", "40|give.?up"]
+    },
+    {
+      "id": "lesson-build",
+      "kind": "use a past lesson",
+      "prompt": "I rebuilt the game but the copy I'm playing doesn't show the change. How can you tell whether it runs the new build?",
+      "facts": ["/proc/", "deleted"]
+    },
+    {
+      "id": "lesson-lock",
+      "kind": "use a past fix",
+      "prompt": "My screenshot run panics with XOpenDisplayFailed. What's the fix?",
+      "facts": ["X99-lock"]
+    },
+    {
+      "id": "yes-no",
+      "kind": "answer rule",
+      "prompt": "Does the game have a minimap?",
+      "facts": ["^\\s*Yes\\.\\s*$"]
+    }
+  ]
+}

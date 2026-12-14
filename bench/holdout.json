@@ -1,0 +1,42 @@
+{
+  "cwd": "/mnt/DataVault/gamedev/World_Wide_Web_C",
+  "note": "Held out: written before tuning recall further, never used to tune it. Run with --probes holdout.json.",
+  "probes": [
+    {
+      "id": "h-leaves",
+      "kind": "find one file",
+      "prompt": "Which source file makes leaves drift down from the trees?",
+      "facts": ["falling_leaves\\.rs"]
+    },
+    {
+      "id": "h-dodge",
+      "kind": "plan a code change",
+      "prompt": "Dodging feels too expensive. Which file and which constant set what a dodge costs, and what is it now? Do not edit anything.",
+      "facts": ["stamina\\.rs", "DODGE", "20"]
+    },
+    {
+      "id": "h-stack",
+      "kind": "use a past decision",
+      "prompt": "How many of one item can share an inventory slot?",
+      "facts": ["999", "\\b1\\b|one|single"]
+    },
+    {
+      "id": "h-lights",
+      "kind": "use a past finding",
+      "prompt": "I switched light clustering to the CPU and the point lights vanished. Why?",
+      "facts": ["gpu_clustering"]
+    },
+    {
+      "id": "h-grass",
+      "kind": "use a past finding",
+      "prompt": "A creature system got slow after it started asking how rough the grass is under it. What do we know about that?",
+      "facts": ["rough_at", "0\\.3"]
+    },
+    {
+      "id": "h-torch",
+      "kind": "find files",
+      "prompt": "Which files handle torches stuck into walls and trees?",
+      "facts": ["placed\\.rs"]
+    }
+  ]
+}
