@@ -26,15 +26,18 @@ description: Snawy's Law - the vault rules for project notes, memory, lessons an
   - `Docs/`: docs and research worth keeping beyond one project.
   - `Global/`: copies of the global rules, refreshed by `sync.sh`.
 - The session start matches the working folder against each project's
-  `project:` path and puts that project's note, or its hub and Rules page,
-  below. No match: say so in one line and ask which project, or offer to
-  make one.
-- Work the vault through the `vault` MCP tools, not shell commands:
-  vault_projects, vault_list, vault_read (a whole note, one section, or the
-  outline), vault_search, vault_backlinks, vault_create, vault_append (at
-  the end of a section), vault_replace. The one shell command is `sync.sh`.
-- Before any work, read the project's rules, then its
-  `Memory/<folder>/MEMORY.md`, then the pages the task needs.
+  `project:` path and loads that project's note, or its Rules page and hub.
+  No match: say so in one line and ask which project, or offer to make one.
+- Each prompt comes with the vault lines that share its words, as
+  `file:line` leads into the wiki and the memory notes.
+- Change the vault through the `vault` MCP tools, not shell commands:
+  vault_create, vault_append (at the end of a section), vault_replace. Read
+  it with them (vault_read of a whole note, one section, or the outline,
+  vault_search, vault_backlinks, vault_list, vault_projects) or open a
+  lead's file directly. The one shell command is `sync.sh`.
+- Before any work, read the project's rules (loaded at session start),
+  then the notes the leads point to, then the pages the task needs. Read a
+  whole `MEMORY.md` only for broad work the leads do not cover.
 - Before writing a tool, a script or a fix, search the whole vault, every
   project, for one that already works. Reuse it or link it.
 - Write as you go, when it happens:

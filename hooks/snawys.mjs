@@ -6,7 +6,9 @@
 //
 //   node snawys.mjs law           print the answering rules
 //   node snawys.mjs session-start stamp the session, print the rules
-//   node snawys.mjs subagent      same text, wrapped for SubagentStart
+//   node snawys.mjs project       print the session project's notes
+//   node snawys.mjs subagent      the subagent rules, wrapped for SubagentStart
+//   node snawys.mjs subagent-project  the project's notes, wrapped for SubagentStart
 //   node snawys.mjs prompt        the vault lines matching the prompt, for UserPromptSubmit
 //   node snawys.mjs stop          ask once for a vault line when the task read code, for Stop
 //   node snawys.mjs statusline    print the badge
@@ -21,7 +23,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert';
 import { projectForCwd, frontmatterFolders } from '../lib/vault.mjs';
-import { rulesText, lawText, sessionText } from '../lib/law.mjs';
+import { rulesText, projectText, PART_BUDGET } from '../lib/law.mjs';
 import { recallText, terms } from '../lib/recall.mjs';
 import { LEARN_NUDGE, needsLesson } from '../lib/learn.mjs';
 
@@ -127,7 +129,9 @@ function selfTest() {
   assert.equal(sessionIdFrom('{"session_id":"a\\u001b[31mb/../c"}'), 'a31mbc');
   assert.equal(sessionIdFrom('not json'), '');
   assert.equal(sessionIdFrom('{"session_id":42}'), '');
-  assert.ok(lawText().length > 0, 'law text is readable');
+  assert.ok(rulesText().length <= PART_BUDGET, 'rules fit one hook output');
+  assert.match(rulesText(), /ANSWERING/);
+  assert.doesNotMatch(rulesText({ isSubagent: true }), /ANSWERING/);
   const note = '---\nfolders:\n  - "C:\\\\a b"\n  - /srv/x\nother: 1\n---\n# x';
   assert.deepEqual(frontmatterFolders(note), ['C:\\\\a b', '/srv/x']);
   assert.deepEqual(frontmatterFolders('# no frontmatter'), []);
@@ -144,6 +148,7 @@ function selfTest() {
   assert.equal(projectForCwd(projects, ''), null);
   assert.deepEqual(terms('Landings pushed the pounce_reach'), ['land', 'push', 'pounce_reach', 'pounce', 'reach']);
   recallSelfTest();
+  projectSelfTest();
   stopSelfTest();
   console.log('self-test passed');
   return 0;
@@ -177,6 +182,25 @@ function stopSelfTest() {
     { type: 'tool_use', name: 'mcp__plugin_snawys_law_vault__vault_append', input: { note: 'x', text: 'y' } }]);
   assert.equal(stop(withLesson, false), '');
   assert.equal(stop(transcript([read('/src/a.rs'), read(join(vault, 'n.md'))]), false), '');
+  rmSync(root, { recursive: true, force: true });
+}
+
+// A project note longer than one hook output is cut to fit, with the path
+// of the rest; a short one comes whole.
+function projectSelfTest() {
+  const root = mkdtempSync(join(tmpdir(), 'snawys-project-'));
+  const vault = join(root, 'vault');
+  const work = join(root, 'work');
+  mkdirSync(join(vault, 'Projects'), { recursive: true });
+  const long = `---\nproject: "${work}"\n---\n# Long\n${'a line of notes\n'.repeat(1500)}`;
+  writeFileSync(join(vault, 'Projects', 'Long.md'), long);
+  const project = (cwd) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'project'], {
+    input: JSON.stringify({ cwd }), encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: vault },
+  }).stdout;
+  const cut = project(work);
+  assert.ok(cut.length <= PART_BUDGET, `cut notes fit: ${cut.length}`);
+  assert.ok(/\[Cut here: .*Long\.md, and split the long note so it fits\.\]\n$/.test(cut), 'cut notice ends the notes');
+  assert.match(project(root), /No vault project lists the working folder/);
   rmSync(root, { recursive: true, force: true });
 }
 
@@ -220,16 +244,19 @@ async function main() {
     if (session) {
       stampSession(session);
     }
-    process.stdout.write(sessionText(payloadField(payload, 'cwd')));
+    process.stdout.write(rulesText());
     return 0;
   }
-  if (command === 'subagent') {
-    const envelope = {
-      hookSpecificOutput: {
-        hookEventName: 'SubagentStart',
-        additionalContext: sessionText(payloadField(payload, 'cwd')),
-      },
-    };
+  if (command === 'project') {
+    process.stdout.write(projectText(payloadField(payload, 'cwd')));
+    return 0;
+  }
+  // Two SubagentStart hooks, so each part gets its own output budget.
+  const isSubagentPart = command === 'subagent' || command === 'subagent-project';
+  if (isSubagentPart) {
+    const isRules = command === 'subagent';
+    const text = isRules ? rulesText({ isSubagent: true }) : projectText(payloadField(payload, 'cwd'));
+    const envelope = { hookSpecificOutput: { hookEventName: 'SubagentStart', additionalContext: text } };
     process.stdout.write(JSON.stringify(envelope));
     return 0;
   }

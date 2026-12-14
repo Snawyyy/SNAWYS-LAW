@@ -15,6 +15,7 @@ import { LEARN_NUDGE, needsLesson } from '../lib/learn.mjs';
 
 const REVIVE = 'revive';
 const RECALL_TYPE = 'snawys-law-recall';
+const SUBAGENT = 'sub';
 
 export default function snawysLaw(pi) {
   pi.setLabel("Snawy's Law");
@@ -28,7 +29,7 @@ export default function snawysLaw(pi) {
     }
     calls = [];
     isNudged = false;
-    text ??= sessionText(ctx.cwd);
+    text ??= sessionText(ctx.cwd, { isSubagent: ctx.agent?.kind === SUBAGENT });
     const result = { systemPrompt: [...event.systemPrompt, text] };
     const recall = recallText(event.prompt, ctx.cwd);
     const hasRecall = recall !== '';
