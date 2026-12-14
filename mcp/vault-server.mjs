@@ -9,14 +9,15 @@ import { createInterface } from 'node:readline';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert';
 import * as vault from '../lib/vault.mjs';
 
 const JSONRPC = '2.0';
 const DEFAULT_PROTOCOL = '2025-06-18';
-const SERVER_INFO = { name: 'snawys-vault', version: '1.3.0' };
+const PACKAGE_FILE = join(dirname(dirname(fileURLToPath(import.meta.url))), 'package.json');
+const SERVER_INFO = { name: 'snawys-vault', version: JSON.parse(readFileSync(PACKAGE_FILE, 'utf8')).version };
 const METHOD_NOT_FOUND = -32601;
 const PARSE_ERROR = -32700;
 const SELF_TEST_FLAG = '--self-test';
