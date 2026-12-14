@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "snawys-law",
-  "description": "Snawy's answering rules and C++ coding law.",
+  "description": "Snawy's answering, work and vault rules.",
   "owner": {
     "name": "Snawy",
     "url": "https://github.com/Snawyyy"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "snawys_law",
-      "description": "One-line replies, named bools, one manager per concern.",
+      "description": "One-line replies, one commit per change, project notes in one vault.",
       "source": "./",
       "category": "productivity"
     }

@@ -5,7 +5,7 @@ Codex skill, Claude Code plugin and omp plugin that enforce Snawy's Law.
 ## Codex
 
 Install `skills/snawys-law` in the Codex skills directory. Codex loads the
-rules automatically for C and C++ work.
+vault rules automatically for work on project notes.
 
 ```bash
 cp -R skills/snawys-law "${CODEX_HOME:-$HOME/.codex}/skills/snawys-law"
@@ -38,7 +38,7 @@ keeps its product-specific prompt and post-edit hooks.
   tools to work the vault: list projects and notes, read a note, a section
   or its outline, search every project, find backlinks, create a note,
   append under a heading, replace text. Paths cannot leave the vault.
-- `snawys-law` skill carries the vault rules and the C++ design rules.
+- `snawys-law` skill carries the vault rules.
 
 ## Install
 

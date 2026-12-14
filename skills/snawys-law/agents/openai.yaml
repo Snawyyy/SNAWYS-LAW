@@ -1,4 +1,4 @@
 interface:
   display_name: "Snawy's Law"
-  short_description: "C and C++ design rules"
-  default_prompt: "Use $snawys-law to write or review this C++ code."
+  short_description: "Vault rules for project notes"
+  default_prompt: "Use $snawys-law to read or write this project's vault notes."
