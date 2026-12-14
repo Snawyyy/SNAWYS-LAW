@@ -8,11 +8,12 @@
 //   node snawys.mjs session-start stamp the session, print the rules
 //   node snawys.mjs subagent      same text, wrapped for SubagentStart
 //   node snawys.mjs prompt        the vault lines matching the prompt, for UserPromptSubmit
+//   node snawys.mjs stop          ask once for a vault line when the task read code, for Stop
 //   node snawys.mjs statusline    print the badge
 //   node snawys.mjs --self-test   check the checkable parts
 
 import {
-  writeFileSync, lstatSync, readdirSync, mkdtempSync, mkdirSync, rmSync,
+  readFileSync, writeFileSync, lstatSync, readdirSync, mkdtempSync, mkdirSync, rmSync,
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve, basename } from 'node:path';
@@ -22,6 +23,7 @@ import assert from 'node:assert';
 import { projectForCwd, frontmatterFolders } from '../lib/vault.mjs';
 import { rulesText, lawText, sessionText } from '../lib/law.mjs';
 import { recallText, terms } from '../lib/recall.mjs';
+import { LEARN_NUDGE, needsLesson } from '../lib/learn.mjs';
 
 const UNSAFE_ID_CHARS = /[^A-Za-z0-9-]/g;
 // Some Windows shells prepend a UTF-8 BOM when they pipe; JSON.parse chokes on it.
@@ -78,6 +80,39 @@ function stampSession(session) {
   writeFileSync(join(stampsDir, session), '');
 }
 
+// The tool calls since the user's last prompt, from a Claude Code transcript.
+function taskCalls(transcriptPath) {
+  let lines = [];
+  try {
+    lines = readFileSync(transcriptPath, 'utf8').split('\n');
+  } catch {
+    return [];
+  }
+  let calls = [];
+  for (const line of lines) {
+    let entry = null;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    const content = entry?.message?.content;
+    const isPrompt = entry.type === 'user' && (typeof content === 'string'
+      || (Array.isArray(content) && content.some((part) => part.type === 'text')));
+    if (isPrompt) {
+      calls = [];
+      continue;
+    }
+    const isAssistant = entry.type === 'assistant' && Array.isArray(content);
+    if (isAssistant) {
+      for (const part of content.filter((block) => block.type === 'tool_use')) {
+        calls.push({ name: part.name, input: part.input });
+      }
+    }
+  }
+  return calls;
+}
+
 // Only a regular file counts: a symlink planted under the name is refused.
 function isStamped(session) {
   try {
@@ -109,8 +144,40 @@ function selfTest() {
   assert.equal(projectForCwd(projects, ''), null);
   assert.deepEqual(terms('Landings pushed the pounce_reach'), ['land', 'push', 'pounce_reach', 'pounce', 'reach']);
   recallSelfTest();
+  stopSelfTest();
   console.log('self-test passed');
   return 0;
+}
+
+// Drives the stop hook on scratch transcripts: two code reads and no vault
+// write get one nudge; a write, or a stop already continued, gets none.
+function stopSelfTest() {
+  const root = mkdtempSync(join(tmpdir(), 'snawys-stop-'));
+  const vault = join(root, 'vault');
+  const read = (path) => ({ type: 'tool_use', name: 'Read', input: { file_path: path } });
+  const transcript = (blocks) => {
+    const path = join(root, `t${Math.random()}.jsonl`);
+    const entries = [
+      { type: 'user', message: { role: 'user', content: 'old task' } },
+      { type: 'assistant', message: { content: [{ type: 'tool_use', name: 'Edit', input: { file_path: join(vault, 'a.md') } }] } },
+      { type: 'user', message: { role: 'user', content: 'where is it?' } },
+      { type: 'assistant', message: { content: blocks } },
+    ];
+    writeFileSync(path, entries.map((entry) => JSON.stringify(entry)).join('\n'));
+    return path;
+  };
+  const stop = (path, active) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'stop'], {
+    input: JSON.stringify({ transcript_path: path, stop_hook_active: active }),
+    encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: vault },
+  }).stdout;
+  const codeOnly = transcript([read('/src/a.rs'), read('/src/b.rs')]);
+  assert.equal(JSON.parse(stop(codeOnly, false)).decision, 'block');
+  assert.equal(stop(codeOnly, true), '');
+  const withLesson = transcript([read('/src/a.rs'), read('/src/b.rs'),
+    { type: 'tool_use', name: 'mcp__plugin_snawys_law_vault__vault_append', input: { note: 'x', text: 'y' } }]);
+  assert.equal(stop(withLesson, false), '');
+  assert.equal(stop(transcript([read('/src/a.rs'), read(join(vault, 'n.md'))]), false), '');
+  rmSync(root, { recursive: true, force: true });
 }
 
 // Drives the prompt hook against a scratch vault: a lesson in the project's
@@ -172,6 +239,19 @@ async function main() {
     if (hasRecall) {
       const envelope = { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: recall } };
       process.stdout.write(JSON.stringify(envelope));
+    }
+    return 0;
+  }
+  if (command === 'stop') {
+    let isContinued = false;
+    try {
+      isContinued = JSON.parse(payload).stop_hook_active === true;
+    } catch {
+      isContinued = false;
+    }
+    const isDue = !isContinued && needsLesson(taskCalls(payloadField(payload, 'transcript_path')));
+    if (isDue) {
+      process.stdout.write(JSON.stringify({ decision: 'block', reason: LEARN_NUDGE }));
     }
     return 0;
   }
