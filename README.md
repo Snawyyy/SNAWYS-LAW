@@ -15,7 +15,11 @@ better than it found it.
     with the path of the rest and a request to split them.
 - With each prompt, the vault lines that share its words (BM25 over the
   project wiki, its memory folder and `Memory/global`), as `file:line`
-  leads. Most answers then need one note read instead of a search.
+  leads. Most answers then need one note read instead of a search. A word
+  counts by how much more often the vault uses it than everyday English
+  does (`lib/english-words.txt`, OpenSubtitles counts from
+  [FrequencyWords](https://github.com/hermitdave/FrequencyWords), CC BY-SA
+  4.0), so chat like "continue" or "great, go ahead" recalls nothing.
 - Before it stops, a task that read code and wrote nothing to the vault is
   asked once to add the line that would have led it straight there. The
   next session finds that line in its leads.
@@ -92,7 +96,13 @@ Set `SNAWYS_LAW_STATUSLINE=0` to hide it.
 node hooks/snawys.mjs --self-test
 node mcp/vault-server.mjs --self-test
 node bench/recall-check.mjs
+node bench/recall-check.mjs --explain "<prompt>"
 ```
+
+`recall-check.mjs` scores recall alone, without a model: the facts the
+leads hold for each question, and chat prompts (`bench/noise.json`) that
+must recall nothing or must not pull given unrelated lines. `--explain`
+shows each prompt word's topic weight and the best lines with their scores.
 
 `bench/bench.mjs` measures the plugin end to end: it runs headless omp
 sessions on questions about a real project (`bench/probes.json`, the held
