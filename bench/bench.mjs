@@ -68,6 +68,7 @@ function measure(events, probe, vault) {
   let cost = 0;
   let turns = 0;
   let answer = '';
+  let error = null;
   for (const event of events) {
     const isMessageEnd = event.type === 'message_end';
     if (!isMessageEnd) {
@@ -90,6 +91,10 @@ function measure(events, probe, vault) {
     }
     turns += 1;
     cost += message.usage?.cost?.total || 0;
+    // A failed API call (rate limit, overload) says nothing about the plugin.
+    if (message.stopReason === 'error') {
+      error = String(message.errorMessage || 'model call failed').slice(0, 200);
+    }
     const texts = [];
     for (const part of message.content || []) {
       if (part.type === 'toolCall') {
@@ -109,6 +114,7 @@ function measure(events, probe, vault) {
   const firstCode = calls.findIndex((call) => call.kind === 'code');
   const isVaultFirst = firstVault !== -1 && (firstCode === -1 || firstVault < firstCode);
   return {
+    error,
     score: facts.filter(Boolean).length / facts.length,
     facts,
     vaultCalls: calls.filter((call) => call.kind === 'vault').length,
@@ -218,14 +224,22 @@ async function main() {
     for (let step = 0; step < opts.chain; step += 1) {
       const result = await runOnce(config, probe, rep, step, vault, opts);
       appendFileSync(runsFile, `${JSON.stringify(result)}\n`);
-      process.stderr.write(`${probe.id}#${rep}.${step} score ${result.score.toFixed(2)} read ${result.readChars} $${result.cost.toFixed(3)}\n`);
+      const status = result.error ? `FAILED ${result.error}` : `score ${result.score.toFixed(2)}`;
+      process.stderr.write(`${probe.id}#${rep}.${step} ${status} read ${result.readChars} $${result.cost.toFixed(3)}\n`);
       steps.push(result);
+      // A chain step after a failed one runs on a vault the failure left as is.
+      if (result.error) {
+        break;
+      }
     }
     return steps;
   }));
-  const results = (await pool(jobs, opts.jobs)).flat();
+  const allResults = (await pool(jobs, opts.jobs)).flat();
+  const results = allResults.filter((result) => !result.error);
+  const failed = allResults.length - results.length;
   const summarize = (name, runs) => ({
     probe: name,
+    n: runs.length,
     score: mean(runs.map((run) => run.score)).toFixed(2),
     vaultFirst: mean(runs.map((run) => (run.isVaultFirst ? 1 : 0))).toFixed(2),
     vault: mean(runs.map((run) => run.vaultCalls)).toFixed(1),
@@ -245,9 +259,9 @@ async function main() {
     : [summarize('ALL', results)];
   const total = totals[totals.length - 1];
   const promptK = (mean(results.map((run) => run.promptChars)) / 1000).toFixed(1);
-  console.log(`label ${opts.label}, model ${opts.model}, system prompt ${promptK}k chars`);
+  console.log(`label ${opts.label}, model ${opts.model}, system prompt ${promptK}k chars, ${failed} failed runs left out`);
   console.table([...rows, ...totals]);
-  writeFileSync(join(outDir, 'summary.json'), JSON.stringify({ promptK, rows, total }, null, 2));
+  writeFileSync(join(outDir, 'summary.json'), JSON.stringify({ promptK, failed, rows, total }, null, 2));
 }
 
 await main();
