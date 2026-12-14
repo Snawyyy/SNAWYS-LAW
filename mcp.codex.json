@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "vault": {
+      "command": "node",
+      "args": ["./mcp/vault-server.mjs"],
+      "cwd": ".",
+      "env_vars": ["SNAWYS_VAULT"]
+    }
+  }
+}
