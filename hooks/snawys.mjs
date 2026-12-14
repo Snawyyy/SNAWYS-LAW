@@ -7,15 +7,21 @@
 //   node snawys.mjs law           print the answering rules
 //   node snawys.mjs session-start stamp the session, print the rules
 //   node snawys.mjs subagent      same text, wrapped for SubagentStart
+//   node snawys.mjs prompt        the vault lines matching the prompt, for UserPromptSubmit
 //   node snawys.mjs statusline    print the badge
 //   node snawys.mjs --self-test   check the checkable parts
 
-import { writeFileSync, lstatSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import {
+  writeFileSync, lstatSync, readdirSync, mkdtempSync, mkdirSync, rmSync,
+} from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import { join, resolve, basename } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert';
 import { projectForCwd, frontmatterFolders } from '../lib/vault.mjs';
 import { rulesText, lawText, sessionText } from '../lib/law.mjs';
+import { recallText, terms } from '../lib/recall.mjs';
 
 const UNSAFE_ID_CHARS = /[^A-Za-z0-9-]/g;
 // Some Windows shells prepend a UTF-8 BOM when they pipe; JSON.parse chokes on it.
@@ -101,8 +107,35 @@ function selfTest() {
   assert.equal(projectForCwd(projects, root).name, 'outer');
   assert.equal(projectForCwd(projects, resolve('/srv/xy')), null);
   assert.equal(projectForCwd(projects, ''), null);
+  assert.deepEqual(terms('Landings pushed the pounce_reach'), ['land', 'push', 'pounce_reach', 'pounce', 'reach']);
+  recallSelfTest();
   console.log('self-test passed');
   return 0;
+}
+
+// Drives the prompt hook against a scratch vault: a lesson in the project's
+// memory folder must come back for a prompt that shares its words.
+function recallSelfTest() {
+  const root = mkdtempSync(join(tmpdir(), 'snawys-recall-'));
+  const work = join(root, 'work');
+  const vault = join(root, 'vault');
+  const memory = join(vault, 'Memory', `${basename(root)}-work`);
+  mkdirSync(join(vault, 'Projects'), { recursive: true });
+  mkdirSync(memory, { recursive: true });
+  writeFileSync(join(vault, 'Projects', 'Alpha.md'), `---\nproject: "${work}"\n---\n# Alpha\n`);
+  writeFileSync(join(memory, 'wasps.md'), '---\ndescription: wasps stop attacking past give_up_range 40\n---\nother\n');
+  const payload = JSON.stringify({ prompt: 'Why do wasps stop attacking?', cwd: work });
+  const run = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'prompt'], {
+    input: payload, encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: vault },
+  });
+  const context = JSON.parse(run.stdout).hookSpecificOutput.additionalContext;
+  assert.match(context, /wasps\.md:2: description: wasps stop attacking past give_up_range 40/);
+  const silent = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'prompt'], {
+    input: JSON.stringify({ prompt: 'unrelated words only', cwd: work }),
+    encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: vault },
+  });
+  assert.equal(silent.stdout, '');
+  rmSync(root, { recursive: true, force: true });
 }
 
 async function main() {
@@ -131,6 +164,15 @@ async function main() {
       },
     };
     process.stdout.write(JSON.stringify(envelope));
+    return 0;
+  }
+  if (command === 'prompt') {
+    const recall = recallText(payloadField(payload, 'prompt'), payloadField(payload, 'cwd'));
+    const hasRecall = recall !== '';
+    if (hasRecall) {
+      const envelope = { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: recall } };
+      process.stdout.write(JSON.stringify(envelope));
+    }
     return 0;
   }
   if (command === 'statusline') {
