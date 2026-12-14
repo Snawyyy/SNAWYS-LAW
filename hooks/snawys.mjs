@@ -5,12 +5,12 @@
 // Windows and on Linux. Node is guaranteed: Claude Code runs on it.
 //
 //   node snawys.mjs law           print the answering rules
-//   node snawys.mjs session-start stamp the session flag, print the rules
+//   node snawys.mjs session-start stamp the session, print the rules
 //   node snawys.mjs subagent      same text, wrapped for SubagentStart
 //   node snawys.mjs statusline    print the badge
 //   node snawys.mjs --self-test   check the checkable parts
 
-import { writeFileSync, lstatSync, openSync, readSync, closeSync } from 'node:fs';
+import { writeFileSync, lstatSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import assert from 'node:assert';
@@ -20,14 +20,16 @@ import { rulesText, lawText, sessionText } from '../lib/law.mjs';
 const UNSAFE_ID_CHARS = /[^A-Za-z0-9-]/g;
 // Some Windows shells prepend a UTF-8 BOM when they pipe; JSON.parse chokes on it.
 const LEADING_BOM = /^﻿/;
-const STAMP_MAX_BYTES = 64;
 const BADGE_ON = '\u001b[38;5;71m[SNAWYS LAW]\u001b[0m';
 const BADGE_OFF = '\u001b[38;5;131m[SNAWYS LAW: OFF]\u001b[0m';
 const STATUSLINE_DISABLED = '0';
-const FLAG_NAME = '.snawys-law-active';
+// One empty file per started session, so sessions running side by side each
+// keep their badge. Stamps older than a week are pruned at session start.
+const STAMPS_NAME = '.snawys-law-sessions';
+const STAMP_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 const configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
-const flagPath = join(configDir, FLAG_NAME);
+const stampsDir = join(configDir, STAMPS_NAME);
 
 async function readStdin() {
   const noInput = process.stdin.isTTY === true;
@@ -51,30 +53,31 @@ function payloadField(payload, name) {
   }
 }
 
-// Session ids land in a file that a statusline renders on every keystroke, so
-// anything that is not id-shaped is stripped rather than trusted.
+// Session ids name files under the config folder, so anything that is not
+// id-shaped is stripped rather than trusted: no separators, no dots.
 function sessionIdFrom(payload) {
   return payloadField(payload, 'session_id').replace(UNSAFE_ID_CHARS, '');
 }
 
-function readStamp() {
-  // Refuse symlinks: a local attacker could point the flag at any file and have
-  // its bytes, escape sequences included, rendered on every keystroke.
-  try {
-    const isRegularFile = lstatSync(flagPath).isFile();
-    if (!isRegularFile) {
-      return '';
+function stampSession(session) {
+  mkdirSync(stampsDir, { recursive: true });
+  const oldest = Date.now() - STAMP_MAX_AGE_MS;
+  for (const name of readdirSync(stampsDir)) {
+    const path = join(stampsDir, name);
+    const isStale = lstatSync(path).mtimeMs < oldest;
+    if (isStale) {
+      rmSync(path, { force: true });
     }
-  } catch {
-    return '';
   }
-  const handle = openSync(flagPath, 'r');
+  writeFileSync(join(stampsDir, session), '');
+}
+
+// Only a regular file counts: a symlink planted under the name is refused.
+function isStamped(session) {
   try {
-    const buffer = Buffer.alloc(STAMP_MAX_BYTES);
-    const read = readSync(handle, buffer, 0, STAMP_MAX_BYTES, 0);
-    return buffer.toString('utf8', 0, read).replace(UNSAFE_ID_CHARS, '');
-  } finally {
-    closeSync(handle);
+    return lstatSync(join(stampsDir, session)).isFile();
+  } catch {
+    return false;
   }
 }
 
@@ -115,7 +118,7 @@ async function main() {
   if (command === 'session-start') {
     const session = sessionIdFrom(payload);
     if (session) {
-      writeFileSync(flagPath, session);
+      stampSession(session);
     }
     process.stdout.write(sessionText(payloadField(payload, 'cwd')));
     return 0;
@@ -136,7 +139,7 @@ async function main() {
       return 0;
     }
     const session = sessionIdFrom(payload);
-    const isActive = session !== '' && readStamp() === session;
+    const isActive = session !== '' && isStamped(session);
     process.stdout.write(isActive ? BADGE_ON : BADGE_OFF);
     return 0;
   }
