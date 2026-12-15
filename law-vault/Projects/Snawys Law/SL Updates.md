@@ -4,6 +4,13 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- Recall leads ask the session to read about 40 lines around each lead,
+  not the whole note. PortsApp A/B: read 31.7k to 17.7k characters,
+  cost $0.117 to $0.092, 42s to 29s.
+  [[Memory/snawys-law/recall-range-2026-12-15|recall-range-2026-12-15]]
+  [[SL Recall]]
+- The skill keeps each vault note near 250 lines, split by topic past
+  that.
 - Learn nudge no longer counts vault reads as code reads when the path
   uses forward slashes or another case, nor `skill://` reads or a
   repo's `law-vault/`; a write to a `law-vault/` counts as a vault
