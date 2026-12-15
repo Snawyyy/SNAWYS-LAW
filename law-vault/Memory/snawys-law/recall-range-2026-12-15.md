@@ -1,7 +1,10 @@
 ---
-description: recall leads ask for 40 lines around each line, not the whole note; PortsApp A/B: read 31.7k to 17.7k chars, cost $0.117 to $0.092, 42s to 29s
+description: NEEDS MORE TESTING. Recall leads ask for 40 lines around each line; Sonnet cost -21%, Haiku cost +79% and 4x turns
 ---
 # Recall range reads 2026-12-15
+
+Status: needs more testing. Better on Sonnet, worse on Haiku, 4 runs
+each; run more reps and more questions before calling it proven.
 
 Wiki: [[SL Recall]]
 
@@ -27,6 +30,16 @@ Wiki: [[SL Recall]]
 
 - Base read a whole page in 2 of 4 runs (50k and 41k read); range runs
   read 16k to 20k each, with `sed -n` ranges around the leads.
+- Haiku (`--model haiku --label recall-range-haiku`, same base):
+
+| Arm | Facts | Cost $ | Read k chars | Peak context k | Seconds | Turns |
+|---|---|---|---|---|---|---|
+| base | 25/28 | 0.090 | 69.3 | 39.9 | 43 | 6.25 |
+| range | 26/28 | 0.161 | 53.7 | 39.8 | 93 | 25.5 |
+
+- On Haiku 3 of 4 range runs ran 27 to 38 turns: given 40 lines, it went
+  on to search the repos (one run made 28 code calls) instead of widening
+  the note read.
 - The missed fact: run `with-2` named "the P-DroneArchive widget's
   `config.json`" in prose, not as the path the regex wants; the fact was
   in the answer.

@@ -4,6 +4,10 @@ Planned work and known issues. Remove a line when it is done (and add it
 to [[SL Updates]]).
 
 ## Known issues
+- Needs more testing: the recall header asking to read 40 lines around
+  each lead (`recallText` in `lib/recall.mjs`) cut Sonnet's cost 21% but
+  raised Haiku's 79%. More reps and questions before it counts as proven.
+  [[Memory/snawys-law/recall-range-2026-12-15|recall-range-2026-12-15]]
 - The vault is picked once, at module load, from the process working
   folder (`vaultDir` in `lib/vault.mjs`), not from the session's `cwd`.
   A host that starts the MCP server or the hooks from another folder will
