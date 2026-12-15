@@ -4,6 +4,9 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- `bench/learn-ab.mjs`: agent test of the learn loop across sessions; a
+  fresh session found every lesson the last one left (3/3, main and
+  1.8.0). [[learn-ab-2026-12-15]] [[SL Bench]]
 - Recall constants swept with agents checking the best point: 26% less
   recall text offline, but fewer facts in agent answers, so the 1.8.0
   values stay. `recall-sweep.mjs --together` compares a set of values.

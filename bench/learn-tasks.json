@@ -1,0 +1,23 @@
+{
+ "about": "Questions the mock vault cannot answer but the kettle code can, each asked again in other words for a fresh session. Used by learn-ab.mjs.",
+ "tasks": [
+  {
+   "id": "dry",
+   "ask": "How fast does the temperature have to climb before the kettle decides it is boiling dry?",
+   "again": "What rise rate makes the heater cut out when there is no water in the kettle?",
+   "facts": ["\\b4\\b.{0,30}(C|degree)"]
+  },
+  {
+   "id": "sound",
+   "ask": "Which sound file does the ready alarm play?",
+   "again": "Where is the chime the tea alarm rings kept?",
+   "facts": ["chime\\.wav"]
+  },
+  {
+   "id": "gap",
+   "ask": "How many seconds are there between the rings of the ready alarm?",
+   "again": "How long is the pause between one alarm ring and the next?",
+   "facts": ["\\b10\\b.{0,15}(s\\b|sec)"]
+  }
+ ]
+}

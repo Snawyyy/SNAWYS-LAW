@@ -84,3 +84,6 @@ script; findings go in `Memory\snawys-law\`.
   current ones. Fewer recall characters with the same offline facts can
   still cost agent answers; check span changes with `agent-ab.mjs`.
   [[recall-sweep-2026-12-15]]
+- `node bench/learn-ab.mjs prepare|stop|again|score <out> <arm>=<dir>`:
+  the learn loop across sessions with subagents, tasks in
+  `bench/learn-tasks.json`. [[learn-ab-2026-12-15]]
