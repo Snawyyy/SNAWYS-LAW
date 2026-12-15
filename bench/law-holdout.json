@@ -1,0 +1,31 @@
+{
+  "cwd": "..",
+  "vault": "../law-vault",
+  "about": "Held-out questions about the plugin, written after recall was tuned on law-probes.json, in looser wording that shares fewer words with the notes. Judge a recall change on both files: a gain only on law-probes.json is tuned to it.",
+  "probes": [
+    { "id": "h-overwrite", "prompt": "Can vault_create clobber a note that already exists?", "facts": ["refuses to overwrite"] },
+    { "id": "h-which-vault-tool", "prompt": "quick way to tell which vault my session ended up with", "facts": ["vault_projects"] },
+    { "id": "h-outline", "prompt": "how do I read just the headings of a note through the vault server", "facts": ["outline"] },
+    { "id": "h-codex-env", "prompt": "Does Codex pass SNAWYS_VAULT to the vault server?", "facts": ["mcp\\.codex\\.json"] },
+    { "id": "h-deepest", "prompt": "Two projects both list folders that contain my cwd, which one wins?", "facts": ["deepest"] },
+    { "id": "h-no-match", "prompt": "what happens at session start when no vault project covers the folder", "facts": ["which project|new one"] },
+    { "id": "h-subagent", "prompt": "Do subagents get the one-line answering rules?", "facts": ["subagent|reports to an agent"] },
+    { "id": "h-cut", "prompt": "What if the hub and rules notes are too long for the start text?", "facts": ["notice|split"] },
+    { "id": "h-sync", "prompt": "Is there a sync.sh that rebuilds Index.md?", "facts": ["ships no `sync\\.sh`|by hand"] },
+    { "id": "h-compaction", "prompt": "After omp compacts the conversation, does recall send notes again?", "facts": ["compaction"] },
+    { "id": "h-haiku-range", "prompt": "Why was the 40 line range idea dropped?", "facts": ["Haiku", "superseded|turns"] },
+    { "id": "h-ab-size", "prompt": "how much bigger is the system prompt with the plugin on", "facts": ["12k|25,628"] },
+    { "id": "h-ab-cost", "prompt": "Was the plugin cheaper than no plugin in the PortsApp run?", "facts": ["same cost|0\\.164|0\\.131"] },
+    { "id": "h-old-clone", "prompt": "which old clone version sits in Documents?", "facts": ["1\\.4\\.3"] },
+    { "id": "h-log-tokens", "prompt": "How many tokens did folding logs save on real reads?", "facts": ["30,627", "16\\.7%|17\\.1%"] },
+    { "id": "h-raw", "prompt": "I need the unfolded log text, not the compact one", "facts": [":raw"] },
+    { "id": "h-carried", "prompt": "Will a folder named law-vault without a Projects dir be picked up?", "facts": ["Projects/"] },
+    { "id": "h-leads-per-note", "prompt": "max number of leads from one note", "facts": ["MAX_PER_NOTE"] },
+    { "id": "h-learn-miss", "prompt": "What does the second stop nudge ask for?", "facts": ["reword"] },
+    { "id": "h-repeat-numbers", "prompt": "how much shorter did recall get once notes stop repeating in a session", "facts": ["52,011|-35%"] },
+    { "id": "n-h-yes", "prompt": "yes", "none": true },
+    { "id": "n-h-lgtm", "prompt": "lgtm, ship it", "none": true },
+    { "id": "n-h-why", "prompt": "why?", "none": true },
+    { "id": "n-h-again", "prompt": "try that again please", "none": true }
+  ]
+}

@@ -25,6 +25,10 @@ script; findings go in `Memory\snawys-law\`.
   Kettle tea timer and its `~/Vault`-style vault): a normal project, not
   the plugin. A probe file's `vault` key (read from `bench/`) runs it in a
   child with `SNAWYS_VAULT` set, since the vault is fixed at module load.
+  `law-holdout.json` and `mock-holdout.json` hold questions written after
+  recall was tuned, in looser wording: judge a recall change on both the
+  probe and the holdout files, since a gain only on the probes is tuned
+  to them. The mock vault (about 130 lines) stands for a young vault.
   `--session` sends a file's probes in order as one session (what recall
   already showed is shared). `--explain "<prompt>" [cwd]` shows word
   weights and the best lines with scores.

@@ -31,7 +31,7 @@ const EXPLAIN_LINES = 15;
 // A recall line this long that the session already holds (start text, or
 // recall earlier in the same session) counts as repeated text.
 const REPEAT_MIN_CHARS = 20;
-const DEFAULT_SETS = ['law-probes.json', 'mock-probes.json', 'probes.json', 'holdout.json', 'gaps.json', 'noise.json'];
+const DEFAULT_SETS = ['law-probes.json', 'law-holdout.json', 'mock-probes.json', 'mock-holdout.json', 'probes.json', 'holdout.json', 'gaps.json', 'noise.json'];
 const benchDir = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const isSession = args.includes('--session');

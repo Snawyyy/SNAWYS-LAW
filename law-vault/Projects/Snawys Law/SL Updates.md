@@ -4,6 +4,9 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- `bench/law-holdout.json`, `bench/mock-holdout.json`: held-out recall
+  probes in looser wording, in the default `recall-check.mjs` run (71
+  facts: 60 in recall, 65 in context). [[SL Bench]]
 - 1.8.0: the recall, session text and learn loop changes below.
 - The learn nudge quotes the request and asks the line to start with it;
   a second nudge comes when the line written would not come back for the
