@@ -4,6 +4,15 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- Learn nudge no longer counts vault reads as code reads when the path
+  uses forward slashes or another case, nor `skill://` reads or a
+  repo's `law-vault/`; a write to a `law-vault/` counts as a vault
+  write. Replay on 8 runs: 8 nudges to 5, the 3 dropped all false.
+  [[Memory/snawys-law/nudge-fix-2026-12-15|nudge-fix-2026-12-15]]
+  [[SL Learn nudge]]
+- `bench/ab.mjs --base <checkout>` compares two plugin versions;
+  `bench/nudge-replay.mjs` replays the nudge decision of two versions on
+  recorded runs. [[SL Bench]]
 - 1.7.0: `install-omp.ps1` and `install-omp.sh` install a clone into omp.
   [[SL Code]]
 - The law vault: a repo can carry its own vault in `law-vault/`, used by
