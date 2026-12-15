@@ -12,12 +12,12 @@ notes is on the hub, [[Snawys Law]].
 - Notes in this vault go in the same branch as the change they describe.
 
 ## Code
-- No code change lands unless it is proven to make the plugin better:
-  faster, more accurate, more tasks done, fewer turns or tokens, less
-  money spent. Measure before and after with the bench (`bench/ab.mjs`,
-  `bench/bench.mjs`, or `bench/recall-check.mjs` for recall), put the
-  numbers in a memory note, and link it from the commit's
-  [[SL Updates]] line. No gain shown: the change does not land.
+- No code change and no vault note lands unless it is proven to make the
+  plugin better: faster, more accurate, more tasks done, fewer turns or
+  tokens, less money spent. Measure before and after with the bench
+  (`bench/ab.mjs`, `bench/bench.mjs`, or `bench/recall-check.mjs` for
+  recall), put the numbers in a memory note, and link it from the
+  commit's [[SL Updates]] line. No gain shown: it does not land.
 - Each concern has one manager in `lib/`: `law.mjs` the session text,
   `recall.mjs` the per-prompt leads, `learn.mjs` the stop nudge,
   `vault.mjs` the vault layout on disk. `hooks/snawys.mjs`,
