@@ -4,12 +4,13 @@ Working rules for the plugin repo: read before any work. The map of the
 notes is on the hub, [[Snawys Law]].
 
 ## Branches and commits
-- New work gets its own branch, cut from a freshly fetched `main`.
+- No branches, for the plugin or this vault: work and commit straight on
+  `main`, pulled fresh first. This overrides the global rule.
 - One commit per change. Subject starts with a verb, plain words, no
   conventional prefixes, no attribution lines.
 - Plain keyboard punctuation everywhere: no em dash, en dash, curly quotes
   or ellipsis character.
-- Notes in this vault go in the same branch as the change they describe.
+- Notes in this vault go in with the change they describe.
 
 ## Code
 - No code change and no vault note lands unless it is proven to make the
