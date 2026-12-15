@@ -42,3 +42,9 @@ in four fresh sessions: raw 6/6 and 4/6, folded 2/6 and 3/6. Both folded
 answers missed the last error time and the worker immediately after it.
 Lossless reconstruction does not imply equal model accuracy. Do not
 recommend the current labels for Luna without retesting.
+
+Controlled rerun on Luna low, same two probes: raw 10/12, labels alone
+3/12, adding only severity and worker ID after each repeated label 12/12.
+That variant took 11,289 vs 12,736 raw o200k_base tokens on synthetic
+logs. `lib/logs.mjs` `compactLog` hides these fields. Test keeping them
+visible before changing production; this was an experiment only.
