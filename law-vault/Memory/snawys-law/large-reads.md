@@ -20,3 +20,19 @@ input characters, not billed tokens or a test of answer accuracy.
 `lib/logs.mjs` matches identical messages after HH:MM:SS. The omp
 `context` hook changes only the outbound copy of `.log` and pasted reads;
 `:raw` bypasses it. Other hosts can pipe text to `hooks/snawys.mjs log`.
+
+## Token and answer check
+
+Counted the original three pasted reads locally with `gpt-tokenizer`
+`o200k_base`, before and after `compactLog`: 9,900 to 6,951, 10,748 to
+8,447, and 9,979 unchanged. Total 30,627 to 25,377 (-5,250, 17.1%).
+These are log input tokens only, not session cost.
+
+Two changed logs supplied event timing, order and repetition patterns.
+Shifted clocks and replaced all messages with synthetic worker events,
+assigning one recurring event per log as an error. Four independent
+default-model completions, one per log and format, answered the same six
+questions per pair: error count, first and last error time, another
+worker's count and second timestamp, and worker after the final error.
+Exact match against computed keys: 12/12 raw and 12/12 folded. Small
+sample; not a test of diagnosis or general accuracy.
