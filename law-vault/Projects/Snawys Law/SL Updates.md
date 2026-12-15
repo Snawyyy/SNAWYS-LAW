@@ -4,6 +4,8 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- Startup points plugin work to its own vault from any folder.
+  [[SL Session text]], [[plugin-vault-startup]].
 - Recall leads carry the note text around them (`CHUNK_RADIUS` 12
   lines each side, `CHUNK_BUDGET` 6,000 characters), replacing the ask
   to read 40 lines around each lead. PortsApp A/B vs 15ea2ec: Sonnet

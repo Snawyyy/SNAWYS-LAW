@@ -13,6 +13,9 @@ better than it found it.
   - the project: the notes of the vault project that lists the working
     folder (its `* Rules.md` first, then the hub). Notes too long are cut
     with the path of the rest and a request to split them.
+  - For work on Snawy's Law itself, startup instructions point to the
+    plugin's own `law-vault` even outside the repo, without asking which
+    project to use.
 - With each prompt, the vault lines that share its words (BM25 over the
   project wiki, its memory folder and `Memory/global`), as `file:line`
   leads followed by the note text around them (12 lines each side, up to

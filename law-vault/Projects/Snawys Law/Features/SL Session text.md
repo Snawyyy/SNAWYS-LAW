@@ -7,12 +7,14 @@ What a session starts with, built by `lib/law.mjs` for every host.
   2,500 tokens; past that the model gets a short preview.
 - Rules part (`rulesText`): `rules/answering.md` (main sessions only, a
   subagent reports to an agent), `rules/work.md`, `rules/vault.md`, then
-  `Vault: <vaultDir>. Projects: <names>.`
+  `Vault: <vaultDir>. Projects: <names>.` For plugin work in any folder,
+  `rulesText` points to the bundled [[SL Rules]], [[Snawys Law]] and
+  [[SL Code]] under `pluginRoot`, bypassing the project question.
 - Project part (`projectText`): the project whose working folder holds the
   session `cwd` (deepest folder wins, `projectForCwd`), as its
   `* Rules.md` pages then its hub (or `Read_First.md`). Too long: cut at a
   line with a notice naming the files and asking to split the note. No
-  match: the session is told to say so and ask, or offer a new project.
+  match: ask which project or offer a new one except for plugin work.
 - Claude Code and Codex: `SessionStart` runs `session-start` then
   `project`; subagents get `subagent` and `subagent-project`. omp:
   `before_agent_start` appends `sessionText` to the system prompt once per
