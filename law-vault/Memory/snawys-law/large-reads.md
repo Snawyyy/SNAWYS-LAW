@@ -36,3 +36,9 @@ questions per pair: error count, first and last error time, another
 worker's count and second timestamp, and worker after the final error.
 Exact match against computed keys: 12/12 raw and 12/12 folded. Small
 sample; not a test of diagnosis or general accuracy.
+
+OpenAI Codex GPT-5.6 Luna, low reasoning, no tools, same two questions
+in four fresh sessions: raw 6/6 and 4/6, folded 2/6 and 3/6. Both folded
+answers missed the last error time and the worker immediately after it.
+Lossless reconstruction does not imply equal model accuracy. Do not
+recommend the current labels for Luna without retesting.
