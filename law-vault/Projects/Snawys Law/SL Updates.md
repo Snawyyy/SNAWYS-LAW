@@ -4,6 +4,11 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- Recall gives no leads into notes the session start loaded whole;
+  repeated recall text per fresh prompt 5,206 to 63 characters, same
+  facts. [[recall-repeats-2026-12-15]] [[SL Recall]]
+- `bench/law-probes.json`: recall probes on this repo's law vault, so
+  `recall-check.mjs` runs on any clone; `--session` mode. [[SL Bench]]
 - Allow tables on explicit request, including "table" alone. [[SL Session text]], [[behavior-checks]]
 - Keep severity and worker IDs visible on repeated log events. [[large-reads]]
 - Show repeated timestamped log messages once without dropping events.

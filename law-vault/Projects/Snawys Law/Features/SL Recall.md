@@ -12,7 +12,11 @@ The vault lines given with each prompt as `path:line: text` leads, built by
   weighed by how much more often the vault uses it than everyday English
   (`lib/english-words.txt`), so chat like "continue" recalls nothing.
   Lines naming a file that matches the task get a pointer bonus; lines
-  repeated across notes (page templates) are dropped.
+  repeated across notes (page templates) are dropped. Notes the session
+  start loaded whole (`loadedNotes` in `lib/law.mjs`: the Rules page and
+  hub when they fit `PART_BUDGET`) still count toward word weights but
+  give no leads, since the session already holds them.
+  [[recall-repeats-2026-12-15]]
 - Output: lines over the score floor and near the best one, at most
   `MAX_HITS` 8, `MAX_PER_NOTE` 2, each clipped to 220 characters, then
   the note text around them (`chunksOf`, `spansOf`): `CHUNK_RADIUS` 12

@@ -14,3 +14,4 @@ wiki page with a `Wiki: [[page]]` line.
 - [[Memory/snawys-law/nudge-fix-2026-12-15|nudge-fix-2026-12-15]] - learn nudge ignores vault, skill and law-vault reads: replay 8 to 5 nudges, 3 false ones gone
 - [[Memory/snawys-law/recall-range-2026-12-15|recall-range-2026-12-15]] - superseded: leads asking for 40 lines around each line; Sonnet cost -21%, Haiku +79%
 - [[Memory/snawys-law/recall-chunks-2026-12-15|recall-chunks-2026-12-15]] - leads carry the note text around them: Sonnet cost -49%, Haiku -26%, turns 5-7 to 2.75
+- [[recall-repeats-2026-12-15]] - recall stops repeating text the session holds: start-loaded notes give no leads

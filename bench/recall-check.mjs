@@ -23,6 +23,9 @@ import { recallText, recallRanking } from '../lib/recall.mjs';
 import { sessionText } from '../lib/law.mjs';
 
 const EXPLAIN_LINES = 15;
+// A recall line this long that the session already holds (start text, or
+// recall earlier in the same session) counts as repeated text.
+const REPEAT_MIN_CHARS = 20;
 const DEFAULT_SETS = ['law-probes.json', 'probes.json', 'holdout.json', 'gaps.json', 'noise.json'];
 const benchDir = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -52,6 +55,22 @@ let noisy = 0;
 let chars = 0;
 let startChars = 0;
 let count = 0;
+let repeated = 0;
+
+// Characters of recall lines the session already held, adding the new ones.
+function repeatedChars(recall, held) {
+  let chars = 0;
+  for (const line of recall.split('\n').map((text) => text.trim())) {
+    const isLong = line.length >= REPEAT_MIN_CHARS;
+    if (!isLong) {
+      continue;
+    }
+    chars += held.has(line) ? line.length : 0;
+    held.add(line);
+  }
+  return chars;
+}
+
 for (const file of sets) {
   const config = JSON.parse(readFileSync(join(benchDir, file), 'utf8'));
   const cwd = probeCwd(config);
@@ -63,12 +82,16 @@ for (const file of sets) {
   const start = sessionText(cwd);
   startChars += start.length;
   // One session per file with --session, else a fresh session per probe.
+  const startLines = start.split('\n').map((text) => text.trim());
   let session = { shown: new Set() };
+  let seenLines = new Set(startLines);
   for (const probe of config.probes) {
     if (!isSession) {
       session = { shown: new Set() };
+      seenLines = new Set(startLines);
     }
     const recall = recallText(probe.prompt, cwd, session);
+    repeated += repeatedChars(recall, seenLines);
     const hits = (probe.facts || []).map((fact) => new RegExp(fact, 'im').test(recall));
     const held = (probe.facts || []).map((fact) => new RegExp(fact, 'im').test(`${start}\n${recall}`));
     const leaks = (probe.exclude || []).filter((line) => recall.includes(line));
@@ -87,4 +110,4 @@ for (const file of sets) {
 }
 console.log(`facts in recall: ${found}/${total}, in start text or recall: ${inContext}/${total}, `
   + `noisy probes: ${noisy}, mean recall ${Math.round(chars / Math.max(count, 1))} chars, `
-  + `total recall ${chars} chars, start text ${startChars} chars`);
+  + `total recall ${chars} chars (${repeated} already held), start text ${startChars} chars`);
