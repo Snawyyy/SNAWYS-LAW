@@ -146,6 +146,8 @@ const groups = rank(turns);
 print(groups);
 ```
 
+Read groups separate pastes, web pages, files and other URIs. Match
+`example.callId` to the call and result in `archive.messages` for that session.
 Defaults to this project, main sessions only. Inspect examples before
 calling anything waste. Counts are result characters, not billed tokens.
 `turns` also lists the largest prompts by result size, with tool counts.

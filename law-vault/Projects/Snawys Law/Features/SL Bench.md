@@ -8,6 +8,9 @@ script; findings go in `Memory\snawys-law\`.
   results of at least 10,000 characters. Review examples before `cases.mjs`
   and `ab.mjs`; `compare.mjs` checks each matched pair for lost facts.
   Add focused tools when real sessions expose a gap. [[history-profile]]
+  `rank` separates file, web, paste and other URI reads. Find the exact
+  result by `example.callId` in `archive.messages(example.session)`:
+  result entries can be null. [[large-reads]]
 
 - `node bench/recall-check.mjs [files]`: recall alone, no model, a second.
   Per probe, how many answer facts the leads hold; `noise.json` chat

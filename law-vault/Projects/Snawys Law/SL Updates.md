@@ -4,6 +4,8 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- Separate large reads by source and link each example to the exact call.
+  [[large-reads]]
 - Startup points plugin work to its own vault from any folder.
   [[SL Session text]], [[plugin-vault-startup]].
 - Rank history candidates, build reviewed probes and compare paired costs

@@ -3,6 +3,13 @@ const LARGE = 10000;
 const LIMIT = 10000;
 const KINDS = ['user', 'call', 'result'];
 
+function readSource(path = '') {
+  if (/^https?:\/\//i.test(path)) return 'web';
+  if (path.startsWith('local://paste-')) return 'paste';
+  if (path.includes('://')) return 'other URI';
+  return 'file';
+}
+
 export async function analyze(archive, options = {}) {
   const sessions = await archive.sessions({ since: '7d', ...options, silent: true });
   const turns = [];
@@ -22,14 +29,15 @@ export async function analyze(archive, options = {}) {
         turn.calls++;
         const tool = turn.tools[m.tool] ??= { calls: 0, errors: 0, chars: 0 };
         tool.calls++;
-        pending.set(m.callId, { turn, tool });
+        const source = m.tool === 'read' ? readSource(m.args?.path) : undefined;
+        pending.set(m.callId, { turn, tool, source });
       } else if (m.kind === 'result' && pending.has(m.callId)) {
         const pair = pending.get(m.callId);
         pending.delete(m.callId);
         const repeated = m.tool === 'read' && m.text && seen.has(m.text);
         if (m.tool === 'read' && !m.isError) seen.add(m.text);
         const reason = m.isError ? 'error' : repeated ? 'duplicate read' : m.text.length >= LARGE ? 'large' : null;
-        if (reason) pair.turn.flags.push({ reason, tool: m.tool, chars: m.text.length, result: m.entry });
+        if (reason) pair.turn.flags.push({ reason, tool: m.tool, chars: m.text.length, callId: m.callId, source: pair.source });
         for (const row of [pair.turn, pair.tool]) {
           row.chars += m.text.length;
           if (m.isError) row.errors++;
@@ -45,13 +53,13 @@ export function rank(turns) {
   const groups = new Map();
   for (const { session, entry, flags } of turns) {
     for (const flag of flags) {
-      const key = `${flag.reason}:${flag.tool}`;
+      const key = flag.source ? `${flag.reason}:${flag.tool}:${flag.source}` : `${flag.reason}:${flag.tool}`;
       const group = groups.get(key) ?? { key, count: 0, chars: 0, largest: 0 };
       group.count++;
       group.chars += flag.chars;
       if (!group.example || group.largest < flag.chars) {
         group.largest = flag.chars;
-        group.example = { session, entry, result: flag.result };
+        group.example = { session, entry, callId: flag.callId };
       }
       groups.set(key, group);
     }
