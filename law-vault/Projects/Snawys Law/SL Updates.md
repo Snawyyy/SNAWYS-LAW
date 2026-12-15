@@ -4,6 +4,10 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- Gate of main against 1.8.0 with agents, 3 reps: facts tie (196/213),
+  tool calls -19%, seconds -14%, tokens -1.3%. `agent-ab.mjs claude`
+  runs the same test in real Claude Code; not run yet.
+  [[agent-ab-2026-12-15]] [[SL Bench]]
 - `bench/learn-ab.mjs`: agent test of the learn loop across sessions; a
   fresh session found every lesson the last one left (3/3, main and
   1.8.0). [[learn-ab-2026-12-15]] [[SL Bench]]
