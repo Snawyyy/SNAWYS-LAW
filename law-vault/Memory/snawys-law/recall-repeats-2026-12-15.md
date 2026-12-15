@@ -49,6 +49,14 @@ Wiki: [[SL Recall]], [[SL Bench]]
 
 - Base is the commit before both changes. Facts in recall alone drop (25
   to 15) by design: those facts were sent earlier in the session.
+## Start text stops asking to reread loaded notes
+- Inside the repo the start text loads [[SL Rules]] and [[Snawys Law]]
+  whole, yet `rulesText` told the session to read both first: 4,870
+  characters (3,196 and 1,674) read a second time each plugin session that
+  follows it. `pluginNotesLine` in `lib/law.mjs` now asks only for
+  [[SL Code]] then; outside the repo the line is as before.
+  `pluginNotesSelfTest` checks both. Guidance only: no model run here.
+
 - Risk: omp gives no compaction signal here, so after one the
   "shown earlier" leads point at notes to open, as before chunks.
   [[SL Roadmap]]

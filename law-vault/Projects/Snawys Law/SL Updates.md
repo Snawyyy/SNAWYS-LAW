@@ -4,6 +4,8 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- Inside the repo the start text no longer asks to reread the Rules page
+  and hub it already holds (4,870 characters). [[SL Session text]]
 - Recall sends each note's text once per session; an 18-prompt session
   80,221 to 52,011 recall characters, facts in context 28/29 both.
   [[recall-repeats-2026-12-15]] [[SL Recall]]

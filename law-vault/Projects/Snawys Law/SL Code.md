@@ -9,7 +9,8 @@ Every file in the plugin repo and its job. A new file gets its line here.
 - `lib/law.mjs`: the session text. `rulesText` (answering, work, vault
   rules, the vault path and project names; subagents skip answering),
   `projectText` (the matching project's notes, cut to fit), `sessionText`
-  both. `PART_BUDGET` 9,500. [[SL Session text]]
+  both, `loadedNotes` (the notes the project part holds whole),
+  `pluginNotesLine`. `PART_BUDGET` 9,500. [[SL Session text]]
 - `lib/recall.mjs`: the per-prompt leads. `recallText`, `recallRanking`
   (for `--explain`), `terms`, `memoryFolderFor`; `notesFor` picks the
   corpus. [[SL Recall]]

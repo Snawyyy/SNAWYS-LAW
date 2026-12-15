@@ -193,8 +193,22 @@ function selfTest() {
   projectSelfTest();
   carriedSelfTest();
   stopSelfTest();
+  pluginNotesSelfTest();
   console.log('self-test passed');
   return 0;
+}
+
+// Plugin work inside the repo already loads the plugin's rules and hub, so
+// the rules do not ask to read them again; outside the repo they do.
+function pluginNotesSelfTest() {
+  const repo = fileURLToPath(new URL('..', import.meta.url));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== 'SNAWYS_VAULT'));
+  const start = (cwd) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'session-start'], {
+    input: JSON.stringify({ cwd }), encoding: 'utf8', cwd, env,
+  }).stdout;
+  assert.doesNotMatch(start(repo), /Read SL Rules\.md/);
+  assert.match(start(repo), /its rules and hub are below/);
+  assert.match(start(tmpdir()), /Read SL Rules\.md and Snawys Law\.md/);
 }
 
 // Drives the stop hook on scratch transcripts: two code reads and no vault
@@ -331,7 +345,7 @@ async function main() {
     if (session) {
       stampSession(session);
     }
-    process.stdout.write(rulesText());
+    process.stdout.write(rulesText({ cwd: payloadField(payload, 'cwd') }));
     return 0;
   }
   if (command === 'project') {
@@ -342,7 +356,8 @@ async function main() {
   const isSubagentPart = command === 'subagent' || command === 'subagent-project';
   if (isSubagentPart) {
     const isRules = command === 'subagent';
-    const text = isRules ? rulesText({ isSubagent: true }) : projectText(payloadField(payload, 'cwd'));
+    const cwd = payloadField(payload, 'cwd');
+    const text = isRules ? rulesText({ isSubagent: true, cwd }) : projectText(cwd);
     const envelope = { hookSpecificOutput: { hookEventName: 'SubagentStart', additionalContext: text } };
     process.stdout.write(JSON.stringify(envelope));
     return 0;
