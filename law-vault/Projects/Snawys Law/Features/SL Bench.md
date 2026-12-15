@@ -25,6 +25,10 @@ script; findings go in `Memory\snawys-law\`.
   the learn nudge; the nudge's cost is reported apart. Runs go to
   `<tmp>/snawys-ab/<label>/`. First run:
   [[Memory/snawys-law/ab-test-2026-12-15|ab-test-2026-12-15]].
+- Probe file shape, shared by `bench.mjs` and `ab.mjs`: `{ "cwd", "probes":
+  [{ "id", "prompt", "facts": [regex strings] }] }`; a fact counts when its
+  regex (flags `im`) matches the answer. `ab.mjs --probes` takes a path
+  resolved from `bench/`, so an absolute path works.
 - `ab-portsapp.json` runs only on the author's work machine
   (`C:\geoda\exb-upgrade` and the PortsApp vault).
 - Headless omp flags that matter: `-p --mode json --no-session
