@@ -57,13 +57,15 @@ Every file in the plugin repo and its job. A new file gets its line here.
 - `bench.mjs`: headless omp sessions on probes with a scratch vault copy;
   facts, reads, calls, cost, notes written; `--chain`. `dump-prompt.mjs`:
   writes the final system prompt to `SNAWYS_BENCH_DUMP`.
-- `recall-check.mjs`: recall alone, no model; `--explain`.
+- `recall-check.mjs`: recall alone, no model; `--session`, `--explain`.
 - `ab.mjs`: plugin on vs off on the same question, or with `--base
   <checkout>` two plugin versions; facts against cost, time, context,
   calls. `ab-portsapp.json`: its PortsApp question.
 - `nudge-replay.mjs`: two versions' learn nudge decision on the same
   recorded `ab.mjs` runs, no model.
-- `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the questions.
+- `law-probes.json`: questions about this repo's law vault, run on any
+  clone. `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the
+  gamedev questions.
   [[SL Bench]]
 
 ## Install

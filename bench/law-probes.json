@@ -1,0 +1,24 @@
+{
+  "cwd": "..",
+  "about": "Questions about the plugin itself, answered from its own law vault, so recall-check runs on every clone. cwd is read from bench/. In order they are also one working session (--session).",
+  "probes": [
+    { "id": "l-budget", "prompt": "How long can the session start text be before Claude Code cuts it?", "facts": ["PART_BUDGET", "10,000"] },
+    { "id": "l-rank", "prompt": "How are the vault lines ranked for each prompt?", "facts": ["BM25", "english-words\\.txt|everyday English"] },
+    { "id": "l-chunks", "prompt": "How much note text comes with each recall lead?", "facts": ["CHUNK_RADIUS", "6,000"] },
+    { "id": "l-nudge", "prompt": "When does the learn nudge fire before a task stops?", "facts": ["MIN_CODE_READS|at least 2|two code reads", "vault write"] },
+    { "id": "l-nudge-fix", "prompt": "Did the nudge fix cut false nudges? Give the replay numbers.", "facts": ["8 to 5|8 \\| 5", "false"] },
+    { "id": "l-which-vault", "prompt": "Which vault does a session get when SNAWYS_VAULT is unset?", "facts": ["law-vault", "~/Vault"] },
+    { "id": "l-memory-key", "prompt": "Why does the hub name its memory folder with a memory key?", "facts": ["memoryFolderFor", "Downloads-SNAWYS-LAW|cannot travel|differs per clone"] },
+    { "id": "l-version", "prompt": "Which files hold the version number I need to bump for a release?", "facts": ["package\\.json", "\\.claude-plugin/plugin\\.json", "\\.codex-plugin/plugin\\.json"] },
+    { "id": "l-omp-hooks", "prompt": "omp does not run command hooks, so how does the plugin inject its text there?", "facts": ["omp/snawys-law\\.mjs", "before_agent_start"] },
+    { "id": "l-log-fold", "prompt": "How are repeated log lines folded, and how do I see the raw log?", "facts": ["compactLog", ":raw"] },
+    { "id": "l-luna", "prompt": "Did Luna answer as well on folded logs as on raw ones?", "facts": ["Luna", "severity|worker"] },
+    { "id": "l-chunks-ab", "prompt": "What did the recall chunks A/B save on Sonnet?", "facts": ["0\\.126|-49%", "0\\.065"] },
+    { "id": "l-mcp-tools", "prompt": "Which tools does the vault MCP server give a session for writing notes?", "facts": ["vault_append", "vault_replace", "vault_create"] },
+    { "id": "l-tables", "prompt": "When are tables allowed instead of the one line reply?", "facts": ["table"] },
+    { "id": "n-l-continue", "prompt": "continue", "none": true },
+    { "id": "n-l-thanks", "prompt": "thanks, looks good", "none": true },
+    { "id": "n-l-go", "prompt": "ok go ahead and do it", "none": true },
+    { "id": "n-l-status", "prompt": "where are we?", "none": true }
+  ]
+}

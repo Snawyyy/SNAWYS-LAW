@@ -12,10 +12,10 @@ to [[SL Updates]]).
 - The skill names `sync.sh`, `Docs\`, `Global\` and an `Index.md` that
   `sync.sh` rebuilds; the plugin ships no `sync.sh`, so vaults keep
   `Index.md` by hand.
-- The bench probes (`bench/*.json`) point at the author's gamedev project
-  (`/mnt/DataVault/gamedev/World_Wide_Web_C`): they run only on that
-  machine. [[SL Bench]]
+- The bench probes (`bench/*.json`) other than `law-probes.json` point at
+  the author's gamedev project (`/mnt/DataVault/gamedev/World_Wide_Web_C`):
+  they run only on that machine. [[SL Bench]]
 
 ## Planned
-- Probes about this repo against this vault, so the bench runs on every
-  clone. [[SL Bench]]
+- Model runs (`bench.mjs`, `ab.mjs`) on `law-probes.json`, so the paid
+  bench also runs on every clone. [[SL Bench]]

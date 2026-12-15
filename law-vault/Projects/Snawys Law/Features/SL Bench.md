@@ -15,10 +15,15 @@ script; findings go in `Memory\snawys-law\`.
   `await replayLogs(archive, sessionId)`. Counts read characters before and
   after, checks exact reconstruction, never prints log contents. No model.
 
-- `node bench/recall-check.mjs [files]`: recall alone, no model, a second.
-  Per probe, how many answer facts the leads hold; `noise.json` chat
-  prompts must recall nothing or not pull unrelated lines. `--explain
-  "<prompt>" [cwd]` shows word weights and the best lines with scores.
+- `node bench/recall-check.mjs [--session] [files]`: recall alone, no
+  model, a second. Per probe, how many answer facts the leads hold (`x`),
+  or only the start text holds (`s`), and the recall characters; `none`
+  probes must recall nothing. A relative `cwd` is read from `bench/`; a
+  file whose `cwd` is missing is skipped. `law-probes.json` asks about
+  this repo's own law vault, so the default run works on every clone.
+  `--session` sends a file's probes in order as one session (what recall
+  already showed is shared). `--explain "<prompt>" [cwd]` shows word
+  weights and the best lines with scores.
 - `node bench/bench.mjs --label <name> [--reps 3] [--model haiku]
   [--only a,b] [--probes holdout.json] [--plugin <checkout>] [--chain N]`:
   headless omp sessions in the probe's `cwd` with this checkout's extension
@@ -27,8 +32,8 @@ script; findings go in `Memory\snawys-law\`.
   probe on the vault the last run left, to see if the vault learned. Runs
   go to `/tmp/snawys-bench/<label>/runs.jsonl`.
 - Probes (`probes.json`, held out `holdout.json`, `gaps.json` for facts
-  only code holds) point at the author's gamedev project: they run only on
-  that machine.
+  only code holds, `noise.json`) point at the author's gamedev project:
+  they run only on that machine. `law-probes.json` runs everywhere.
 - `node bench/ab.mjs [--probes ab-portsapp.json] [--only id] [--reps 2]
   [--model anthropic/claude-sonnet-5-5] [--label run] [--max-cost 3]`:
   the same question with the plugin on (this checkout's extension, skills,
