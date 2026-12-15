@@ -17,3 +17,4 @@ wiki page with a `Wiki: [[page]]` line.
 - [[agent-ab-2026-12-15]] - subagents as Claude Code sessions, real hooks, main vs 1.8.0, 3 reps: facts tie 196/213, tool calls -19%, seconds -14%
 - [[learn-loop-2026-12-15]] - lessons start with the request and are checked against its recall: found by their own question 6/8 to 7/8
 - [[recall-repeats-2026-12-15]] - recall stops repeating text the session holds: start-loaded notes give no leads, note text once per session (-35% chars)
+- [[research-2026-12-15]] - papers and vendor docs turned into tested changes; resume stops resending start text

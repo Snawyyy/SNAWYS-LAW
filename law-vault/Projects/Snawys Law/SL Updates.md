@@ -4,6 +4,9 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- A resumed or forked session is not sent the start text again while its
+  replayed context holds it, and a resume keeps its shown-note record:
+  7,227 chars less per resume on the law vault. [[research-2026-12-15]]
 - Gate of main against 1.8.0 with agents, 3 reps: facts tie (196/213),
   tool calls -19%, seconds -14%, tokens -1.3%. `agent-ab.mjs claude`
   runs the same test in real Claude Code; not run yet.

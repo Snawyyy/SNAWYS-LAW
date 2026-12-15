@@ -28,6 +28,9 @@ Ask for a table, or just say "table", to get one instead of a one-line reply.
   4.0), so chat like "continue" or "great, go ahead" recalls nothing.
   Note text a session was already shown is not sent again; its lead
   says so.
+- A resumed session (`--resume`, `--continue`, a fork) gets neither start
+  part again while its replayed context still holds it, and keeps its
+  record of shown note text; a clear or a compaction gets both again.
 - Before it stops, a task that read code and wrote nothing to the vault is
   asked once to add the line that would have led it straight there,
   starting with what was asked. If the line it wrote would not come back

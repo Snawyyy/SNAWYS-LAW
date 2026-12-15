@@ -24,7 +24,9 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert';
 import { projectForCwd, frontmatterFolders, frontmatterMemory } from '../lib/vault.mjs';
-import { rulesText, projectText, PART_BUDGET } from '../lib/law.mjs';
+import {
+  rulesText, projectText, startPart, PART_BUDGET,
+} from '../lib/law.mjs';
 import { recallText, terms } from '../lib/recall.mjs';
 import { stopNudge, isNudgeText } from '../lib/learn.mjs';
 import { compactLog } from '../lib/logs.mjs';
@@ -90,11 +92,15 @@ function pruneStale(dir) {
   }
 }
 
-function stampSession(session) {
+// A resumed session keeps its recall state: the host replays the leads it
+// was shown, so they are not sent again.
+function stampSession(session, isResumed = false) {
   pruneStale(stampsDir);
   writeFileSync(join(stampsDir, session), '');
   pruneStale(recallStateDir);
-  rmSync(join(recallStateDir, session + STATE_EXT), { force: true });
+  if (!isResumed) {
+    rmSync(join(recallStateDir, session + STATE_EXT), { force: true });
+  }
 }
 
 // The recall state of a session; a session without an id gets a fresh one
@@ -129,6 +135,59 @@ function promptTextOf(content) {
   }
   return Array.isArray(content)
     ? content.filter((part) => part.type === 'text').map((part) => part.text || '').join('\n') : '';
+}
+
+// Every string a resumed session's context still holds: the strings of its
+// transcript after the last compaction (Claude Code's compact_boundary,
+// Codex's compacted item), which the host replays.
+// A transcript too big or unreadable holds nothing, so the text is resent.
+const MAX_TRANSCRIPT_BYTES = 64 * 1024 * 1024;
+const MIN_HELD_CHARS = 200;
+
+function heldStrings(transcriptPath) {
+  let lines = [];
+  try {
+    const isSmall = lstatSync(transcriptPath).size <= MAX_TRANSCRIPT_BYTES;
+    lines = isSmall ? readFileSync(transcriptPath, 'utf8').split('\n') : [];
+  } catch {
+    return [];
+  }
+  let held = [];
+  const collect = (value) => {
+    if (typeof value === 'string') {
+      if (value.length >= MIN_HELD_CHARS) {
+        held.push(value);
+      }
+      return;
+    }
+    if (value && typeof value === 'object') {
+      Object.values(value).forEach(collect);
+    }
+  };
+  for (const line of lines) {
+    let entry = null;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    const isCompaction = (entry?.type === 'system' && entry.subtype === 'compact_boundary')
+      || entry?.type === 'compacted';
+    if (isCompaction) {
+      held = [];
+      continue;
+    }
+    collect(entry);
+  }
+  return held;
+}
+
+// One SessionStart part: the source tells a resume (context replayed) from
+// a new session, a clear or a compaction (context starts over).
+function startOutput(payload, text) {
+  const source = payloadField(payload, 'source');
+  const transcript = payloadField(payload, 'transcript_path');
+  return startPart(text, { source, heldStrings: () => heldStrings(transcript) });
 }
 
 // The user's last prompt and the tool calls since, from a Claude Code
@@ -241,6 +300,7 @@ function selfTest() {
   carriedSelfTest();
   stopSelfTest();
   pluginNotesSelfTest();
+  resumeSelfTest();
   console.log('self-test passed');
   return 0;
 }
@@ -256,6 +316,30 @@ function pluginNotesSelfTest() {
   assert.doesNotMatch(start(repo), /Read SL Rules\.md/);
   assert.match(start(repo), /its rules and hub are below/);
   assert.match(start(tmpdir()), /Read SL Rules\.md and Snawys Law\.md/);
+}
+
+// A resumed session whose transcript holds the start text gets none again;
+// a new session, a compaction, or a transcript cut at a compaction gets it.
+function resumeSelfTest() {
+  const root = mkdtempSync(join(tmpdir(), 'snawys-resume-'));
+  const transcript = join(root, 't.jsonl');
+  const start = (source) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'session-start'], {
+    input: JSON.stringify({ cwd: root, session_id: 'r1', source, transcript_path: transcript }),
+    encoding: 'utf8', env: { ...process.env, CLAUDE_CONFIG_DIR: join(root, 'config') },
+  }).stdout;
+  const rules = start('startup');
+  assert.match(rules, /ANSWERING/);
+  const held = { type: 'attachment', attachment: { type: 'hook_additional_context', content: [rules] } };
+  writeFileSync(transcript, `${JSON.stringify(held)}\n`);
+  assert.equal(start('resume'), '');
+  assert.equal(start('fork'), '');
+  assert.equal(start('compact'), rules);
+  assert.equal(start('clear'), rules);
+  writeFileSync(transcript, `${JSON.stringify(held)}\n${JSON.stringify({ type: 'system', subtype: 'compact_boundary' })}\n`);
+  assert.equal(start('resume'), rules);
+  rmSync(join(root, 't.jsonl'));
+  assert.equal(start('resume'), rules);
+  rmSync(root, { recursive: true, force: true });
 }
 
 // Drives the stop hook on scratch transcripts: two code reads and no vault
@@ -390,6 +474,13 @@ function recallSelfTest() {
   const again = chunkOf(inSession('prompt', 'Why do wasps stop attacking?'));
   assert.doesNotMatch(again, /great, you know they sting/);
   assert.match(again, /wasps\.md:2: \(shown earlier this session\)/);
+  // A resume replays the leads, so they stay shown; a new start sends them again.
+  const startIn = (source) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'session-start'], {
+    input: JSON.stringify({ cwd: work, session_id: 's1', source }), encoding: 'utf8',
+    env: { ...process.env, SNAWYS_VAULT: vault, CLAUDE_CONFIG_DIR: config },
+  });
+  startIn('resume');
+  assert.doesNotMatch(chunkOf(inSession('prompt', 'Why do wasps stop attacking?')), /great, you know they sting/);
   inSession('session-start', '');
   assert.match(chunkOf(inSession('prompt', 'Why do wasps stop attacking?')), /great, you know they sting/);
   // Words nothing shares, or everyday words the vault happens to hold, recall nothing.
@@ -420,13 +511,13 @@ async function main() {
   if (command === 'session-start') {
     const session = sessionIdFrom(payload);
     if (session) {
-      stampSession(session);
+      stampSession(session, payloadField(payload, 'source') === 'resume');
     }
-    process.stdout.write(rulesText({ cwd: payloadField(payload, 'cwd') }));
+    process.stdout.write(startOutput(payload, rulesText({ cwd: payloadField(payload, 'cwd') })));
     return 0;
   }
   if (command === 'project') {
-    process.stdout.write(projectText(payloadField(payload, 'cwd')));
+    process.stdout.write(startOutput(payload, projectText(payloadField(payload, 'cwd'))));
     return 0;
   }
   // Two SubagentStart hooks, so each part gets its own output budget.
