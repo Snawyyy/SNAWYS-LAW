@@ -46,6 +46,9 @@ Every file in the plugin repo and its job. A new file gets its line here.
   `.mcp.json`: the vault server for Claude Code.
 
 ## Bench (`bench/`): the plugin's experiments and test scripts
+- `history.mjs`: `analyze` and `rank` local omp tool output by prompt.
+- `cases.mjs`: `cases` builds reviewed probes from selected archive entries.
+- `compare.mjs`: paired token, cost and fact deltas from `ab.mjs` results.
 - `bench.mjs`: headless omp sessions on probes with a scratch vault copy;
   facts, reads, calls, cost, notes written; `--chain`. `dump-prompt.mjs`:
   writes the final system prompt to `SNAWYS_BENCH_DUMP`.

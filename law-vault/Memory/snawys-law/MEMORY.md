@@ -5,6 +5,7 @@ note per topic as `<slug>.md`, one line each below. Each note links its
 wiki page with a `Wiki: [[page]]` line.
 
 - [[plugin-vault-startup]] - Finding the plugin's own notes outside its repo.
+- [[history-profile]] - Large tool results dominate the first history sample.
 
 - [[Memory/snawys-law/ab-test-2026-12-15|ab-test-2026-12-15]] - plugin on vs off on a hard PortsApp question: 7/7 vs 4/7 facts, same cost, 8x faster
 - [[Memory/snawys-law/law-vault-design|law-vault-design]] - why the law vault is found by folder name, `SNAWYS_VAULT` wins, and `memory:` exists

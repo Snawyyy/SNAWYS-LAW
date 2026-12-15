@@ -134,3 +134,37 @@ shows whether the vault learned.
 (`bench/ab-portsapp.json`) and compares facts found against cost, time,
 context size and tool calls. `bench/` is the plugin's folder for its own
 experiments and test scripts; their findings go in the law vault.
+
+### Pick tests from local omp history
+
+In omp JS eval, set `url` to the checkout's `file:///.../bench/` URL:
+
+```js
+const { analyze, rank } = await import(url + 'history.mjs');
+const turns = await analyze(archive, { since: '7d', limit: 20 });
+const groups = rank(turns);
+print(groups);
+```
+
+Defaults to this project, main sessions only. Inspect examples before
+calling anything waste. Counts are result characters, not billed tokens.
+`turns` also lists the largest prompts by result size, with tool counts.
+Select an example, verify its answer independently, and convert it:
+
+```js
+const { cases } = await import(url + 'cases.mjs');
+const suite = await cases(archive, scratchDir, [{ ...groups[0].example, facts }]);
+print(suite);
+```
+
+`facts` is an array of expected regex strings. Set `question` on a
+selection to rewrite a sensitive or context-dependent prompt. Keep cases
+local. Review every question before saving `JSON.stringify(suite)` to a
+private file. Only replay safe questions in an isolated disposable project:
+`ab.mjs` runs with automatic approvals and costs money.
+
+Run `node bench/ab.mjs --probes <absolute-file> --base <old-checkout>`
+then `node bench/compare.mjs <run-folder>/results.json`. Positive savings
+mean lower usage. Tokens include cache reads and writes. Missing pairs,
+failed runs and lost facts produce a nonzero exit; check individual
+regressions even when the overall score improves.

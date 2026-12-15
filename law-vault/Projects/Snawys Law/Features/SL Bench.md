@@ -3,6 +3,12 @@
 Measuring the plugin. `bench/` is the folder for every experiment and test
 script; findings go in `Memory\snawys-law\`.
 
+- History workflow: README "Pick tests from local omp history". Use
+  `history.mjs` in omp eval to rank errors, identical reads per prompt and
+  results of at least 10,000 characters. Review examples before `cases.mjs`
+  and `ab.mjs`; `compare.mjs` checks each matched pair for lost facts.
+  Add focused tools when real sessions expose a gap. [[history-profile]]
+
 - `node bench/recall-check.mjs [files]`: recall alone, no model, a second.
   Per probe, how many answer facts the leads hold; `noise.json` chat
   prompts must recall nothing or not pull unrelated lines. `--explain
