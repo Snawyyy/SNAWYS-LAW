@@ -1,5 +1,6 @@
 {
   "cwd": "..",
+  "vault": "../law-vault",
   "about": "Questions about the plugin itself, answered from its own law vault, so recall-check runs on every clone. cwd is read from bench/. In order they are also one working session (--session).",
   "probes": [
     { "id": "l-budget", "prompt": "How long can the session start text be before Claude Code cuts it?", "facts": ["PART_BUDGET", "10,000"] },

@@ -21,6 +21,10 @@ script; findings go in `Memory\snawys-law\`.
   probes must recall nothing. A relative `cwd` is read from `bench/`; a
   file whose `cwd` is missing is skipped. `law-probes.json` asks about
   this repo's own law vault, so the default run works on every clone.
+  `mock-probes.json` asks about the mock project in `bench/mock/` (the
+  Kettle tea timer and its `~/Vault`-style vault): a normal project, not
+  the plugin. A probe file's `vault` key (read from `bench/`) runs it in a
+  child with `SNAWYS_VAULT` set, since the vault is fixed at module load.
   `--session` sends a file's probes in order as one session (what recall
   already showed is shared). `--explain "<prompt>" [cwd]` shows word
   weights and the best lines with scores.

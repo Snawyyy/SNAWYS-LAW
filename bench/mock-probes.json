@@ -1,0 +1,16 @@
+{
+  "cwd": "mock/kettle",
+  "vault": "mock/vault",
+  "about": "Questions on the mock Kettle project (bench/mock), answered from its own vault: a normal project, not the plugin. cwd and vault are read from bench/.",
+  "probes": [
+    { "id": "m-steep", "prompt": "How long does black tea steep?", "facts": ["black 240|240 s"] },
+    { "id": "m-trip", "prompt": "Why did the breaker trip when the kettle boiled?", "facts": ["sensor", "98"] },
+    { "id": "m-cutoff", "prompt": "Can I raise the heater cutoff to 105?", "facts": ["overheat-trip|lags"] },
+    { "id": "m-snooze", "prompt": "After snooze the alarm only rang once, was that fixed?", "facts": ["ringTimes"] },
+    { "id": "m-green", "prompt": "How hot should the water be for green tea?", "facts": ["80 C"] },
+    { "id": "m-tests", "prompt": "My test glob runs nothing, how do I run the tests?", "facts": ["node --test test/"] },
+    { "id": "m-files", "prompt": "Which file handles the alarm?", "facts": ["src/alarm\\.js"] },
+    { "id": "n-m-continue", "prompt": "continue", "none": true },
+    { "id": "n-m-thanks", "prompt": "nice, thanks", "none": true }
+  ]
+}

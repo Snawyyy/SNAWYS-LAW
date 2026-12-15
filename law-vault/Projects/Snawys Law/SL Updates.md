@@ -4,6 +4,9 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- `bench/mock/`: a mock project and vault for tests on any clone;
+  `recall-check.mjs` runs probe files that name a `vault` in a child.
+  [[SL Bench]]
 - Inside the repo the start text no longer asks to reread the Rules page
   and hub it already holds (4,870 characters). [[SL Session text]]
 - Recall sends each note's text once per session; an 18-prompt session

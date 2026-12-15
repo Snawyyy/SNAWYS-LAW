@@ -65,7 +65,10 @@ Every file in the plugin repo and its job. A new file gets its line here.
 - `nudge-replay.mjs`: two versions' learn nudge decision on the same
   recorded `ab.mjs` runs, no model.
 - `law-probes.json`: questions about this repo's law vault, run on any
-  clone. `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the
+  clone. `mock/`: a mock project (`mock/kettle/`, a tea timer CLI) and its
+  vault (`mock/vault/`, project Kettle, memory `Memory/kettle`), so tests
+  have a normal project; `mock-probes.json` its questions,
+  `mock-gaps.json` facts only its code holds, with lesson lines. `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the
   gamedev questions.
   [[SL Bench]]
 
