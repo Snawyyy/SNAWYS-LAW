@@ -20,3 +20,5 @@ What a session starts with, built by `lib/law.mjs` for every host.
   `before_agent_start` appends `sessionText` to the system prompt once per
   session.
 - The skill is not injected; sessions load it when they write notes.
+- `rules/answering.md` lets an explicit table request, including "table"
+  alone, override the one-line and yes/no limits for that reply only.

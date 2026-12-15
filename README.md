@@ -6,6 +6,8 @@ better than it found it.
 
 ## What a session gets
 
+Ask for a table, or just say "table", to get one instead of a one-line reply.
+
 - At start, two parts, each kept under 9,500 characters (Claude Code shows
   a hook's text whole only up to 10,000, Codex up to about 2,500 tokens):
   - the rules: answering (main sessions only: a subagent reports to an
