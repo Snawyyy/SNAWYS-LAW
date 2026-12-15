@@ -15,7 +15,8 @@ better than it found it.
     with the path of the rest and a request to split them.
 - With each prompt, the vault lines that share its words (BM25 over the
   project wiki, its memory folder and `Memory/global`), as `file:line`
-  leads. Most answers then need one note read instead of a search. A word
+  leads followed by the note text around them (12 lines each side, up to
+  6,000 characters), so most answers need no note read at all. A word
   counts by how much more often the vault uses it than everyday English
   does (`lib/english-words.txt`, OpenSubtitles counts from
   [FrequencyWords](https://github.com/hermitdave/FrequencyWords), CC BY-SA

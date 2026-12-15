@@ -1,10 +1,12 @@
 ---
-description: NEEDS MORE TESTING. Recall leads ask for 40 lines around each line; Sonnet cost -21%, Haiku cost +79% and 4x turns
+description: SUPERSEDED by recall-chunks. Recall leads asking for 40 lines around each line; Sonnet cost -21%, Haiku cost +79% and 4x turns
 ---
 # Recall range reads 2026-12-15
 
-Status: needs more testing. Better on Sonnet, worse on Haiku, 4 runs
-each; run more reps and more questions before calling it proven.
+Status: superseded by
+[[Memory/snawys-law/recall-chunks-2026-12-15|recall-chunks-2026-12-15]],
+which puts the text around each lead in the leads instead of asking the
+session to read it. Better on Sonnet, worse on Haiku, 4 runs each.
 
 Wiki: [[SL Recall]]
 

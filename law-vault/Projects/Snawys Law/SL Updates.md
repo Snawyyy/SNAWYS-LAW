@@ -4,6 +4,12 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- Recall leads carry the note text around them (`CHUNK_RADIUS` 12
+  lines each side, `CHUNK_BUDGET` 6,000 characters), replacing the ask
+  to read 40 lines around each lead. PortsApp A/B vs 15ea2ec: Sonnet
+  cost $0.126 to $0.065, Haiku $0.091 to $0.068, turns to 2.75 on both.
+  [[Memory/snawys-law/recall-chunks-2026-12-15|recall-chunks-2026-12-15]]
+  [[SL Recall]]
 - Recall leads ask the session to read about 40 lines around each lead,
   not the whole note. Needs more testing: Sonnet cost -21%, Haiku
   cost +79% with 4x the turns.

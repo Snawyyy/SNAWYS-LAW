@@ -14,9 +14,11 @@ The vault lines given with each prompt as `path:line: text` leads, built by
   Lines naming a file that matches the task get a pointer bonus; lines
   repeated across notes (page templates) are dropped.
 - Output: lines over the score floor and near the best one, at most
-  `MAX_HITS` 8, `MAX_PER_NOTE` 2, each clipped to 220 characters, under a
-  header asking to read about 40 lines around each lead, not the whole
-  note ([[Memory/snawys-law/recall-range-2026-12-15|recall-range-2026-12-15]]).
+  `MAX_HITS` 8, `MAX_PER_NOTE` 2, each clipped to 220 characters, then
+  the note text around them (`chunksOf`, `spansOf`): `CHUNK_RADIUS` 12
+  lines each side, spans of one note merged, best lead first, all under
+  `CHUNK_BUDGET` 6,000 characters
+  ([[Memory/snawys-law/recall-chunks-2026-12-15|recall-chunks-2026-12-15]]).
 - Delivery: Claude Code `UserPromptSubmit` hook `prompt`; omp a hidden
   `snawys-law-recall` message with the prompt.
 - Judge a change with `node bench/recall-check.mjs`; see why a prompt
