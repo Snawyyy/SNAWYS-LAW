@@ -1,0 +1,53 @@
+# SL Updates
+
+Changes that landed in the plugin, by day, newest first. Seeded
+2026-12-15 from `git log`.
+
+## 2026-12-15
+- The law vault: a repo can carry its own vault in `law-vault/`, used by
+  sessions working in it; relative `folders:` read from the vault folder,
+  `memory:` key names the memory folder. This vault is the plugin's own.
+  [[SL Law vault]]
+- First A/B run, plugin on vs off, on a hard PortsApp question.
+  [[SL Bench]], [[Memory/snawys-law/ab-test-2026-12-15|ab-test-2026-12-15]]
+
+## 2026-12-14
+- 1.6.1: recall words weighed by how much more the vault uses them than
+  everyday English (`lib/english-words.txt`); noise check on chat prompts;
+  `recall-check.mjs --explain`. [[SL Recall]]
+- 1.6.0: Codex packaging with the vault MCP server (`mcp.codex.json`).
+- Rules and project notes loaded as two parts, each under the hook limit.
+  [[SL Session text]]
+- Lines naming a file that matches the task ranked higher; offline recall
+  check; failed model calls left out of bench scores. [[SL Recall]],
+  [[SL Bench]]
+- The learn nudge: a task that read code is asked once to leave the vault
+  line. [[SL Learn nudge]]
+- Each prompt gets the vault lines that share its words. [[SL Recall]]
+- Statusline badge stamped per session; MCP server reports the package
+  version; first bench. [[SL Bench]]
+- 1.5.0: the C and C++ rules removed; answering, work and vault rules kept.
+
+## 2026-12-12
+- Rule to commit the vault when the user says "done" put back; the skill
+  describes the vault layout; package version matches the plugin (1.4.5);
+  the omp branch merged.
+
+## 2026-12-09
+- 1.4.3: `drop_results` rule deferring to the vault note; each vault
+  tool's arguments at the start of its description.
+- omp support (`omp/snawys-law.mjs`); session text moved into the law
+  manager (`lib/law.mjs`). [[SL Session text]]
+
+## 2026-12-01
+- Vault projects found by their `project:` path and hub notes; the vault
+  MCP server; vault rules moved into the skill; vault committed on `main`
+  when the user says done; vault rules and project notes injected at
+  session start (1.3.2). [[SL Vault MCP server]]
+
+## 2026-10-21 and before
+- Rules injected once per session instead of every prompt; linter,
+  delegation and diff review rules dropped (2026-10-21).
+- Workflow rules (2026-09-15); Codex skill packaging and answer rules
+  (2026-08-19); hooks run through node so Windows works, first plugin
+  (2026-08-12).

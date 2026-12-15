@@ -1,0 +1,21 @@
+# SL Recall
+
+The vault lines given with each prompt as `path:line: text` leads, built by
+`recallText` in `lib/recall.mjs`.
+
+- Corpus (`notesFor`): every line of the session project's wiki, its memory
+  folder (`memory:` from the hub, else `memoryFolderFor`: a
+  `Memory/<parent>-<folder>` named after the first working folder,
+  compared lowercased with runs of non `a-z0-9` read as `-`), and
+  `Memory/global`. Notes anywhere else never show up.
+- Ranking: BM25 (`K1` 1.2, `B` 0.75) over stemmed words; each prompt word
+  weighed by how much more often the vault uses it than everyday English
+  (`lib/english-words.txt`), so chat like "continue" recalls nothing.
+  Lines naming a file that matches the task get a pointer bonus; lines
+  repeated across notes (page templates) are dropped.
+- Output: lines over the score floor and near the best one, at most
+  `MAX_HITS` 8, `MAX_PER_NOTE` 2, each clipped to 220 characters.
+- Delivery: Claude Code `UserPromptSubmit` hook `prompt`; omp a hidden
+  `snawys-law-recall` message with the prompt.
+- Judge a change with `node bench/recall-check.mjs`; see why a prompt
+  recalls what it does with `--explain "<prompt>"`. [[SL Bench]]

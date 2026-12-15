@@ -1,0 +1,57 @@
+# SL Code
+
+Every file in the plugin repo and its job. A new file gets its line here.
+
+## Managers (`lib/`)
+- `lib/law.mjs`: the session text. `rulesText` (answering, work, vault
+  rules, the vault path and project names; subagents skip answering),
+  `projectText` (the matching project's notes, cut to fit), `sessionText`
+  both. `PART_BUDGET` 9,500. [[SL Session text]]
+- `lib/recall.mjs`: the per-prompt leads. `recallText`, `recallRanking`
+  (for `--explain`), `terms`, `memoryFolderFor`; `notesFor` picks the
+  corpus. [[SL Recall]]
+- `lib/learn.mjs`: the stop nudge. `LEARN_NUDGE`, `toolKind`,
+  `needsLesson`. [[SL Learn nudge]]
+- `lib/vault.mjs`: the vault on disk. `vaultDir` (`carriedVault`),
+  `readProjects`, `projectForCwd`, `frontmatterFolders`,
+  `frontmatterMemory`, note read, list, search, create, append, replace,
+  backlinks; `vaultPath` keeps every path inside the vault.
+  [[SL Law vault]]
+- `lib/english-words.txt`: everyday English word counts (OpenSubtitles,
+  FrequencyWords, CC BY-SA 4.0) for recall's topic weights.
+
+## Entry points
+- `hooks/hooks.json`: Claude Code and Codex hooks: `SessionStart`
+  (`session-start`, `project`), `UserPromptSubmit` (`prompt`), `Stop`
+  (`stop`), `SubagentStart` (`subagent`, `subagent-project`).
+- `hooks/snawys.mjs`: the hook commands, the statusline badge, and
+  `--self-test` (recall, project cut, carried vault, stop nudge).
+- `omp/snawys-law.mjs`: omp extension doing the hooks' work:
+  `before_agent_start` adds the session text and the leads, `tool_call`
+  counts calls, `session_stop` sends the nudge.
+- `mcp/vault-server.mjs`: the `vault_*` MCP server, stdio JSON-RPC, and
+  `--self-test`. [[SL Vault MCP server]]
+
+## Rules and skill
+- `rules/answering.md`, `rules/work.md`, `rules/vault.md`: the rules text
+  `law.mjs` injects.
+- `skills/snawys-law/SKILL.md`: where each kind of note goes; loaded when
+  a session writes notes. `skills/snawys-law/agents/openai.yaml`: Codex.
+
+## Packaging
+- `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`: Claude
+  Code. `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`,
+  `mcp.codex.json`: Codex. `.omp-plugin/marketplace.json`, `package.json`
+  (`omp.extensions`): omp, named `snawys-law` (omp names cannot hold `_`).
+  `.mcp.json`: the vault server for Claude Code.
+
+## Bench (`bench/`)
+- `bench.mjs`: headless omp sessions on probes with a scratch vault copy;
+  facts, reads, calls, cost, notes written; `--chain`. `dump-prompt.mjs`:
+  writes the final system prompt to `SNAWYS_BENCH_DUMP`.
+- `recall-check.mjs`: recall alone, no model; `--explain`.
+- `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the questions.
+  [[SL Bench]]
+
+## Law vault
+- `law-vault/`: this vault. [[SL Law vault]]

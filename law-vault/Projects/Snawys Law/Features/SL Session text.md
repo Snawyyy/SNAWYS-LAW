@@ -1,0 +1,20 @@
+# SL Session text
+
+What a session starts with, built by `lib/law.mjs` for every host.
+
+- Two parts, each under `PART_BUDGET` (9,500 characters): Claude Code
+  shows a hook's text whole only up to 10,000 characters, Codex up to about
+  2,500 tokens; past that the model gets a short preview.
+- Rules part (`rulesText`): `rules/answering.md` (main sessions only, a
+  subagent reports to an agent), `rules/work.md`, `rules/vault.md`, then
+  `Vault: <vaultDir>. Projects: <names>.`
+- Project part (`projectText`): the project whose working folder holds the
+  session `cwd` (deepest folder wins, `projectForCwd`), as its
+  `* Rules.md` pages then its hub (or `Read_First.md`). Too long: cut at a
+  line with a notice naming the files and asking to split the note. No
+  match: the session is told to say so and ask, or offer a new project.
+- Claude Code and Codex: `SessionStart` runs `session-start` then
+  `project`; subagents get `subagent` and `subagent-project`. omp:
+  `before_agent_start` appends `sessionText` to the system prompt once per
+  session.
+- The skill is not injected; sessions load it when they write notes.
