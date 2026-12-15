@@ -7,6 +7,8 @@
 //   node bench/recall-sweep.mjs                 every constant below
 //   node bench/recall-sweep.mjs CHUNK_RADIUS    one constant
 //   node bench/recall-sweep.mjs CHUNK_RADIUS=8,16 [files]   chosen values
+//   node bench/recall-sweep.mjs --together CHUNK_RADIUS=8 MAX_HITS=6
+//       all the given values at once, against the current settings
 
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -50,7 +52,7 @@ function run(dir, args) {
   return { recalled, total, inContext, noisy, chars };
 }
 
-function measure(name, value, files) {
+function measure(changes, files) {
   const dir = mkdtempSync(join(tmpdir(), 'snawys-sweep-'));
   try {
     for (const part of COPIED) {
@@ -58,7 +60,9 @@ function measure(name, value, files) {
     }
     const path = join(dir, RECALL_FILE);
     const source = readFileSync(path, 'utf8');
-    writeFileSync(path, source.replace(new RegExp(`^const ${name} = [^;]+;`, 'm'), `const ${name} = ${value};`));
+    const changed = changes.reduce((text, [name, value]) => text.replace(
+      new RegExp(`^const ${name} = [^;]+;`, 'm'), `const ${name} = ${value};`), source);
+    writeFileSync(path, changed);
     return { fresh: run(dir, files), session: run(dir, ['--session', ...files]) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -72,16 +76,23 @@ function row(name, value, { fresh, session }) {
 }
 
 const args = process.argv.slice(2);
+const isTogether = args.includes('--together');
 const picks = args.filter((arg) => /^[A-Z_0-9]+(=|$)/.test(arg));
-const files = args.filter((arg) => !picks.includes(arg));
+const files = args.filter((arg) => !picks.includes(arg) && arg !== '--together');
 const source = readFileSync(join(root, RECALL_FILE), 'utf8');
+if (isTogether) {
+  const changes = picks.map((pick) => pick.split('='));
+  console.log(row('current', '*', measure([], files)));
+  console.log(row(picks.join(' '), '', measure(changes, files)));
+  process.exit(0);
+}
 const names = picks.length > 0 ? picks.map((pick) => pick.split('=')[0]) : Object.keys(SETTINGS);
 for (const name of names) {
   const pick = picks.find((arg) => arg.startsWith(`${name}=`));
   const values = pick ? pick.split('=')[1].split(',') : SETTINGS[name];
   const now = currentValue(source, name);
-  console.log(row(name, `${now}*`, measure(name, now, files)));
+  console.log(row(name, `${now}*`, measure([], files)));
   for (const value of values) {
-    console.log(row(name, value, measure(name, value, files)));
+    console.log(row(name, value, measure([[name, value]], files)));
   }
 }

@@ -4,6 +4,10 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- Recall constants swept with agents checking the best point: 26% less
+  recall text offline, but fewer facts in agent answers, so the 1.8.0
+  values stay. `recall-sweep.mjs --together` compares a set of values.
+  [[recall-sweep-2026-12-15]] [[SL Recall]]
 - `bench/law-holdout.json`, `bench/mock-holdout.json`: held-out recall
   probes in looser wording, in the default `recall-check.mjs` run (71
   facts: 60 in recall, 65 in context). [[SL Bench]]

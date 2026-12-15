@@ -33,3 +33,5 @@ The vault lines given with each prompt as `path:line: text` leads, built by
   `snawys-law-recall` message with the prompt.
 - Judge a change with `node bench/recall-check.mjs`; see why a prompt
   recalls what it does with `--explain "<prompt>"`. [[SL Bench]]
+
+- Constants swept 2026-12-15; the 1.8.0 values held up with agents. [[recall-sweep-2026-12-15]]

@@ -80,3 +80,7 @@ script; findings go in `Memory\snawys-law\`.
 - `node bench/recall-sweep.mjs [CONST[=v,...]]`: recall-check on copies
   with one recall constant changed, fresh and `--session`, to show each
   setting has no neighbour with more facts for fewer characters.
+  `--together A=x B=y` measures a set of values at once against the
+  current ones. Fewer recall characters with the same offline facts can
+  still cost agent answers; check span changes with `agent-ab.mjs`.
+  [[recall-sweep-2026-12-15]]
