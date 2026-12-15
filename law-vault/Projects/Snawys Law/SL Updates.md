@@ -4,6 +4,8 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- 1.7.0: `install-omp.ps1` and `install-omp.sh` install a clone into omp.
+  [[SL Code]]
 - The law vault: a repo can carry its own vault in `law-vault/`, used by
   sessions working in it; relative `folders:` read from the vault folder,
   `memory:` key names the memory folder. This vault is the plugin's own.

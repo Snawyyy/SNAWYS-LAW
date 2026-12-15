@@ -81,6 +81,15 @@ omp plugin marketplace add Snawyyy/SNAWYS-LAW
 omp plugin install snawys-law@snawys-law
 ```
 
+From a clone, `install-omp.ps1` (Windows PowerShell) or `install-omp.sh`
+(bash) points the `snawys-law` marketplace at that clone and installs the
+plugin from it, replacing an installed copy:
+
+```bash
+powershell -ExecutionPolicy Bypass -File install-omp.ps1
+bash install-omp.sh
+```
+
 ## Statusline
 
 Statusline badge (green when the plugin is live in this session, red when it

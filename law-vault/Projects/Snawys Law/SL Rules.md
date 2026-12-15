@@ -43,7 +43,8 @@ notes is on the hub, [[Snawys Law]].
 - The README describes every user-visible behavior: change it in the same
   commit as the behavior.
 - The installed omp copy is a cache (`~/.omp/plugins/cache/plugins/`
-  `snawys-law___snawys-law___<version>`): never edit it, work in a clone.
+  `snawys-law___snawys-law___<version>`): never edit it, work in a clone,
+  and install the clone with `install-omp.ps1` or `install-omp.sh`.
 
 ## Keeping the vault
 - A change that lands goes in [[SL Updates]], newest first; planned work

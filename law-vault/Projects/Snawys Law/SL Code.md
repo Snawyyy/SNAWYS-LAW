@@ -55,5 +55,11 @@ Every file in the plugin repo and its job. A new file gets its line here.
 - `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the questions.
   [[SL Bench]]
 
+## Install
+- `install-omp.ps1`, `install-omp.sh`: point the `snawys-law` omp
+  marketplace at this clone (removing one of the same name first), then
+  `omp plugin install snawys-law@snawys-law --force`. The installed copy
+  lands in `~/.omp/plugins/cache/plugins/snawys-law___snawys-law___<version>`.
+
 ## Law vault
 - `law-vault/`: this vault. [[SL Law vault]]
