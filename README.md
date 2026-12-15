@@ -29,8 +29,10 @@ Ask for a table, or just say "table", to get one instead of a one-line reply.
   Note text a session was already shown is not sent again; its lead
   says so.
 - Before it stops, a task that read code and wrote nothing to the vault is
-  asked once to add the line that would have led it straight there. The
-  next session finds that line in its leads.
+  asked once to add the line that would have led it straight there,
+  starting with what was asked. If the line it wrote would not come back
+  in the leads for that same request, it is asked once to reword it. The
+  next session asked the same thing finds that line in its leads.
 - The `vault` MCP server (`mcp/vault-server.mjs`, no packages): list
   projects and notes, read a note, a section or its outline, search, find
   backlinks, create a note, append under a heading, replace text. Paths
@@ -74,7 +76,8 @@ Or as a marketplace, from a clone of this repo:
 ```
 
 Hooks: `SessionStart` (rules, project), `UserPromptSubmit` (leads), `Stop`
-(the vault line), `SubagentStart` (subagent rules, project).
+(the vault line, and a check that the same request finds it),
+`SubagentStart` (subagent rules, project).
 
 ## Codex
 

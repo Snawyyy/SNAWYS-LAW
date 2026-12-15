@@ -4,6 +4,10 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- The learn nudge quotes the request and asks the line to start with it;
+  a second nudge comes when the line written would not come back for the
+  same request. Lessons found by their own question 6/8 to 7/8.
+  [[learn-loop-2026-12-15]] [[SL Learn nudge]]
 - `bench/mock/`: a mock project and vault for tests on any clone;
   `recall-check.mjs` runs probe files that name a `vault` in a child.
   [[SL Bench]]

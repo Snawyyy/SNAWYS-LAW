@@ -26,7 +26,7 @@ import assert from 'node:assert';
 import { projectForCwd, frontmatterFolders, frontmatterMemory } from '../lib/vault.mjs';
 import { rulesText, projectText, PART_BUDGET } from '../lib/law.mjs';
 import { recallText, terms } from '../lib/recall.mjs';
-import { LEARN_NUDGE, needsLesson } from '../lib/learn.mjs';
+import { stopNudge, isNudgeText } from '../lib/learn.mjs';
 import { compactLog } from '../lib/logs.mjs';
 
 const UNSAFE_ID_CHARS = /[^A-Za-z0-9-]/g;
@@ -122,15 +122,26 @@ function saveRecallSession(session, state) {
   writeFileSync(join(recallStateDir, session + STATE_EXT), JSON.stringify([...state.shown]));
 }
 
-// The tool calls since the user's last prompt, from a Claude Code transcript.
-function taskCalls(transcriptPath) {
+function promptTextOf(content) {
+  const isString = typeof content === 'string';
+  if (isString) {
+    return content;
+  }
+  return Array.isArray(content)
+    ? content.filter((part) => part.type === 'text').map((part) => part.text || '').join('\n') : '';
+}
+
+// The user's last prompt and the tool calls since, from a Claude Code
+// transcript. A nudge the host logged as a user message is not a prompt.
+function lastTask(transcriptPath) {
   let lines = [];
   try {
     lines = readFileSync(transcriptPath, 'utf8').split('\n');
   } catch {
-    return [];
+    return { prompt: '', calls: [] };
   }
   let calls = [];
+  let prompt = '';
   for (const line of lines) {
     let entry = null;
     try {
@@ -139,10 +150,11 @@ function taskCalls(transcriptPath) {
       continue;
     }
     const content = entry?.message?.content;
-    const isPrompt = entry.type === 'user' && (typeof content === 'string'
-      || (Array.isArray(content) && content.some((part) => part.type === 'text')));
+    const text = entry.type === 'user' ? promptTextOf(content) : '';
+    const isPrompt = text !== '' && entry.isMeta !== true && !isNudgeText(text);
     if (isPrompt) {
       calls = [];
+      prompt = text;
       continue;
     }
     const isAssistant = entry.type === 'assistant' && Array.isArray(content);
@@ -152,7 +164,42 @@ function taskCalls(transcriptPath) {
       }
     }
   }
-  return calls;
+  return { prompt, calls };
+}
+
+// Which learn nudges a session's current prompt already got, so each comes
+// once: { prompt, lesson, miss } beside the session's recall state.
+function learnStatePath(session) {
+  return join(recallStateDir, `${session}.learn${STATE_EXT}`);
+}
+
+function sentNudges(session, prompt, isContinued) {
+  // Without a session there is no memory: a continued stop gets nothing.
+  const hasSession = session !== '';
+  if (!hasSession) {
+    return { lesson: isContinued, miss: isContinued };
+  }
+  try {
+    const path = learnStatePath(session);
+    const state = lstatSync(path).isFile() ? JSON.parse(readFileSync(path, 'utf8')) : {};
+    const isSamePrompt = state.prompt === prompt;
+    if (isSamePrompt) {
+      return { lesson: state.lesson === true, miss: state.miss === true };
+    }
+  } catch {
+    // No state yet for this session.
+  }
+  // Continued by another stop hook: keep the old once-per-task rule.
+  return { lesson: isContinued, miss: isContinued };
+}
+
+function recordNudge(session, prompt, sent, kind) {
+  const hasSession = session !== '';
+  if (!hasSession) {
+    return;
+  }
+  mkdirSync(recallStateDir, { recursive: true });
+  writeFileSync(learnStatePath(session), JSON.stringify({ prompt, ...sent, [kind]: true }));
 }
 
 // Only a regular file counts: a symlink planted under the name is refused.
@@ -239,6 +286,36 @@ function stopSelfTest() {
     { type: 'tool_use', name: 'mcp__plugin_snawys_law_vault__vault_append', input: { note: 'x', text: 'y' } }]);
   assert.equal(stop(withLesson, false), '');
   assert.equal(stop(transcript([read('/src/a.rs'), read(join(vault, 'n.md'))]), false), '');
+  // A lesson no recall brings back for its request gets one more nudge per
+  // prompt; a session remembers it was sent.
+  const config = join(root, 'config');
+  const stopIn = (path, active, extra) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'stop'], {
+    input: JSON.stringify({ transcript_path: path, stop_hook_active: active, session_id: 's2', ...extra }),
+    encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: vault, CLAUDE_CONFIG_DIR: config },
+  }).stdout;
+  const unfound = transcript([read('/src/a.rs'), read('/src/b.rs'), { type: 'tool_use',
+    name: 'mcp__plugin_snawys_law_vault__vault_append', input: { note: 'x', text: 'the eaves_gutter holds the hornets nest' } }]);
+  const miss = JSON.parse(stopIn(unfound, false));
+  assert.equal(miss.decision, 'block');
+  assert.match(miss.reason, /does not come back in the vault leads[\s\S]*"where is it\?"/);
+  assert.equal(stopIn(unfound, true), '');
+  const first = JSON.parse(stopIn(codeOnly, false, { session_id: 's3' }));
+  assert.match(first.reason, /Start the line with what the request asked, in its words \("where is it\?"\)/);
+  assert.equal(stopIn(codeOnly, true, { session_id: 's3' }), '');
+  // A lesson the request's recall brings back needs nothing more.
+  const mock = fileURLToPath(new URL('../bench/mock/', import.meta.url));
+  const found = join(root, 'found.jsonl');
+  writeFileSync(found, [
+    { type: 'user', message: { role: 'user', content: 'Why did the breaker trip when the kettle boiled?' } },
+    { type: 'assistant', message: { content: [read('/src/a.js'), read('/src/b.js'), { type: 'tool_use',
+      name: 'mcp__plugin_snawys_law_vault__vault_append',
+      input: { note: 'x', text: '- Root cause: the temperature sensor reads about 7 C below the water' } }] } },
+  ].map((entry) => JSON.stringify(entry)).join('\n'));
+  const foundStop = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'stop'], {
+    input: JSON.stringify({ transcript_path: found, stop_hook_active: true, session_id: 's4', cwd: join(mock, 'kettle') }),
+    encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: join(mock, 'vault'), CLAUDE_CONFIG_DIR: config },
+  });
+  assert.equal(foundStop.stdout, '', foundStop.stderr);
   rmSync(root, { recursive: true, force: true });
 }
 
@@ -381,9 +458,14 @@ async function main() {
     } catch {
       isContinued = false;
     }
-    const isDue = !isContinued && needsLesson(taskCalls(payloadField(payload, 'transcript_path')));
+    const session = sessionIdFrom(payload);
+    const { prompt, calls } = lastTask(payloadField(payload, 'transcript_path'));
+    const sent = sentNudges(session, prompt, isContinued);
+    const nudge = stopNudge({ calls, prompt, cwd: payloadField(payload, 'cwd'), sent });
+    const isDue = nudge !== null;
     if (isDue) {
-      process.stdout.write(JSON.stringify({ decision: 'block', reason: LEARN_NUDGE }));
+      recordNudge(session, prompt, sent, nudge.kind);
+      process.stdout.write(JSON.stringify({ decision: 'block', reason: nudge.text }));
     }
     return 0;
   }

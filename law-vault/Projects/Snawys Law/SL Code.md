@@ -14,7 +14,8 @@ Every file in the plugin repo and its job. A new file gets its line here.
 - `lib/recall.mjs`: the per-prompt leads. `recallText`, `recallRanking`
   (for `--explain`), `terms`, `memoryFolderFor`; `notesFor` picks the
   corpus. [[SL Recall]]
-- `lib/learn.mjs`: the stop nudge. `LEARN_NUDGE`, `toolKind`,
+- `lib/learn.mjs`: the stop nudges. `stopNudge`, `learnNudge`,
+  `recallMissNudge`, `lessonFound`, `isNudgeText`, `toolKind`,
   `needsLesson`. [[SL Learn nudge]]
 - `lib/vault.mjs`: the vault on disk. `vaultDir` (`carriedVault`),
   `readProjects`, `projectForCwd`, `frontmatterFolders`,
@@ -64,6 +65,8 @@ Every file in the plugin repo and its job. A new file gets its line here.
   calls. `ab-portsapp.json`: its PortsApp question.
 - `nudge-replay.mjs`: two versions' learn nudge decision on the same
   recorded `ab.mjs` runs, no model.
+- `learn-check.mjs`: on a scratch copy of `mock/`, adds each
+  `mock-gaps.json` lesson and checks its own question finds it, no model.
 - `law-probes.json`: questions about this repo's law vault, run on any
   clone. `mock/`: a mock project (`mock/kettle/`, a tea timer CLI) and its
   vault (`mock/vault/`, project Kettle, memory `Memory/kettle`), so tests

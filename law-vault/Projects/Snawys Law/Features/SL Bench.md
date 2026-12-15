@@ -28,6 +28,12 @@ script; findings go in `Memory\snawys-law\`.
   `--session` sends a file's probes in order as one session (what recall
   already showed is shared). `--explain "<prompt>" [cwd]` shows word
   weights and the best lines with scores.
+- `node bench/learn-check.mjs`: the learning loop, no model. Copies
+  `bench/mock/` to a scratch folder, then for each `mock-gaps.json` fact
+  (one only the code holds) appends its lesson to its note, cumulatively,
+  and asks the fact's question again: is the lesson found (`lessonFound`)
+  and is the answer fact in context. Runs twice: lessons written the old
+  way, and starting with the request in its words.
 - `node bench/bench.mjs --label <name> [--reps 3] [--model haiku]
   [--only a,b] [--probes holdout.json] [--plugin <checkout>] [--chain N]`:
   headless omp sessions in the probe's `cwd` with this checkout's extension
