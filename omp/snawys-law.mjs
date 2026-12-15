@@ -5,13 +5,15 @@
 // session text (answering rules, skill, matching vault project) to the
 // system prompt, and with each prompt a message holding the vault lines that
 // match it. A task that read code and wrote nothing to the vault is asked
-// once, before it stops, to leave the line that would have led it there.
+// once, before it stops, to leave the line that would have led it there;
+// one whose new line the request's recall would not bring back is asked
+// once to reword it.
 // omp binds the factory again for every session, subagents included, so
 // each session reads the vault once, on its first prompt.
 
 import { sessionText } from '../lib/law.mjs';
 import { recallText } from '../lib/recall.mjs';
-import { LEARN_NUDGE, needsLesson } from '../lib/learn.mjs';
+import { stopNudge } from '../lib/learn.mjs';
 import { logContext } from '../lib/logs.mjs';
 
 const REVIVE = 'revive';
@@ -22,17 +24,24 @@ export default function snawysLaw(pi) {
   pi.setLabel("Snawy's Law");
   let text = null;
   let calls = [];
-  let isNudged = false;
+  let prompt = '';
+  let cwd = '';
+  // Which learn nudges this prompt got: the lesson, then the recall check.
+  let sent = {};
+  // What recall has shown this session, so later prompts do not resend it.
+  const recallSession = { shown: new Set() };
   pi.on('before_agent_start', (event, ctx) => {
     const isRevive = event.reason === REVIVE;
     if (isRevive) {
       return undefined;
     }
     calls = [];
-    isNudged = false;
+    sent = {};
+    prompt = event.prompt || '';
+    cwd = ctx.cwd;
     text ??= sessionText(ctx.cwd, { isSubagent: ctx.agent?.kind === SUBAGENT });
     const result = { systemPrompt: [...event.systemPrompt, text] };
-    const recall = recallText(event.prompt, ctx.cwd);
+    const recall = recallText(event.prompt, ctx.cwd, recallSession);
     const hasRecall = recall !== '';
     if (hasRecall) {
       result.message = { customType: RECALL_TYPE, content: recall, display: false, attribution: 'agent' };
@@ -45,11 +54,12 @@ export default function snawysLaw(pi) {
     return undefined;
   });
   pi.on('session_stop', () => {
-    const isDue = !isNudged && needsLesson(calls);
+    const nudge = stopNudge({ calls, prompt, cwd, sent });
+    const isDue = nudge !== null;
     if (!isDue) {
       return undefined;
     }
-    isNudged = true;
-    return { continue: true, additionalContext: LEARN_NUDGE };
+    sent = { ...sent, [nudge.kind]: true };
+    return { continue: true, additionalContext: nudge.text };
   });
 }

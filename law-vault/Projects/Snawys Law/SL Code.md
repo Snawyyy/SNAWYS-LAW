@@ -9,11 +9,13 @@ Every file in the plugin repo and its job. A new file gets its line here.
 - `lib/law.mjs`: the session text. `rulesText` (answering, work, vault
   rules, the vault path and project names; subagents skip answering),
   `projectText` (the matching project's notes, cut to fit), `sessionText`
-  both. `PART_BUDGET` 9,500. [[SL Session text]]
+  both, `loadedNotes` (the notes the project part holds whole),
+  `pluginNotesLine`. `PART_BUDGET` 9,500. [[SL Session text]]
 - `lib/recall.mjs`: the per-prompt leads. `recallText`, `recallRanking`
   (for `--explain`), `terms`, `memoryFolderFor`; `notesFor` picks the
   corpus. [[SL Recall]]
-- `lib/learn.mjs`: the stop nudge. `LEARN_NUDGE`, `toolKind`,
+- `lib/learn.mjs`: the stop nudges. `stopNudge`, `learnNudge`,
+  `recallMissNudge`, `lessonFound`, `isNudgeText`, `toolKind`,
   `needsLesson`. [[SL Learn nudge]]
 - `lib/vault.mjs`: the vault on disk. `vaultDir` (`carriedVault`),
   `readProjects`, `projectForCwd`, `frontmatterFolders`,
@@ -57,13 +59,24 @@ Every file in the plugin repo and its job. A new file gets its line here.
 - `bench.mjs`: headless omp sessions on probes with a scratch vault copy;
   facts, reads, calls, cost, notes written; `--chain`. `dump-prompt.mjs`:
   writes the final system prompt to `SNAWYS_BENCH_DUMP`.
-- `recall-check.mjs`: recall alone, no model; `--explain`.
+- `recall-check.mjs`: recall alone, no model; `--session`, `--explain`.
 - `ab.mjs`: plugin on vs off on the same question, or with `--base
   <checkout>` two plugin versions; facts against cost, time, context,
   calls. `ab-portsapp.json`: its PortsApp question.
 - `nudge-replay.mjs`: two versions' learn nudge decision on the same
   recorded `ab.mjs` runs, no model.
-- `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the questions.
+- `learn-ab.mjs`, `learn-tasks.json`: subagent test of the learn loop
+  across sessions on the mock project. [[learn-ab-2026-12-15]]
+- `agent-ab.mjs`: subagent A/B of two plugin trees on the probe files,
+  hooks run for real. `recall-sweep.mjs`: one-constant recall sweeps.
+- `learn-check.mjs`: on a scratch copy of `mock/`, adds each
+  `mock-gaps.json` lesson and checks its own question finds it, no model.
+- `law-probes.json`: questions about this repo's law vault, run on any
+  clone. `mock/`: a mock project (`mock/kettle/`, a tea timer CLI) and its
+  vault (`mock/vault/`, project Kettle, memory `Memory/kettle`), so tests
+  have a normal project; `mock-probes.json` its questions,
+  `mock-gaps.json` facts only its code holds, with lesson lines. `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the
+  gamedev questions.
   [[SL Bench]]
 
 ## Install

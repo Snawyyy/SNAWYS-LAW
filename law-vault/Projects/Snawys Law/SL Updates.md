@@ -4,6 +4,44 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- Codex reads `hooks/codex-hooks.json`: start parts as additionalContext
+  and a 6,000-token hook output limit, so parts and leads past Codex's
+  default 2,500 tokens are not cut to head and tail. [[research-2026-12-15]]
+- A resumed or forked session is not sent the start text again while its
+  replayed context holds it, and a resume keeps its shown-note record:
+  7,227 chars less per resume on the law vault. [[research-2026-12-15]]
+- Gate of main against 1.8.0 with agents, 3 reps: facts tie (196/213),
+  tool calls -19%, seconds -14%, tokens -1.3%. `agent-ab.mjs claude`
+  runs the same test in real Claude Code; not run yet.
+  [[agent-ab-2026-12-15]] [[SL Bench]]
+- `bench/learn-ab.mjs`: agent test of the learn loop across sessions; a
+  fresh session found every lesson the last one left (3/3, main and
+  1.8.0). [[learn-ab-2026-12-15]] [[SL Bench]]
+- Recall constants swept with agents checking the best point: 26% less
+  recall text offline, but fewer facts in agent answers, so the 1.8.0
+  values stay. `recall-sweep.mjs --together` compares a set of values.
+  [[recall-sweep-2026-12-15]] [[SL Recall]]
+- `bench/law-holdout.json`, `bench/mock-holdout.json`: held-out recall
+  probes in looser wording, in the default `recall-check.mjs` run (71
+  facts: 60 in recall, 65 in context). [[SL Bench]]
+- 1.8.0: the recall, session text and learn loop changes below.
+- The learn nudge quotes the request and asks the line to start with it;
+  a second nudge comes when the line written would not come back for the
+  same request. Lessons found by their own question 6/8 to 7/8.
+  [[learn-loop-2026-12-15]] [[SL Learn nudge]]
+- `bench/mock/`: a mock project and vault for tests on any clone;
+  `recall-check.mjs` runs probe files that name a `vault` in a child.
+  [[SL Bench]]
+- Inside the repo the start text no longer asks to reread the Rules page
+  and hub it already holds (4,870 characters). [[SL Session text]]
+- Recall sends each note's text once per session; an 18-prompt session
+  80,221 to 52,011 recall characters, facts in context 28/29 both.
+  [[recall-repeats-2026-12-15]] [[SL Recall]]
+- Recall gives no leads into notes the session start loaded whole;
+  repeated recall text per fresh prompt 5,206 to 63 characters, same
+  facts. [[recall-repeats-2026-12-15]] [[SL Recall]]
+- `bench/law-probes.json`: recall probes on this repo's law vault, so
+  `recall-check.mjs` runs on any clone; `--session` mode. [[SL Bench]]
 - Allow tables on explicit request, including "table" alone. [[SL Session text]], [[behavior-checks]]
 - Keep severity and worker IDs visible on repeated log events. [[large-reads]]
 - Show repeated timestamped log messages once without dropping events.

@@ -9,7 +9,11 @@ What a session starts with, built by `lib/law.mjs` for every host.
   subagent reports to an agent), `rules/work.md`, `rules/vault.md`, then
   `Vault: <vaultDir>. Projects: <names>.` For plugin work in any folder,
   `rulesText` points to the bundled [[SL Rules]], [[Snawys Law]] and
-  [[SL Code]] under `pluginRoot`, bypassing the project question.
+  [[SL Code]] under `pluginRoot`, bypassing the project question; when
+  the session's project is the plugin and its notes load whole
+  (`pluginNotesLine`, given the session `cwd`), it points only to
+  [[SL Code]], since asking to read the loaded notes doubled about 4,900
+  characters in context. [[recall-repeats-2026-12-15]]
 - Project part (`projectText`): the project whose working folder holds the
   session `cwd` (deepest folder wins, `projectForCwd`), as its
   `* Rules.md` pages then its hub (or `Read_First.md`). Too long: cut at a

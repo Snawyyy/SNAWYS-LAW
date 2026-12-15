@@ -8,6 +8,7 @@
 //   node snawys.mjs law           print the answering rules
 //   node snawys.mjs session-start stamp the session, print the rules
 //   node snawys.mjs project       print the session project's notes
+//     (session-start and project take --envelope for Codex: JSON additionalContext)
 //   node snawys.mjs subagent      the subagent rules, wrapped for SubagentStart
 //   node snawys.mjs subagent-project  the project's notes, wrapped for SubagentStart
 //   node snawys.mjs prompt        the vault lines matching the prompt, for UserPromptSubmit
@@ -24,9 +25,11 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert';
 import { projectForCwd, frontmatterFolders, frontmatterMemory } from '../lib/vault.mjs';
-import { rulesText, projectText, PART_BUDGET } from '../lib/law.mjs';
+import {
+  rulesText, projectText, startPart, PART_BUDGET,
+} from '../lib/law.mjs';
 import { recallText, terms } from '../lib/recall.mjs';
-import { LEARN_NUDGE, needsLesson } from '../lib/learn.mjs';
+import { stopNudge, isNudgeText } from '../lib/learn.mjs';
 import { compactLog } from '../lib/logs.mjs';
 
 const UNSAFE_ID_CHARS = /[^A-Za-z0-9-]/g;
@@ -39,9 +42,16 @@ const STATUSLINE_DISABLED = '0';
 // keep their badge. Stamps older than a week are pruned at session start.
 const STAMPS_NAME = '.snawys-law-sessions';
 const STAMP_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+// What recall has shown each session, one JSON list of line keys per
+// session, so a later prompt does not resend the same note text. Emptied at
+// SessionStart, which also fires on resume, clear and compaction, when the
+// context starts over.
+const RECALL_STATE_NAME = '.snawys-law-recall';
+const STATE_EXT = '.json';
 
 const configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
 const stampsDir = join(configDir, STAMPS_NAME);
+const recallStateDir = join(configDir, RECALL_STATE_NAME);
 
 async function readStdin() {
   const noInput = process.stdin.isTTY === true;
@@ -71,28 +81,132 @@ function sessionIdFrom(payload) {
   return payloadField(payload, 'session_id').replace(UNSAFE_ID_CHARS, '');
 }
 
-function stampSession(session) {
-  mkdirSync(stampsDir, { recursive: true });
+function pruneStale(dir) {
+  mkdirSync(dir, { recursive: true });
   const oldest = Date.now() - STAMP_MAX_AGE_MS;
-  for (const name of readdirSync(stampsDir)) {
-    const path = join(stampsDir, name);
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
     const isStale = lstatSync(path).mtimeMs < oldest;
     if (isStale) {
       rmSync(path, { force: true });
     }
   }
-  writeFileSync(join(stampsDir, session), '');
 }
 
-// The tool calls since the user's last prompt, from a Claude Code transcript.
-function taskCalls(transcriptPath) {
+// A resumed session keeps its recall state: the host replays the leads it
+// was shown, so they are not sent again.
+function stampSession(session, isResumed = false) {
+  pruneStale(stampsDir);
+  writeFileSync(join(stampsDir, session), '');
+  pruneStale(recallStateDir);
+  if (!isResumed) {
+    rmSync(join(recallStateDir, session + STATE_EXT), { force: true });
+  }
+}
+
+// The recall state of a session; a session without an id gets a fresh one
+// each prompt, which only costs repeats.
+function loadRecallSession(session) {
+  const hasSession = session !== '';
+  if (!hasSession) {
+    return { shown: new Set() };
+  }
+  try {
+    const path = join(recallStateDir, session + STATE_EXT);
+    const isFile = lstatSync(path).isFile();
+    return { shown: new Set(isFile ? JSON.parse(readFileSync(path, 'utf8')) : []) };
+  } catch {
+    return { shown: new Set() };
+  }
+}
+
+function saveRecallSession(session, state) {
+  const hasSession = session !== '';
+  if (!hasSession) {
+    return;
+  }
+  mkdirSync(recallStateDir, { recursive: true });
+  writeFileSync(join(recallStateDir, session + STATE_EXT), JSON.stringify([...state.shown]));
+}
+
+function promptTextOf(content) {
+  const isString = typeof content === 'string';
+  if (isString) {
+    return content;
+  }
+  return Array.isArray(content)
+    ? content.filter((part) => part.type === 'text').map((part) => part.text || '').join('\n') : '';
+}
+
+// Every string a resumed session's context still holds: the strings of its
+// transcript after the last compaction (Claude Code's compact_boundary,
+// Codex's compacted item), which the host replays.
+// A transcript too big or unreadable holds nothing, so the text is resent.
+const MAX_TRANSCRIPT_BYTES = 64 * 1024 * 1024;
+const MIN_HELD_CHARS = 200;
+
+function heldStrings(transcriptPath) {
+  let lines = [];
+  try {
+    const isSmall = lstatSync(transcriptPath).size <= MAX_TRANSCRIPT_BYTES;
+    lines = isSmall ? readFileSync(transcriptPath, 'utf8').split('\n') : [];
+  } catch {
+    return [];
+  }
+  let held = [];
+  const collect = (value) => {
+    if (typeof value === 'string') {
+      if (value.length >= MIN_HELD_CHARS) {
+        held.push(value);
+      }
+      return;
+    }
+    if (value && typeof value === 'object') {
+      Object.values(value).forEach(collect);
+    }
+  };
+  for (const line of lines) {
+    let entry = null;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    const isCompaction = (entry?.type === 'system' && entry.subtype === 'compact_boundary')
+      || entry?.type === 'compacted';
+    if (isCompaction) {
+      held = [];
+      continue;
+    }
+    collect(entry);
+  }
+  return held;
+}
+
+// One SessionStart part: the source tells a resume (context replayed) from
+// a new session, a clear or a compaction (context starts over).
+// Codex counts only additionalContext against the hook output limit its
+// hooks file raises, so its start parts come wrapped (`--envelope`).
+function startOutput(payload, text) {
+  const source = payloadField(payload, 'source');
+  const transcript = payloadField(payload, 'transcript_path');
+  const part = startPart(text, { source, heldStrings: () => heldStrings(transcript) });
+  const isWrapped = process.argv.includes('--envelope') && part !== '';
+  const envelope = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: part } };
+  return isWrapped ? JSON.stringify(envelope) : part;
+}
+
+// The user's last prompt and the tool calls since, from a Claude Code
+// transcript. A nudge the host logged as a user message is not a prompt.
+function lastTask(transcriptPath) {
   let lines = [];
   try {
     lines = readFileSync(transcriptPath, 'utf8').split('\n');
   } catch {
-    return [];
+    return { prompt: '', calls: [] };
   }
   let calls = [];
+  let prompt = '';
   for (const line of lines) {
     let entry = null;
     try {
@@ -101,10 +215,11 @@ function taskCalls(transcriptPath) {
       continue;
     }
     const content = entry?.message?.content;
-    const isPrompt = entry.type === 'user' && (typeof content === 'string'
-      || (Array.isArray(content) && content.some((part) => part.type === 'text')));
+    const text = entry.type === 'user' ? promptTextOf(content) : '';
+    const isPrompt = text !== '' && entry.isMeta !== true && !isNudgeText(text);
     if (isPrompt) {
       calls = [];
+      prompt = text;
       continue;
     }
     const isAssistant = entry.type === 'assistant' && Array.isArray(content);
@@ -114,7 +229,42 @@ function taskCalls(transcriptPath) {
       }
     }
   }
-  return calls;
+  return { prompt, calls };
+}
+
+// Which learn nudges a session's current prompt already got, so each comes
+// once: { prompt, lesson, miss } beside the session's recall state.
+function learnStatePath(session) {
+  return join(recallStateDir, `${session}.learn${STATE_EXT}`);
+}
+
+function sentNudges(session, prompt, isContinued) {
+  // Without a session there is no memory: a continued stop gets nothing.
+  const hasSession = session !== '';
+  if (!hasSession) {
+    return { lesson: isContinued, miss: isContinued };
+  }
+  try {
+    const path = learnStatePath(session);
+    const state = lstatSync(path).isFile() ? JSON.parse(readFileSync(path, 'utf8')) : {};
+    const isSamePrompt = state.prompt === prompt;
+    if (isSamePrompt) {
+      return { lesson: state.lesson === true, miss: state.miss === true };
+    }
+  } catch {
+    // No state yet for this session.
+  }
+  // Continued by another stop hook: keep the old once-per-task rule.
+  return { lesson: isContinued, miss: isContinued };
+}
+
+function recordNudge(session, prompt, sent, kind) {
+  const hasSession = session !== '';
+  if (!hasSession) {
+    return;
+  }
+  mkdirSync(recallStateDir, { recursive: true });
+  writeFileSync(learnStatePath(session), JSON.stringify({ prompt, ...sent, [kind]: true }));
 }
 
 // Only a regular file counts: a symlink planted under the name is refused.
@@ -155,8 +305,69 @@ function selfTest() {
   projectSelfTest();
   carriedSelfTest();
   stopSelfTest();
+  pluginNotesSelfTest();
+  resumeSelfTest();
+  codexHooksSelfTest();
   console.log('self-test passed');
   return 0;
+}
+
+// Plugin work inside the repo already loads the plugin's rules and hub, so
+// the rules do not ask to read them again; outside the repo they do.
+function pluginNotesSelfTest() {
+  const repo = fileURLToPath(new URL('..', import.meta.url));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== 'SNAWYS_VAULT'));
+  const start = (cwd) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'session-start'], {
+    input: JSON.stringify({ cwd }), encoding: 'utf8', cwd, env,
+  }).stdout;
+  assert.doesNotMatch(start(repo), /Read SL Rules\.md/);
+  assert.match(start(repo), /its rules and hub are below/);
+  assert.match(start(tmpdir()), /Read SL Rules\.md and Snawys Law\.md/);
+}
+
+// Codex reads its own hooks file: the same commands for the same events,
+// start parts wrapped, and a limit above the largest part or leads, since
+// Codex otherwise shows only the head and tail past about 2,500 tokens.
+function codexHooksSelfTest() {
+  const read = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8')).hooks;
+  const claude = read('./hooks.json');
+  const codex = read('./codex-hooks.json');
+  assert.deepEqual(Object.keys(codex), Object.keys(claude));
+  for (const event of Object.keys(claude)) {
+    const handlers = (hooks) => hooks[event].flatMap((group) => group.hooks);
+    handlers(codex).forEach((handler, index) => {
+      assert.equal(handler.command.replace(' --envelope', ''), handlers(claude)[index].command);
+      assert.ok(handler.additionalContextLimit >= 6000);
+    });
+  }
+  const wrapped = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'session-start', '--envelope'], {
+    input: '{}', encoding: 'utf8',
+  }).stdout;
+  assert.match(JSON.parse(wrapped).hookSpecificOutput.additionalContext, /ANSWERING/);
+}
+
+// A resumed session whose transcript holds the start text gets none again;
+// a new session, a compaction, or a transcript cut at a compaction gets it.
+function resumeSelfTest() {
+  const root = mkdtempSync(join(tmpdir(), 'snawys-resume-'));
+  const transcript = join(root, 't.jsonl');
+  const start = (source) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'session-start'], {
+    input: JSON.stringify({ cwd: root, session_id: 'r1', source, transcript_path: transcript }),
+    encoding: 'utf8', env: { ...process.env, CLAUDE_CONFIG_DIR: join(root, 'config') },
+  }).stdout;
+  const rules = start('startup');
+  assert.match(rules, /ANSWERING/);
+  const held = { type: 'attachment', attachment: { type: 'hook_additional_context', content: [rules] } };
+  writeFileSync(transcript, `${JSON.stringify(held)}\n`);
+  assert.equal(start('resume'), '');
+  assert.equal(start('fork'), '');
+  assert.equal(start('compact'), rules);
+  assert.equal(start('clear'), rules);
+  writeFileSync(transcript, `${JSON.stringify(held)}\n${JSON.stringify({ type: 'system', subtype: 'compact_boundary' })}\n`);
+  assert.equal(start('resume'), rules);
+  rmSync(join(root, 't.jsonl'));
+  assert.equal(start('resume'), rules);
+  rmSync(root, { recursive: true, force: true });
 }
 
 // Drives the stop hook on scratch transcripts: two code reads and no vault
@@ -187,6 +398,36 @@ function stopSelfTest() {
     { type: 'tool_use', name: 'mcp__plugin_snawys_law_vault__vault_append', input: { note: 'x', text: 'y' } }]);
   assert.equal(stop(withLesson, false), '');
   assert.equal(stop(transcript([read('/src/a.rs'), read(join(vault, 'n.md'))]), false), '');
+  // A lesson no recall brings back for its request gets one more nudge per
+  // prompt; a session remembers it was sent.
+  const config = join(root, 'config');
+  const stopIn = (path, active, extra) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'stop'], {
+    input: JSON.stringify({ transcript_path: path, stop_hook_active: active, session_id: 's2', ...extra }),
+    encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: vault, CLAUDE_CONFIG_DIR: config },
+  }).stdout;
+  const unfound = transcript([read('/src/a.rs'), read('/src/b.rs'), { type: 'tool_use',
+    name: 'mcp__plugin_snawys_law_vault__vault_append', input: { note: 'x', text: 'the eaves_gutter holds the hornets nest' } }]);
+  const miss = JSON.parse(stopIn(unfound, false));
+  assert.equal(miss.decision, 'block');
+  assert.match(miss.reason, /does not come back in the vault leads[\s\S]*"where is it\?"/);
+  assert.equal(stopIn(unfound, true), '');
+  const first = JSON.parse(stopIn(codeOnly, false, { session_id: 's3' }));
+  assert.match(first.reason, /Start the line with what the request asked, in its words \("where is it\?"\)/);
+  assert.equal(stopIn(codeOnly, true, { session_id: 's3' }), '');
+  // A lesson the request's recall brings back needs nothing more.
+  const mock = fileURLToPath(new URL('../bench/mock/', import.meta.url));
+  const found = join(root, 'found.jsonl');
+  writeFileSync(found, [
+    { type: 'user', message: { role: 'user', content: 'Why did the breaker trip when the kettle boiled?' } },
+    { type: 'assistant', message: { content: [read('/src/a.js'), read('/src/b.js'), { type: 'tool_use',
+      name: 'mcp__plugin_snawys_law_vault__vault_append',
+      input: { note: 'x', text: '- Root cause: the temperature sensor reads about 7 C below the water' } }] } },
+  ].map((entry) => JSON.stringify(entry)).join('\n'));
+  const foundStop = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'stop'], {
+    input: JSON.stringify({ transcript_path: found, stop_hook_active: true, session_id: 's4', cwd: join(mock, 'kettle') }),
+    encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: join(mock, 'vault'), CLAUDE_CONFIG_DIR: config },
+  });
+  assert.equal(foundStop.stdout, '', foundStop.stderr);
   rmSync(root, { recursive: true, force: true });
 }
 
@@ -250,6 +491,26 @@ function recallSelfTest() {
   });
   const context = JSON.parse(run.stdout).hookSpecificOutput.additionalContext;
   assert.match(context, /wasps\.md:2: description: wasps stop attacking past give_up_range 40/);
+  // In one session the note text comes once; a new start sends it again.
+  const config = join(root, 'config');
+  const inSession = (command, prompt) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), command], {
+    input: JSON.stringify({ prompt, cwd: work, session_id: 's1' }), encoding: 'utf8',
+    env: { ...process.env, SNAWYS_VAULT: vault, CLAUDE_CONFIG_DIR: config },
+  }).stdout;
+  const chunkOf = (out) => JSON.parse(out).hookSpecificOutput.additionalContext;
+  assert.match(chunkOf(inSession('prompt', 'Why do wasps stop attacking?')), /great, you know they sting/);
+  const again = chunkOf(inSession('prompt', 'Why do wasps stop attacking?'));
+  assert.doesNotMatch(again, /great, you know they sting/);
+  assert.match(again, /wasps\.md:2: \(shown earlier this session\)/);
+  // A resume replays the leads, so they stay shown; a new start sends them again.
+  const startIn = (source) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'session-start'], {
+    input: JSON.stringify({ cwd: work, session_id: 's1', source }), encoding: 'utf8',
+    env: { ...process.env, SNAWYS_VAULT: vault, CLAUDE_CONFIG_DIR: config },
+  });
+  startIn('resume');
+  assert.doesNotMatch(chunkOf(inSession('prompt', 'Why do wasps stop attacking?')), /great, you know they sting/);
+  inSession('session-start', '');
+  assert.match(chunkOf(inSession('prompt', 'Why do wasps stop attacking?')), /great, you know they sting/);
   // Words nothing shares, or everyday words the vault happens to hold, recall nothing.
   for (const prompt of ['unrelated words only', 'great, you know?']) {
     const silent = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'prompt'], {
@@ -278,26 +539,30 @@ async function main() {
   if (command === 'session-start') {
     const session = sessionIdFrom(payload);
     if (session) {
-      stampSession(session);
+      stampSession(session, payloadField(payload, 'source') === 'resume');
     }
-    process.stdout.write(rulesText());
+    process.stdout.write(startOutput(payload, rulesText({ cwd: payloadField(payload, 'cwd') })));
     return 0;
   }
   if (command === 'project') {
-    process.stdout.write(projectText(payloadField(payload, 'cwd')));
+    process.stdout.write(startOutput(payload, projectText(payloadField(payload, 'cwd'))));
     return 0;
   }
   // Two SubagentStart hooks, so each part gets its own output budget.
   const isSubagentPart = command === 'subagent' || command === 'subagent-project';
   if (isSubagentPart) {
     const isRules = command === 'subagent';
-    const text = isRules ? rulesText({ isSubagent: true }) : projectText(payloadField(payload, 'cwd'));
+    const cwd = payloadField(payload, 'cwd');
+    const text = isRules ? rulesText({ isSubagent: true, cwd }) : projectText(cwd);
     const envelope = { hookSpecificOutput: { hookEventName: 'SubagentStart', additionalContext: text } };
     process.stdout.write(JSON.stringify(envelope));
     return 0;
   }
   if (command === 'prompt') {
-    const recall = recallText(payloadField(payload, 'prompt'), payloadField(payload, 'cwd'));
+    const session = sessionIdFrom(payload);
+    const state = loadRecallSession(session);
+    const recall = recallText(payloadField(payload, 'prompt'), payloadField(payload, 'cwd'), state);
+    saveRecallSession(session, state);
     const hasRecall = recall !== '';
     if (hasRecall) {
       const envelope = { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: recall } };
@@ -312,9 +577,14 @@ async function main() {
     } catch {
       isContinued = false;
     }
-    const isDue = !isContinued && needsLesson(taskCalls(payloadField(payload, 'transcript_path')));
+    const session = sessionIdFrom(payload);
+    const { prompt, calls } = lastTask(payloadField(payload, 'transcript_path'));
+    const sent = sentNudges(session, prompt, isContinued);
+    const nudge = stopNudge({ calls, prompt, cwd: payloadField(payload, 'cwd'), sent });
+    const isDue = nudge !== null;
     if (isDue) {
-      process.stdout.write(JSON.stringify({ decision: 'block', reason: LEARN_NUDGE }));
+      recordNudge(session, prompt, sent, nudge.kind);
+      process.stdout.write(JSON.stringify({ decision: 'block', reason: nudge.text }));
     }
     return 0;
   }

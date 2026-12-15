@@ -12,14 +12,26 @@ The vault lines given with each prompt as `path:line: text` leads, built by
   weighed by how much more often the vault uses it than everyday English
   (`lib/english-words.txt`), so chat like "continue" recalls nothing.
   Lines naming a file that matches the task get a pointer bonus; lines
-  repeated across notes (page templates) are dropped.
+  repeated across notes (page templates) are dropped. Notes the session
+  start loaded whole (`loadedNotes` in `lib/law.mjs`: the Rules page and
+  hub when they fit `PART_BUDGET`) still count toward word weights but
+  give no leads, since the session already holds them.
+  [[recall-repeats-2026-12-15]]
 - Output: lines over the score floor and near the best one, at most
   `MAX_HITS` 8, `MAX_PER_NOTE` 2, each clipped to 220 characters, then
   the note text around them (`chunksOf`, `spansOf`): `CHUNK_RADIUS` 12
   lines each side, spans of one note merged, best lead first, all under
   `CHUNK_BUDGET` 6,000 characters
   ([[Memory/snawys-law/recall-chunks-2026-12-15|recall-chunks-2026-12-15]]).
+- Once per session: note text a session was shown is not sent again
+  (`session.shown`, keyed by path and line text); its lead says
+  `(shown earlier this session)`. State: Claude Code and Codex
+  `<config>/.snawys-law-recall/<session>.json`, emptied at SessionStart
+  (also resume, clear, compaction); omp per extension instance.
+  [[recall-repeats-2026-12-15]]
 - Delivery: Claude Code `UserPromptSubmit` hook `prompt`; omp a hidden
   `snawys-law-recall` message with the prompt.
 - Judge a change with `node bench/recall-check.mjs`; see why a prompt
   recalls what it does with `--explain "<prompt>"`. [[SL Bench]]
+
+- Constants swept 2026-12-15; the 1.8.0 values held up with agents. [[recall-sweep-2026-12-15]]

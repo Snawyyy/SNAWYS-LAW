@@ -12,10 +12,20 @@ to [[SL Updates]]).
 - The skill names `sync.sh`, `Docs\`, `Global\` and an `Index.md` that
   `sync.sh` rebuilds; the plugin ships no `sync.sh`, so vaults keep
   `Index.md` by hand.
-- The bench probes (`bench/*.json`) point at the author's gamedev project
-  (`/mnt/DataVault/gamedev/World_Wide_Web_C`): they run only on that
-  machine. [[SL Bench]]
+- The bench probes (`bench/*.json`) other than `law-probes.json` point at
+  the author's gamedev project (`/mnt/DataVault/gamedev/World_Wide_Web_C`):
+  they run only on that machine. [[SL Bench]]
+
+- omp: recall's once-per-session memory is not emptied on compaction (no
+  hook for it here), so afterwards "shown earlier" leads need the note
+  opened. [[SL Recall]]
+- Young vaults: `rank` in `lib/recall.mjs` needs shared words as telling
+  as a word in one line in a hundred, which in a vault under 100 lines
+  means one line. On the mock vault "Which file handles the alarm?"
+  (alarm in about 7 lines) recalls nothing. A floor of 8 lines fixed it
+  (facts 32 to 33 of 37, no new noise), 3 and 5 did not; one probe is too
+  little to land it. Needs more young-vault probes. [[SL Recall]]
 
 ## Planned
-- Probes about this repo against this vault, so the bench runs on every
-  clone. [[SL Bench]]
+- Model runs (`bench.mjs`, `ab.mjs`) on `law-probes.json`, so the paid
+  bench also runs on every clone. [[SL Bench]]

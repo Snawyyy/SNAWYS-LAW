@@ -15,10 +15,29 @@ script; findings go in `Memory\snawys-law\`.
   `await replayLogs(archive, sessionId)`. Counts read characters before and
   after, checks exact reconstruction, never prints log contents. No model.
 
-- `node bench/recall-check.mjs [files]`: recall alone, no model, a second.
-  Per probe, how many answer facts the leads hold; `noise.json` chat
-  prompts must recall nothing or not pull unrelated lines. `--explain
-  "<prompt>" [cwd]` shows word weights and the best lines with scores.
+- `node bench/recall-check.mjs [--session] [files]`: recall alone, no
+  model, a second. Per probe, how many answer facts the leads hold (`x`),
+  or only the start text holds (`s`), and the recall characters; `none`
+  probes must recall nothing. A relative `cwd` is read from `bench/`; a
+  file whose `cwd` is missing is skipped. `law-probes.json` asks about
+  this repo's own law vault, so the default run works on every clone.
+  `mock-probes.json` asks about the mock project in `bench/mock/` (the
+  Kettle tea timer and its `~/Vault`-style vault): a normal project, not
+  the plugin. A probe file's `vault` key (read from `bench/`) runs it in a
+  child with `SNAWYS_VAULT` set, since the vault is fixed at module load.
+  `law-holdout.json` and `mock-holdout.json` hold questions written after
+  recall was tuned, in looser wording: judge a recall change on both the
+  probe and the holdout files, since a gain only on the probes is tuned
+  to them. The mock vault (about 130 lines) stands for a young vault.
+  `--session` sends a file's probes in order as one session (what recall
+  already showed is shared). `--explain "<prompt>" [cwd]` shows word
+  weights and the best lines with scores.
+- `node bench/learn-check.mjs`: the learning loop, no model. Copies
+  `bench/mock/` to a scratch folder, then for each `mock-gaps.json` fact
+  (one only the code holds) appends its lesson to its note, cumulatively,
+  and asks the fact's question again: is the lesson found (`lessonFound`)
+  and is the answer fact in context. Runs twice: lessons written the old
+  way, and starting with the request in its words.
 - `node bench/bench.mjs --label <name> [--reps 3] [--model haiku]
   [--only a,b] [--probes holdout.json] [--plugin <checkout>] [--chain N]`:
   headless omp sessions in the probe's `cwd` with this checkout's extension
@@ -27,8 +46,8 @@ script; findings go in `Memory\snawys-law\`.
   probe on the vault the last run left, to see if the vault learned. Runs
   go to `/tmp/snawys-bench/<label>/runs.jsonl`.
 - Probes (`probes.json`, held out `holdout.json`, `gaps.json` for facts
-  only code holds) point at the author's gamedev project: they run only on
-  that machine.
+  only code holds, `noise.json`) point at the author's gamedev project:
+  they run only on that machine. `law-probes.json` runs everywhere.
 - `node bench/ab.mjs [--probes ab-portsapp.json] [--only id] [--reps 2]
   [--model anthropic/claude-sonnet-5-5] [--label run] [--max-cost 3]`:
   the same question with the plugin on (this checkout's extension, skills,
@@ -53,3 +72,21 @@ script; findings go in `Memory\snawys-law\`.
   --no-extensions --no-rules --no-context-files --approval-mode yolo
   -e <extension> --max-cost --max-time`; `message_end` events carry
   `usage` (input, output, cacheRead, cacheWrite, cost.total).
+- `node bench/agent-ab.mjs prepare <out> a=<dir> b=<dir>` then `score
+  <out>`: real model answers without `claude -p`. It runs each version's
+  own hooks on a fresh workspace copy and writes one brief per session
+  for a subagent to answer; scoring reads `answers.md` and `stats.json`
+  back. Yes/no probes carry `agentFacts`. [[agent-ab-2026-12-15]]
+- `node bench/recall-sweep.mjs [CONST[=v,...]]`: recall-check on copies
+  with one recall constant changed, fresh and `--session`, to show each
+  setting has no neighbour with more facts for fewer characters.
+  `--together A=x B=y` measures a set of values at once against the
+  current ones. Fewer recall characters with the same offline facts can
+  still cost agent answers; check span changes with `agent-ab.mjs`.
+  [[recall-sweep-2026-12-15]]
+- `node bench/learn-ab.mjs prepare|stop|again|score <out> <arm>=<dir>`:
+  the learn loop across sessions with subagents, tasks in
+  `bench/learn-tasks.json`. [[learn-ab-2026-12-15]]
+- `node bench/agent-ab.mjs claude <out> <arm>=<dir> ... [--reps N]`: the
+  agent A/B sessions in real `claude -p`, one plugin dir per arm; turn
+  off the installed plugin first. [[agent-ab-2026-12-15]]

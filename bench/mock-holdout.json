@@ -1,0 +1,20 @@
+{
+  "cwd": "mock/kettle",
+  "vault": "mock/vault",
+  "about": "Held-out questions on the mock Kettle project, written after recall was tuned, in the looser wording of a user. The mock vault is young (about 130 lines), so it shows how recall does before a vault has grown.",
+  "probes": [
+    { "id": "mh-herbal", "prompt": "herbal steep time?", "facts": ["herbal 300|300 s"] },
+    { "id": "mh-unknown", "prompt": "What happens if I brew a tea kind kettle doesn't know?", "facts": ["throws|kettle list"] },
+    { "id": "mh-lag", "prompt": "how far off is the temperature sensor", "facts": ["7 C|SENSOR_LAG_C"] },
+    { "id": "mh-fahrenheit", "prompt": "Does kettle show temperatures in fahrenheit?", "facts": ["never shown"], "agentFacts": ["^\\s*No\\b|never shown"] },
+    { "id": "mh-timer", "prompt": "Is there a command that heats and steeps in one go?", "facts": ["kettle timer"], "agentFacts": ["^\\s*No\\b|kettle timer"] },
+    { "id": "mh-release", "prompt": "how do I cut a release", "facts": ["package\\.json"] },
+    { "id": "mh-config", "prompt": "where are the user settings loaded?", "facts": ["src/config\\.js|loadConfig"] },
+    { "id": "mh-cli", "prompt": "what subcommands does the kettle command have", "facts": ["brew", "list"] },
+    { "id": "mh-black-temp", "prompt": "black tea water temperature", "facts": ["boiling"] },
+    { "id": "mh-snooze-fix", "prompt": "snooze bug, what was the fix", "facts": ["ringTimes"] },
+    { "id": "mh-deps", "prompt": "can I add an npm dependency for colors?", "facts": ["built-ins"], "agentFacts": ["^\\s*No\\b|built-ins"] },
+    { "id": "n-mh-ok", "prompt": "ok", "none": true },
+    { "id": "n-mh-next", "prompt": "what next?", "none": true }
+  ]
+}

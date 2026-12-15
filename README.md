@@ -26,9 +26,16 @@ Ask for a table, or just say "table", to get one instead of a one-line reply.
   does (`lib/english-words.txt`, OpenSubtitles counts from
   [FrequencyWords](https://github.com/hermitdave/FrequencyWords), CC BY-SA
   4.0), so chat like "continue" or "great, go ahead" recalls nothing.
+  Note text a session was already shown is not sent again; its lead
+  says so.
+- A resumed session (`--resume`, `--continue`, a fork) gets neither start
+  part again while its replayed context still holds it, and keeps its
+  record of shown note text; a clear or a compaction gets both again.
 - Before it stops, a task that read code and wrote nothing to the vault is
-  asked once to add the line that would have led it straight there. The
-  next session finds that line in its leads.
+  asked once to add the line that would have led it straight there,
+  starting with what was asked. If the line it wrote would not come back
+  in the leads for that same request, it is asked once to reword it. The
+  next session asked the same thing finds that line in its leads.
 - The `vault` MCP server (`mcp/vault-server.mjs`, no packages): list
   projects and notes, read a note, a section or its outline, search, find
   backlinks, create a note, append under a heading, replace text. Paths
@@ -72,7 +79,8 @@ Or as a marketplace, from a clone of this repo:
 ```
 
 Hooks: `SessionStart` (rules, project), `UserPromptSubmit` (leads), `Stop`
-(the vault line), `SubagentStart` (subagent rules, project).
+(the vault line, and a check that the same request finds it),
+`SubagentStart` (subagent rules, project).
 
 ## Codex
 
@@ -81,7 +89,11 @@ codex plugin marketplace add /path/to/snawys_law
 codex plugin add snawys-law@snawys-law
 ```
 
-Codex runs the same hooks (`.codex-plugin/plugin.json`), and the vault
+Codex runs the same hooks from `hooks/codex-hooks.json`, which sends the
+start parts as `additionalContext` and raises Codex's hook output limit
+(about 2,500 tokens by default, past which the model sees only the head
+and tail) to 6,000 tokens, so a full start part or set of leads arrives
+whole. It runs the vault
 server from `mcp.codex.json`, which passes `SNAWYS_VAULT` through. Open
 `/hooks` once to trust the plugin's hooks.
 
