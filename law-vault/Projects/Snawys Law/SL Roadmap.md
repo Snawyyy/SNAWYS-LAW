@@ -26,6 +26,10 @@ to [[SL Updates]]).
   (facts 32 to 33 of 37, no new noise), 3 and 5 did not; one probe is too
   little to land it. Needs more young-vault probes. [[SL Recall]]
 
+- Write-back can land in a generated page: in the arena task both runs
+  edited `WWW Creatures Code`, which `tools/wiki_code_map.py` rewrites,
+  so the line is lost on its next run. [[arena-task-ab-2026-12-15]]
+
 ## Planned
 - Model runs (`bench.mjs`, `ab.mjs`) on `law-probes.json`, so the paid
   bench also runs on every clone. [[SL Bench]]

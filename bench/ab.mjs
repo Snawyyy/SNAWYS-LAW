@@ -18,11 +18,19 @@
 // --base <checkout> compares two versions of the plugin instead: "base"
 // loads that checkout's extension, "with" this one's, both on the vault, so
 // a change is measured against the code it replaces.
+//
+// A probe file with "repo" (the project folder the vault knows) makes each
+// probe a coding task: every run works in its own clone (of "clone", else
+// "repo") at <run>/<repo's parent name>/<repo's name>, and the vault copy
+// has every "repo" path rewritten to that clone, so the plugin finds the
+// project and nothing touches the real one. After all sessions, "check"
+// runs in each clone one at a time; its pass counts as one more fact, and
+// facts match the answer plus the clone's diff.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync, createWriteStream, rmSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, createWriteStream, rmSync, readdirSync, existsSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { join, dirname, resolve } from 'node:path';
+import { join, dirname, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const benchDir = dirname(fileURLToPath(import.meta.url));
@@ -34,6 +42,9 @@ const CODE_TOOLS = new Set(['read', 'grep', 'glob', 'find', 'lsp', 'ast_grep', '
 const WEB_TOOLS = new Set(['web_search', 'fetch']);
 const URL_TEXT = /https?:\/\//;
 const NUDGE_MARK = 'You read code for this task';
+const NOTE_EXT = '.md';
+const CHECK_TAIL = 2000;
+const CHECK_TIMEOUT_MS = 30 * 60 * 1000;
 
 function options() {
   const args = process.argv.slice(2);
@@ -129,10 +140,30 @@ function measure(events, probe, vault) {
   return r;
 }
 
+// Points every note's mention of the real project folder at the run's clone.
+function rewritePaths(dir, from, to) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    const isNote = entry.isFile() && entry.name.endsWith(NOTE_EXT);
+    if (entry.isDirectory() && entry.name !== '.git') {
+      rewritePaths(path, from, to);
+    } else if (isNote) {
+      const text = readFileSync(path, 'utf8');
+      const isMentioned = text.includes(from);
+      if (isMentioned) {
+        writeFileSync(path, text.split(from).join(to));
+      }
+    }
+  }
+}
+
 // A copy of the vault committed as it is, so the session's own edits show apart.
-function freshVault(dir, source) {
+function freshVault(dir, source, task) {
   const vault = join(dir, 'vault');
   spawnSync('cp', ['-a', source, vault]);
+  if (task) {
+    rewritePaths(vault, task.repo, task.workdir);
+  }
   spawnSync('git', ['-C', vault, 'add', '-A']);
   spawnSync('git', ['-C', vault, '-c', 'user.name=ab', '-c', 'user.email=ab@local',
     'commit', '-q', '--no-verify', '-m', 'ab start']);
@@ -144,13 +175,58 @@ function changedNotes(vault) {
   return status.split('\n').filter(Boolean);
 }
 
-function runOnce(config, cwd, probe, arm, rep, outDir) {
+// One clone of the task's repo, shared by every run's clone.
+function sourceClone(file, outDir) {
+  const source = join(outDir, 'source');
+  const isCloned = existsSync(join(source, '.git'));
+  if (!isCloned) {
+    const cloned = spawnSync('git', ['clone', '-q', file.clone || file.repo, source], { stdio: 'inherit' });
+    if (cloned.status !== 0) {
+      throw new Error(`cannot clone ${file.clone || file.repo}`);
+    }
+  }
+  return source;
+}
+
+function taskClone(source, repo, dir) {
+  const workdir = join(dir, basename(dirname(repo)), basename(repo));
+  spawnSync('git', ['clone', '-q', '--local', source, workdir]);
+  const start = spawnSync('git', ['-C', workdir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+  return { repo, workdir, start };
+}
+
+// The run's change against where it started: commits, edits and new files.
+function taskDiff(task) {
+  spawnSync('git', ['-C', task.workdir, 'add', '-A', '-N']);
+  return spawnSync('git', ['-C', task.workdir, 'diff', task.start], { encoding: 'utf8', maxBuffer: 64 << 20 }).stdout || '';
+}
+
+function scoreTask(result, probe, check) {
+  const diff = taskDiff(result.task);
+  const ran = spawnSync('bash', ['-c', check], {
+    cwd: result.task.workdir, encoding: 'utf8', timeout: CHECK_TIMEOUT_MS, maxBuffer: 64 << 20,
+  });
+  const output = `${ran.stdout || ''}${ran.stderr || ''}`;
+  const isPassed = ran.status === 0;
+  const text = `${result.answer}\n${diff}`;
+  const facts = [...probe.facts.map((fact) => new RegExp(fact, 'im').test(text)), isPassed];
+  const changed = diff.split('\n').filter((line) => /^[+-](?![+-])/.test(line)).length;
+  const files = [...diff.matchAll(/^diff --git a\/(\S+)/gm)].map((match) => match[1]);
+  return {
+    ...result, facts, score: facts.filter(Boolean).length / facts.length,
+    check: { passed: isPassed, exit: ran.status, tail: output.slice(-CHECK_TAIL) }, changed, files,
+  };
+}
+
+function runOnce(config, cwd, probe, arm, rep, outDir, task) {
   const dir = join(outDir, probe.id, `${arm}-${rep}`);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const isWith = arm !== 'without';
   const plugin = arm === 'base' ? resolve(config.base) : pluginRoot;
-  const vault = isWith ? freshVault(dir, config.vault) : join(dir, 'no-vault');
+  const clone = task ? taskClone(task.source, task.repo, dir) : null;
+  const workdir = clone ? clone.workdir : cwd;
+  const vault = isWith ? freshVault(dir, config.vault, clone) : join(dir, 'no-vault');
   const args = [
     '-p', '--mode', 'json', '--model', config.model, '--thinking', 'medium', '--no-session', '--no-title',
     '--no-extensions', '--no-rules', '--no-context-files', '--approval-mode', 'yolo',
@@ -161,7 +237,7 @@ function runOnce(config, cwd, probe, arm, rep, outDir) {
   const env = { ...process.env, SNAWYS_VAULT: vault, SNAWYS_BENCH_DUMP: join(dir, 'prompt.txt') };
   const started = Date.now();
   return new Promise((done) => {
-    const child = spawn('omp', args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn('omp', args, { cwd: workdir, env, stdio: ['ignore', 'pipe', 'pipe'] });
     child.stdout.pipe(createWriteStream(join(dir, 'events.jsonl')));
     child.stderr.pipe(createWriteStream(join(dir, 'stderr.txt')));
     child.on('close', (code) => {
@@ -181,7 +257,7 @@ function runOnce(config, cwd, probe, arm, rep, outDir) {
       }
       const result = {
         probe: probe.id, arm, rep, exit: code, seconds: Math.round((Date.now() - started) / 1000), promptChars,
-        notes: isWith ? changedNotes(vault) : [], ...measure(events, probe, vault),
+        notes: isWith ? changedNotes(vault) : [], ...measure(events, probe, vault), task: clone,
       };
       writeFileSync(join(dir, 'result.json'), JSON.stringify(result, null, 2));
       process.stderr.write(`${probe.id} ${arm}#${rep} exit ${code} score ${result.score.toFixed(2)} $${result.cost.toFixed(3)} ${result.seconds}s\n`);
@@ -197,9 +273,19 @@ async function main() {
   const probes = file.probes.filter((probe) => wanted.length === 0 || wanted.includes(probe.id));
   const outDir = join(tmpdir(), 'snawys-ab', config.label);
   const arms = config.base ? VERSION_ARMS : PLAIN_ARMS;
+  const task = file.repo ? { repo: file.repo, source: sourceClone(file, outDir) } : null;
   const jobs = probes.flatMap((probe) => Array.from({ length: config.reps }, (_, rep) => rep)
-    .flatMap((rep) => arms.map((arm) => runOnce(config, probe.cwd || file.cwd, probe, arm, rep, outDir))));
-  const results = await Promise.all(jobs);
+    .flatMap((rep) => arms.map((arm) => runOnce(config, probe.cwd || file.cwd, probe, arm, rep, outDir, task))));
+  let results = await Promise.all(jobs);
+  if (task) {
+    // One at a time: the checks may share a build folder and its lock.
+    results = results.map((result) => {
+      const probe = probes.find((p) => p.id === result.probe);
+      const scored = scoreTask(result, probe, probe.check || file.check);
+      process.stderr.write(`${result.probe} ${result.arm}#${result.rep} check ${scored.check.passed ? 'passed' : 'failed'}\n`);
+      return scored;
+    });
+  }
   writeFileSync(join(outDir, 'results.json'), JSON.stringify(results, null, 2));
   console.table(results.map((r) => ({
     probe: r.probe, arm: r.arm, rep: r.rep, error: r.error ? 'yes' : '', score: r.score.toFixed(2),
@@ -207,7 +293,7 @@ async function main() {
     sysPromptK: (r.promptChars / 1000).toFixed(1), peakCtxK: (r.peakContext / 1000).toFixed(1),
     inK: ((r.input + r.cacheRead + r.cacheWrite) / 1000).toFixed(0), outK: (r.output / 1000).toFixed(1),
     readK: (r.readChars / 1000).toFixed(1), vault: r.calls.vault, code: r.calls.code, web: r.calls.web,
-    notes: r.notes.length,
+    notes: r.notes.length, ...(r.check ? { check: r.check.passed ? 'pass' : 'fail', changed: r.changed } : {}),
   })));
   console.log(`runs: ${outDir}`);
 }

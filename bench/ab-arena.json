@@ -1,0 +1,19 @@
+{
+  "repo": "/mnt/DataVault/gamedev/World_Wide_Web_C",
+  "clone": "git@github.com:Snawyyy/WorldWideWeb_R.git",
+  "check": "export PATH=$HOME/.cargo/bin:$PATH; cargo test --quiet arena 2>&1",
+  "about": "A coding task for bench/ab.mjs on the author's World Wide Web game: each run edits its own clone, then the check builds and runs the arena tests. Facts match the reply and the diff.",
+  "probes": [
+    {
+      "id": "arena-limit",
+      "kind": "small feature in code the vault maps",
+      "prompt": "In the game's arena (two AI fighters fight to the death), a bout that runs too long times out after a fixed 300 seconds. Add an environment variable WWC_ARENA_LIMIT=<seconds> that sets that time limit; without it the limit stays 300. Add a unit test for reading it. Make sure the game builds and the arena tests pass. Do not commit or push.",
+      "facts": [
+        "^\\+.*WWC_ARENA_LIMIT",
+        "^-.*t > 300\\.0",
+        "^\\+\\s*#\\[test\\]",
+        "src/enemy/arena/mod\\.rs"
+      ]
+    }
+  ]
+}

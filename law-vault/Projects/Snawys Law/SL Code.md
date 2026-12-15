@@ -62,7 +62,9 @@ Every file in the plugin repo and its job. A new file gets its line here.
 - `recall-check.mjs`: recall alone, no model; `--session`, `--explain`.
 - `ab.mjs`: plugin on vs off on the same question, or with `--base
   <checkout>` two plugin versions; facts against cost, time, context,
-  calls. `ab-portsapp.json`: its PortsApp question.
+  calls. `ab-portsapp.json`: its PortsApp question. `ab-arena.json`: a coding
+  task on the World Wide Web game (`repo`, `clone`, `check` keys: one
+  clone per run, diff and check scored).
 - `nudge-replay.mjs`: two versions' learn nudge decision on the same
   recorded `ab.mjs` runs, no model.
 - `learn-ab.mjs`, `learn-tasks.json`: subagent test of the learn loop

@@ -56,6 +56,12 @@ script; findings go in `Memory\snawys-law\`.
   the learn nudge; the nudge's cost is reported apart. Runs go to
   `<tmp>/snawys-ab/<label>/`. First run:
   [[Memory/snawys-law/ab-test-2026-12-15|ab-test-2026-12-15]].
+- Coding tasks on `ab.mjs`: a probe file with `repo` (the folder the
+  vault knows), optional `clone` (where to clone from) and `check` (a
+  bash command run in each clone after all sessions, one at a time).
+  Each run works in `<run>/<repo parent>/<repo name>`, the vault copy's
+  paths point there, facts match reply plus diff, the check is one more
+  fact. [[arena-task-ab-2026-12-15]]
 - `--base <checkout>` on `ab.mjs`: arms `base` (that checkout's
   extension) and `with` (this one), both on the vault; make the base with
   `git worktree add --detach <dir> <commit>`.

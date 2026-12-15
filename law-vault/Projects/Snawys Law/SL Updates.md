@@ -4,6 +4,10 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- `bench/ab.mjs` runs coding tasks: a probe file with `repo` gives each
+  run its own clone, rewrites the vault copy to it, and scores the diff
+  and a `check` command. First task `ab-arena.json` on Haiku: all pass,
+  cost -37%, seconds -43% with the plugin. [[arena-task-ab-2026-12-15]]
 - Codex reads `hooks/codex-hooks.json`: start parts as additionalContext
   and a 6,000-token hook output limit, so parts and leads past Codex's
   default 2,500 tokens are not cut to head and tail. [[research-2026-12-15]]
