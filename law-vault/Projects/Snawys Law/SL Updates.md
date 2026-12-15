@@ -4,6 +4,9 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- Codex reads `hooks/codex-hooks.json`: start parts as additionalContext
+  and a 6,000-token hook output limit, so parts and leads past Codex's
+  default 2,500 tokens are not cut to head and tail. [[research-2026-12-15]]
 - A resumed or forked session is not sent the start text again while its
   replayed context holds it, and a resume keeps its shown-note record:
   7,227 chars less per resume on the law vault. [[research-2026-12-15]]

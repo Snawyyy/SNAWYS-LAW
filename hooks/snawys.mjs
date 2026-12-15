@@ -8,6 +8,7 @@
 //   node snawys.mjs law           print the answering rules
 //   node snawys.mjs session-start stamp the session, print the rules
 //   node snawys.mjs project       print the session project's notes
+//     (session-start and project take --envelope for Codex: JSON additionalContext)
 //   node snawys.mjs subagent      the subagent rules, wrapped for SubagentStart
 //   node snawys.mjs subagent-project  the project's notes, wrapped for SubagentStart
 //   node snawys.mjs prompt        the vault lines matching the prompt, for UserPromptSubmit
@@ -184,10 +185,15 @@ function heldStrings(transcriptPath) {
 
 // One SessionStart part: the source tells a resume (context replayed) from
 // a new session, a clear or a compaction (context starts over).
+// Codex counts only additionalContext against the hook output limit its
+// hooks file raises, so its start parts come wrapped (`--envelope`).
 function startOutput(payload, text) {
   const source = payloadField(payload, 'source');
   const transcript = payloadField(payload, 'transcript_path');
-  return startPart(text, { source, heldStrings: () => heldStrings(transcript) });
+  const part = startPart(text, { source, heldStrings: () => heldStrings(transcript) });
+  const isWrapped = process.argv.includes('--envelope') && part !== '';
+  const envelope = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: part } };
+  return isWrapped ? JSON.stringify(envelope) : part;
 }
 
 // The user's last prompt and the tool calls since, from a Claude Code
@@ -301,6 +307,7 @@ function selfTest() {
   stopSelfTest();
   pluginNotesSelfTest();
   resumeSelfTest();
+  codexHooksSelfTest();
   console.log('self-test passed');
   return 0;
 }
@@ -316,6 +323,27 @@ function pluginNotesSelfTest() {
   assert.doesNotMatch(start(repo), /Read SL Rules\.md/);
   assert.match(start(repo), /its rules and hub are below/);
   assert.match(start(tmpdir()), /Read SL Rules\.md and Snawys Law\.md/);
+}
+
+// Codex reads its own hooks file: the same commands for the same events,
+// start parts wrapped, and a limit above the largest part or leads, since
+// Codex otherwise shows only the head and tail past about 2,500 tokens.
+function codexHooksSelfTest() {
+  const read = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8')).hooks;
+  const claude = read('./hooks.json');
+  const codex = read('./codex-hooks.json');
+  assert.deepEqual(Object.keys(codex), Object.keys(claude));
+  for (const event of Object.keys(claude)) {
+    const handlers = (hooks) => hooks[event].flatMap((group) => group.hooks);
+    handlers(codex).forEach((handler, index) => {
+      assert.equal(handler.command.replace(' --envelope', ''), handlers(claude)[index].command);
+      assert.ok(handler.additionalContextLimit >= 6000);
+    });
+  }
+  const wrapped = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'session-start', '--envelope'], {
+    input: '{}', encoding: 'utf8',
+  }).stdout;
+  assert.match(JSON.parse(wrapped).hookSpecificOutput.additionalContext, /ANSWERING/);
 }
 
 // A resumed session whose transcript holds the start text gets none again;

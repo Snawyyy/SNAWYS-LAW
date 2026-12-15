@@ -1,0 +1,59 @@
+{
+  "description": "Codex hooks: the same as hooks.json, with start parts sent as additionalContext and a token limit that fits the 9,500-character parts and the recall leads.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/snawys.mjs\" session-start --envelope",
+            "additionalContextLimit": 6000
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/snawys.mjs\" project --envelope",
+            "additionalContextLimit": 6000
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/snawys.mjs\" prompt",
+            "additionalContextLimit": 6000
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/snawys.mjs\" stop",
+            "additionalContextLimit": 6000
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/snawys.mjs\" subagent",
+            "additionalContextLimit": 6000
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/snawys.mjs\" subagent-project",
+            "additionalContextLimit": 6000
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -89,7 +89,11 @@ codex plugin marketplace add /path/to/snawys_law
 codex plugin add snawys-law@snawys-law
 ```
 
-Codex runs the same hooks (`.codex-plugin/plugin.json`), and the vault
+Codex runs the same hooks from `hooks/codex-hooks.json`, which sends the
+start parts as `additionalContext` and raises Codex's hook output limit
+(about 2,500 tokens by default, past which the model sees only the head
+and tail) to 6,000 tokens, so a full start part or set of leads arrives
+whole. It runs the vault
 server from `mcp.codex.json`, which passes `SNAWYS_VAULT` through. Open
 `/hooks` once to trust the plugin's hooks.
 
