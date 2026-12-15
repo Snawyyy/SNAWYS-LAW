@@ -13,7 +13,7 @@
     { "id": "l-version", "prompt": "Which files hold the version number I need to bump for a release?", "facts": ["package\\.json", "\\.claude-plugin/plugin\\.json", "\\.codex-plugin/plugin\\.json"] },
     { "id": "l-omp-hooks", "prompt": "omp does not run command hooks, so how does the plugin inject its text there?", "facts": ["omp/snawys-law\\.mjs", "before_agent_start"] },
     { "id": "l-log-fold", "prompt": "How are repeated log lines folded, and how do I see the raw log?", "facts": ["compactLog", ":raw"] },
-    { "id": "l-luna", "prompt": "Did Luna answer as well on folded logs as on raw ones?", "facts": ["Luna", "severity|worker"] },
+    { "id": "l-luna", "prompt": "Did Luna answer as well on folded logs as on raw ones?", "facts": ["Luna", "severity|worker"], "agentFacts": ["^\\s*No\\b|Luna", "severity|worker|^\\s*No\\b"] },
     { "id": "l-chunks-ab", "prompt": "What did the recall chunks A/B save on Sonnet?", "facts": ["0\\.126|-49%", "0\\.065"] },
     { "id": "l-mcp-tools", "prompt": "Which tools does the vault MCP server give a session for writing notes?", "facts": ["vault_append", "vault_replace", "vault_create"] },
     { "id": "l-tables", "prompt": "When are tables allowed instead of the one line reply?", "facts": ["table"] },

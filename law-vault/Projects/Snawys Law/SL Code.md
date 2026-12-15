@@ -65,6 +65,8 @@ Every file in the plugin repo and its job. A new file gets its line here.
   calls. `ab-portsapp.json`: its PortsApp question.
 - `nudge-replay.mjs`: two versions' learn nudge decision on the same
   recorded `ab.mjs` runs, no model.
+- `agent-ab.mjs`: subagent A/B of two plugin trees on the probe files,
+  hooks run for real. `recall-sweep.mjs`: one-constant recall sweeps.
 - `learn-check.mjs`: on a scratch copy of `mock/`, adds each
   `mock-gaps.json` lesson and checks its own question finds it, no model.
 - `law-probes.json`: questions about this repo's law vault, run on any

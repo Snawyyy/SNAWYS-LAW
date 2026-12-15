@@ -72,3 +72,11 @@ script; findings go in `Memory\snawys-law\`.
   --no-extensions --no-rules --no-context-files --approval-mode yolo
   -e <extension> --max-cost --max-time`; `message_end` events carry
   `usage` (input, output, cacheRead, cacheWrite, cost.total).
+- `node bench/agent-ab.mjs prepare <out> a=<dir> b=<dir>` then `score
+  <out>`: real model answers without `claude -p`. It runs each version's
+  own hooks on a fresh workspace copy and writes one brief per session
+  for a subagent to answer; scoring reads `answers.md` and `stats.json`
+  back. Yes/no probes carry `agentFacts`. [[agent-ab-2026-12-15]]
+- `node bench/recall-sweep.mjs [CONST[=v,...]]`: recall-check on copies
+  with one recall constant changed, fresh and `--session`, to show each
+  setting has no neighbour with more facts for fewer characters.
