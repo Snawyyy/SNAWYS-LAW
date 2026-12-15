@@ -4,6 +4,7 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- 1.8.0: the recall, session text and learn loop changes below.
 - The learn nudge quotes the request and asks the line to start with it;
   a second nudge comes when the line written would not come back for the
   same request. Lessons found by their own question 6/8 to 7/8.
