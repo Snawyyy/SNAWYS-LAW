@@ -19,6 +19,9 @@ description: Snawy's Law - the vault rules for project notes, memory, lessons an
     `<P> Updates.md` the changes by day, newest first, `<P> Roadmap.md` the
     planned work and known issues, and one page per feature. Page names
     start with the project's short prefix (`WWW Sound`) so links stay unique.
+  - Each note stays near 250 lines. A note that grows past that is split
+    by topic into linked pages, so a lead opens a short page, not a long
+    one.
   - `Memory/<folder>/`: memory notes, one folder per project, named after
     its working folder (`gamedev-World-Wide-Web-C`), each with a `MEMORY.md`
     index. `Memory/MEMORY.md` lists the folders. `Memory/global/` holds
