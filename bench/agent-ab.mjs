@@ -11,6 +11,8 @@
 //   node bench/agent-ab.mjs prepare <out> <arm>=<plugin dir> [<arm>=<dir>...]
 //       [--reps N] [--size N] [--sets a.json,b.json]
 //   node bench/agent-ab.mjs score <out>
+//   node bench/agent-ab.mjs claude <out> <arm>=<plugin dir> ... [--reps N]
+//       [--size N] [--sets ...] [--model name]
 //
 // prepare writes <out>/<arm>/r<rep>-<session>/ (the workspace copy and
 // brief.md) and <out>/manifest.json. For each brief, run a fresh subagent
@@ -21,6 +23,13 @@
 // probes run in a copy of the arm's own plugin folder, hooks run from that
 // copy (the plugin working on itself); mock probes in a copy of
 // bench/mock. Sessions with no scored probe are skipped.
+//
+// claude runs the same sessions in real Claude Code instead of writing
+// briefs: one `claude -p` per message, the first starting the session and
+// the rest resuming it, with `--plugin-dir` set to the arm, then writes
+// answers.md and stats.json ({ tokens, tools: extra turns, seconds, cost })
+// so score reads them the same way. Needs a signed-in `claude`; turn off
+// any installed copy of the plugin first, so each arm loads only itself.
 
 import { cpSync, mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -88,7 +97,41 @@ function brief({ cwd, ws, start, turns }) {
   return `${parts.join('\n')}\n`;
 }
 
-function prepare(args) {
+// One real Claude Code session over the turns, in the arm's plugin.
+function claudeSession({ plugin, cwd, vault, dir, turns, model }) {
+  const answers = [];
+  const stats = { tokens: 0, tools: 0, seconds: 0, cost: 0 };
+  let sessionId = '';
+  for (const turn of turns) {
+    const args = ['-p', turn.prompt, '--output-format', 'json', '--plugin-dir', plugin,
+      '--allowedTools', 'Read,Grep,Glob,mcp__plugin_snawys_law_vault'];
+    if (model) {
+      args.push('--model', model);
+    }
+    if (sessionId) {
+      args.push('--resume', sessionId);
+    }
+    const run = spawnSync('claude', args, { cwd, encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: vault } });
+    let result = {};
+    try {
+      result = JSON.parse(run.stdout);
+    } catch {
+      result = { result: `(no answer: ${(run.stderr || run.stdout || '').trim().slice(0, 200)})` };
+    }
+    sessionId = result.session_id || sessionId;
+    const usage = result.usage || {};
+    stats.tokens += (usage.input_tokens || 0) + (usage.output_tokens || 0)
+      + (usage.cache_read_input_tokens || 0) + (usage.cache_creation_input_tokens || 0);
+    stats.tools += Math.max(0, (result.num_turns || 1) - 1);
+    stats.seconds += Math.round((result.duration_ms || 0) / 1000);
+    stats.cost += result.total_cost_usd || 0;
+    answers.push(`### ${turn.id}`, String(result.result || '').trim(), '');
+  }
+  writeFileSync(join(dir, 'answers.md'), `${answers.join('\n')}\n`);
+  writeFileSync(join(dir, 'stats.json'), JSON.stringify(stats));
+}
+
+function prepare(args, isClaude = false) {
   const out = resolve(args[0]);
   const arms = args.slice(1).filter((arg) => arg.includes('=') && !arg.startsWith('--'))
     .map((arg) => ({ name: arg.split('=')[0], dir: resolve(arg.slice(arg.indexOf('=') + 1)) }));
@@ -118,7 +161,12 @@ function prepare(args) {
             id: probe.id, prompt: probe.prompt,
             context: hook(plugin, 'prompt', { ...session, prompt: probe.prompt }, env),
           }));
-          writeFileSync(join(dir, 'brief.md'), brief({ cwd, ws, start, turns }));
+          if (isClaude) {
+            claudeSession({ plugin, cwd, vault, dir, turns, model: option(args, '--model', '') });
+            console.log(`${arm.name}/${id} done`);
+          } else {
+            writeFileSync(join(dir, 'brief.md'), brief({ cwd, ws, start, turns }));
+          }
           manifest.sessions.push({
             arm: arm.name, id, dir: relative(out, dir), set,
             startChars: start.length, recallChars: turns.reduce((sum, turn) => sum + turn.context.length, 0),
@@ -129,7 +177,7 @@ function prepare(args) {
     }
   }
   writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 1));
-  console.log(`${manifest.sessions.length} briefs in ${out}`);
+  console.log(`${manifest.sessions.length} sessions in ${out}`);
 }
 
 function answersOf(text) {
@@ -207,8 +255,10 @@ function score(args) {
 const [command, ...rest] = process.argv.slice(2);
 if (command === 'prepare') {
   prepare(rest);
+} else if (command === 'claude') {
+  prepare(rest, true);
 } else if (command === 'score') {
   score(rest);
 } else {
-  console.log('usage: agent-ab.mjs prepare <out> <arm>=<dir>... [--reps N] [--size N] [--sets ...] | score <out> [--probes]');
+  console.log('usage: agent-ab.mjs prepare|claude <out> <arm>=<dir>... [--reps N] [--size N] [--sets ...] | score <out> [--probes]');
 }
