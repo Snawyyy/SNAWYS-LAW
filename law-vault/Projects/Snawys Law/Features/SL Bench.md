@@ -1,6 +1,7 @@
 # SL Bench
 
-Measuring the plugin.
+Measuring the plugin. `bench/` is the folder for every experiment and test
+script; findings go in `Memory\snawys-law\`.
 
 - `node bench/recall-check.mjs [files]`: recall alone, no model, a second.
   Per probe, how many answer facts the leads hold; `noise.json` chat
@@ -16,10 +17,16 @@ Measuring the plugin.
 - Probes (`probes.json`, held out `holdout.json`, `gaps.json` for facts
   only code holds) point at the author's gamedev project: they run only on
   that machine.
-- A/B on vs off (2026-12-15): a separate harness, outside the repo, ran the
-  same hard PortsApp question with the plugin (extension, skill, vault MCP,
-  scratch vault) and without (`--no-skills --only-mcp none`). Results and
-  method: [[Memory/snawys-law/ab-test-2026-12-15|ab-test-2026-12-15]].
+- `node bench/ab.mjs [--probes ab-portsapp.json] [--only id] [--reps 2]
+  [--model anthropic/claude-sonnet-5-5] [--label run] [--max-cost 3]`:
+  the same question with the plugin on (this checkout's extension, skills,
+  MCP, scratch copy of `SNAWYS_VAULT` or `~/Vault`) and off
+  (`--no-skills --only-mcp none`). Facts are scored on every reply before
+  the learn nudge; the nudge's cost is reported apart. Runs go to
+  `<tmp>/snawys-ab/<label>/`. First run:
+  [[Memory/snawys-law/ab-test-2026-12-15|ab-test-2026-12-15]].
+- `ab-portsapp.json` runs only on the author's work machine
+  (`C:\geoda\exb-upgrade` and the PortsApp vault).
 - Headless omp flags that matter: `-p --mode json --no-session
   --no-extensions --no-rules --no-context-files --approval-mode yolo
   -e <extension> --max-cost --max-time`; `message_end` events carry

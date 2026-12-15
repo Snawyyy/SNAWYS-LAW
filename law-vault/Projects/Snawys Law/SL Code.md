@@ -45,11 +45,13 @@ Every file in the plugin repo and its job. A new file gets its line here.
   (`omp.extensions`): omp, named `snawys-law` (omp names cannot hold `_`).
   `.mcp.json`: the vault server for Claude Code.
 
-## Bench (`bench/`)
+## Bench (`bench/`): the plugin's experiments and test scripts
 - `bench.mjs`: headless omp sessions on probes with a scratch vault copy;
   facts, reads, calls, cost, notes written; `--chain`. `dump-prompt.mjs`:
   writes the final system prompt to `SNAWYS_BENCH_DUMP`.
 - `recall-check.mjs`: recall alone, no model; `--explain`.
+- `ab.mjs`: plugin on vs off on the same question; facts against cost,
+  time, context, calls. `ab-portsapp.json`: its PortsApp question.
 - `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the questions.
   [[SL Bench]]
 

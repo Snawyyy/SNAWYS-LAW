@@ -1,0 +1,20 @@
+{
+  "cwd": "C:/geoda/exb-upgrade",
+  "about": "Questions for bench/ab.mjs about the PortsApp project on the author's work machine. The facts live partly only in the vault (clash partner, cause, new name), so the plugin-off arm cannot find them in code.",
+  "probes": [
+    {
+      "id": "hebrew-service",
+      "kind": "vault-only facts plus code locations",
+      "prompt": "Explain: the PortsApp app config points at one ArcGIS Server service whose name is not English. Which service is it, and in which files of our repos is its URL? On ArcGIS Server 12.1 on the PORTS server, which other service shares its REST cache key, and why do the two collide? What English name has the service been given on PORTS, and is the repo config already updated? Do not edit any files.",
+      "facts": [
+        "ארכיב_רחפנים",
+        "resources[\\\\/]config[\\\\/]config\\.json",
+        "P-DroneArchive[\\\\/]config\\.json",
+        "גבולות_שיפוט",
+        "normalizeToken|CacheKeyFactory|a-z ?0-9|same length|length|\\d+ (characters|letters)",
+        "(?<!P-)(?<![\\\\/])\\bDroneArchive\\b(?![\\\\/])",
+        "not (yet )?(updated|changed|merged|committed)|still (holds|has|points|uses|contains)|PR (is )?open|open PR"
+      ]
+    }
+  ]
+}

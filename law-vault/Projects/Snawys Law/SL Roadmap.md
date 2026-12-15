@@ -23,7 +23,5 @@ to [[SL Updates]]).
   machine. [[SL Bench]]
 
 ## Planned
-- A "plugin off" arm in `bench/bench.mjs`, so on vs off runs come from the
-  repo; the 2026-12-15 harness did it outside the repo. [[SL Bench]]
 - Probes about this repo against this vault, so the bench runs on every
   clone. [[SL Bench]]

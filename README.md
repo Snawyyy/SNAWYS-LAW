@@ -116,3 +116,8 @@ holds) with a scratch copy of the vault, and reports per question the
 facts found, the characters read, tool calls, cost and notes written.
 `--chain 3` reruns each question on the vault the last run left, which
 shows whether the vault learned.
+
+`bench/ab.mjs` asks the same question with the plugin on and off
+(`bench/ab-portsapp.json`) and compares facts found against cost, time,
+context size and tool calls. `bench/` is the plugin's folder for its own
+experiments and test scripts; their findings go in the law vault.

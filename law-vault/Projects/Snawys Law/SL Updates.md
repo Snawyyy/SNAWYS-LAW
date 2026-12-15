@@ -8,8 +8,10 @@ Changes that landed in the plugin, by day, newest first. Seeded
   sessions working in it; relative `folders:` read from the vault folder,
   `memory:` key names the memory folder. This vault is the plugin's own.
   [[SL Law vault]]
-- First A/B run, plugin on vs off, on a hard PortsApp question.
-  [[SL Bench]], [[Memory/snawys-law/ab-test-2026-12-15|ab-test-2026-12-15]]
+- First A/B run, plugin on vs off, on a hard PortsApp question; the
+  harness is now `bench/ab.mjs`, and `bench/` is the folder for the
+  plugin's experiments. [[SL Bench]],
+  [[Memory/snawys-law/ab-test-2026-12-15|ab-test-2026-12-15]]
 
 ## 2026-12-14
 - 1.6.1: recall words weighed by how much more the vault uses them than

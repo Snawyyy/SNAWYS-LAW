@@ -32,7 +32,10 @@ notes is on the hub, [[Snawys Law]].
   `node mcp/vault-server.mjs --self-test`.
 - A recall change: `node bench/recall-check.mjs` (no model, a second), and
   `--explain "<prompt>"` to see why a prompt recalls what it does.
-- End to end, costs money: `bench/bench.mjs` ([[SL Bench]]).
+- End to end, costs money: `bench/bench.mjs`, and `bench/ab.mjs` for
+  plugin on vs off ([[SL Bench]]).
+- Experiments and test scripts for the plugin go in `bench/`, never in a
+  temp folder; each run's findings go in a memory note.
 
 ## Releases
 - The version is the same in `package.json`, `.claude-plugin/plugin.json`
