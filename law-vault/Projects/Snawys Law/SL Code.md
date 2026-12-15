@@ -60,6 +60,8 @@ Every file in the plugin repo and its job. A new file gets its line here.
   marketplace at this clone (removing one of the same name first), then
   `omp plugin install snawys-law@snawys-law --force`. The installed copy
   lands in `~/.omp/plugins/cache/plugins/snawys-law___snawys-law___<version>`.
+- `.gitattributes`: `*.sh` stays LF. With `core.autocrlf` on Windows a
+  checked out `.sh` got CRLF and bash failed with `$'\r': command not found`.
 
 ## Law vault
 - `law-vault/`: this vault. [[SL Law vault]]
