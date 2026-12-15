@@ -23,6 +23,8 @@ export default function snawysLaw(pi) {
   let text = null;
   let calls = [];
   let isNudged = false;
+  // What recall has shown this session, so later prompts do not resend it.
+  const recallSession = { shown: new Set() };
   pi.on('before_agent_start', (event, ctx) => {
     const isRevive = event.reason === REVIVE;
     if (isRevive) {
@@ -32,7 +34,7 @@ export default function snawysLaw(pi) {
     isNudged = false;
     text ??= sessionText(ctx.cwd, { isSubagent: ctx.agent?.kind === SUBAGENT });
     const result = { systemPrompt: [...event.systemPrompt, text] };
-    const recall = recallText(event.prompt, ctx.cwd);
+    const recall = recallText(event.prompt, ctx.cwd, recallSession);
     const hasRecall = recall !== '';
     if (hasRecall) {
       result.message = { customType: RECALL_TYPE, content: recall, display: false, attribution: 'agent' };

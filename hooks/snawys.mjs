@@ -39,9 +39,16 @@ const STATUSLINE_DISABLED = '0';
 // keep their badge. Stamps older than a week are pruned at session start.
 const STAMPS_NAME = '.snawys-law-sessions';
 const STAMP_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+// What recall has shown each session, one JSON list of line keys per
+// session, so a later prompt does not resend the same note text. Emptied at
+// SessionStart, which also fires on resume, clear and compaction, when the
+// context starts over.
+const RECALL_STATE_NAME = '.snawys-law-recall';
+const STATE_EXT = '.json';
 
 const configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
 const stampsDir = join(configDir, STAMPS_NAME);
+const recallStateDir = join(configDir, RECALL_STATE_NAME);
 
 async function readStdin() {
   const noInput = process.stdin.isTTY === true;
@@ -71,17 +78,48 @@ function sessionIdFrom(payload) {
   return payloadField(payload, 'session_id').replace(UNSAFE_ID_CHARS, '');
 }
 
-function stampSession(session) {
-  mkdirSync(stampsDir, { recursive: true });
+function pruneStale(dir) {
+  mkdirSync(dir, { recursive: true });
   const oldest = Date.now() - STAMP_MAX_AGE_MS;
-  for (const name of readdirSync(stampsDir)) {
-    const path = join(stampsDir, name);
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
     const isStale = lstatSync(path).mtimeMs < oldest;
     if (isStale) {
       rmSync(path, { force: true });
     }
   }
+}
+
+function stampSession(session) {
+  pruneStale(stampsDir);
   writeFileSync(join(stampsDir, session), '');
+  pruneStale(recallStateDir);
+  rmSync(join(recallStateDir, session + STATE_EXT), { force: true });
+}
+
+// The recall state of a session; a session without an id gets a fresh one
+// each prompt, which only costs repeats.
+function loadRecallSession(session) {
+  const hasSession = session !== '';
+  if (!hasSession) {
+    return { shown: new Set() };
+  }
+  try {
+    const path = join(recallStateDir, session + STATE_EXT);
+    const isFile = lstatSync(path).isFile();
+    return { shown: new Set(isFile ? JSON.parse(readFileSync(path, 'utf8')) : []) };
+  } catch {
+    return { shown: new Set() };
+  }
+}
+
+function saveRecallSession(session, state) {
+  const hasSession = session !== '';
+  if (!hasSession) {
+    return;
+  }
+  mkdirSync(recallStateDir, { recursive: true });
+  writeFileSync(join(recallStateDir, session + STATE_EXT), JSON.stringify([...state.shown]));
 }
 
 // The tool calls since the user's last prompt, from a Claude Code transcript.
@@ -250,6 +288,19 @@ function recallSelfTest() {
   });
   const context = JSON.parse(run.stdout).hookSpecificOutput.additionalContext;
   assert.match(context, /wasps\.md:2: description: wasps stop attacking past give_up_range 40/);
+  // In one session the note text comes once; a new start sends it again.
+  const config = join(root, 'config');
+  const inSession = (command, prompt) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), command], {
+    input: JSON.stringify({ prompt, cwd: work, session_id: 's1' }), encoding: 'utf8',
+    env: { ...process.env, SNAWYS_VAULT: vault, CLAUDE_CONFIG_DIR: config },
+  }).stdout;
+  const chunkOf = (out) => JSON.parse(out).hookSpecificOutput.additionalContext;
+  assert.match(chunkOf(inSession('prompt', 'Why do wasps stop attacking?')), /great, you know they sting/);
+  const again = chunkOf(inSession('prompt', 'Why do wasps stop attacking?'));
+  assert.doesNotMatch(again, /great, you know they sting/);
+  assert.match(again, /wasps\.md:2: \(shown earlier this session\)/);
+  inSession('session-start', '');
+  assert.match(chunkOf(inSession('prompt', 'Why do wasps stop attacking?')), /great, you know they sting/);
   // Words nothing shares, or everyday words the vault happens to hold, recall nothing.
   for (const prompt of ['unrelated words only', 'great, you know?']) {
     const silent = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'prompt'], {
@@ -297,7 +348,10 @@ async function main() {
     return 0;
   }
   if (command === 'prompt') {
-    const recall = recallText(payloadField(payload, 'prompt'), payloadField(payload, 'cwd'));
+    const session = sessionIdFrom(payload);
+    const state = loadRecallSession(session);
+    const recall = recallText(payloadField(payload, 'prompt'), payloadField(payload, 'cwd'), state);
+    saveRecallSession(session, state);
     const hasRecall = recall !== '';
     if (hasRecall) {
       const envelope = { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: recall } };

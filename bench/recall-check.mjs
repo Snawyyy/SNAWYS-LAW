@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Offline recall check: for each probe, how many of its answer facts the
-// recall lines alone already hold, and how many the session holds once the
-// start text (rules and project notes) is counted too, and whether lines
+// recall lines alone already hold, and how many the context holds once the
+// start text (rules and project notes), and in a session the recall of
+// earlier prompts, is counted too, and whether lines
 // that share only common words stay out (`none`, `exclude`). No model runs,
 // so it takes a second; use it to judge a recall change before spending on
 // bench.mjs.
@@ -85,15 +86,19 @@ for (const file of sets) {
   const startLines = start.split('\n').map((text) => text.trim());
   let session = { shown: new Set() };
   let seenLines = new Set(startLines);
+  let context = start;
   for (const probe of config.probes) {
     if (!isSession) {
       session = { shown: new Set() };
       seenLines = new Set(startLines);
+      context = start;
     }
     const recall = recallText(probe.prompt, cwd, session);
     repeated += repeatedChars(recall, seenLines);
     const hits = (probe.facts || []).map((fact) => new RegExp(fact, 'im').test(recall));
-    const held = (probe.facts || []).map((fact) => new RegExp(fact, 'im').test(`${start}\n${recall}`));
+    // In a session the context also holds what recall gave earlier prompts.
+    context = `${context}\n${recall}`;
+    const held = (probe.facts || []).map((fact) => new RegExp(fact, 'im').test(context));
     const leaks = (probe.exclude || []).filter((line) => recall.includes(line));
     const isNoisy = (probe.none && recall !== '') || leaks.length > 0;
     found += hits.filter(Boolean).length;
@@ -108,6 +113,6 @@ for (const file of sets) {
     console.log(`${probe.id.padEnd(14)} ${marks.padEnd(6)} ${String(recall.length).padStart(5)} chars${verdict}`);
   }
 }
-console.log(`facts in recall: ${found}/${total}, in start text or recall: ${inContext}/${total}, `
+console.log(`facts in recall: ${found}/${total}, in context: ${inContext}/${total}, `
   + `noisy probes: ${noisy}, mean recall ${Math.round(chars / Math.max(count, 1))} chars, `
   + `total recall ${chars} chars (${repeated} already held), start text ${startChars} chars`);

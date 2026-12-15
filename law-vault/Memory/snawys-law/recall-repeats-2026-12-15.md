@@ -1,5 +1,5 @@
 ---
-description: recall stops repeating text the session already holds; law-probes, no model: repeated recall text per fresh prompt 5,206 to 63 chars, same facts
+description: recall stops repeating text the session already holds; law-probes, no model: one 18-prompt session 80,221 to 52,011 recall chars (-35%), repeats 33,792 to 4,414, facts in context 28/29 both
 ---
 # Recall repeats 2026-12-15
 
@@ -29,3 +29,26 @@ Wiki: [[SL Recall]], [[SL Bench]]
 | Of those, already held | 5,206 | 63 |
 
 - Same budget, so the freed room goes to notes the session lacks.
+
+## Note text sent once per session
+- `recallText(prompt, cwd, session)` keeps `session.shown`, keys of note
+  lines (path and line text, so an edited line counts as new); `chunksOf`
+  sends only the runs of a span the session has not seen, and a lead
+  whose line was shown says `(shown earlier this session)`. Claude Code
+  and Codex keep it in `<config>/.snawys-law-recall/<session>.json`,
+  emptied by `session-start` (SessionStart also fires on resume, clear and
+  compaction); omp in the extension, per session.
+- Facts "in context" count the start text and every earlier prompt's
+  recall in the session: a fact shown once stays in view.
+
+| Measure, 18 prompts as one session | Base | Change |
+|---|---|---|
+| Facts in context | 28/29 | 28/29 |
+| Recall chars | 80,221 | 52,011 |
+| Of those, already held | 33,792 | 4,414 |
+
+- Base is the commit before both changes. Facts in recall alone drop (25
+  to 15) by design: those facts were sent earlier in the session.
+- Risk: omp gives no compaction signal here, so after one the
+  "shown earlier" leads point at notes to open, as before chunks.
+  [[SL Roadmap]]

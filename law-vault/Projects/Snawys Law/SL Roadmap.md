@@ -16,6 +16,10 @@ to [[SL Updates]]).
   the author's gamedev project (`/mnt/DataVault/gamedev/World_Wide_Web_C`):
   they run only on that machine. [[SL Bench]]
 
+- omp: recall's once-per-session memory is not emptied on compaction (no
+  hook for it here), so afterwards "shown earlier" leads need the note
+  opened. [[SL Recall]]
+
 ## Planned
 - Model runs (`bench.mjs`, `ab.mjs`) on `law-probes.json`, so the paid
   bench also runs on every clone. [[SL Bench]]

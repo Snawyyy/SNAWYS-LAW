@@ -23,6 +23,12 @@ The vault lines given with each prompt as `path:line: text` leads, built by
   lines each side, spans of one note merged, best lead first, all under
   `CHUNK_BUDGET` 6,000 characters
   ([[Memory/snawys-law/recall-chunks-2026-12-15|recall-chunks-2026-12-15]]).
+- Once per session: note text a session was shown is not sent again
+  (`session.shown`, keyed by path and line text); its lead says
+  `(shown earlier this session)`. State: Claude Code and Codex
+  `<config>/.snawys-law-recall/<session>.json`, emptied at SessionStart
+  (also resume, clear, compaction); omp per extension instance.
+  [[recall-repeats-2026-12-15]]
 - Delivery: Claude Code `UserPromptSubmit` hook `prompt`; omp a hidden
   `snawys-law-recall` message with the prompt.
 - Judge a change with `node bench/recall-check.mjs`; see why a prompt
