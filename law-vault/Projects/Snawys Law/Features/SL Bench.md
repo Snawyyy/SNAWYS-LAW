@@ -25,6 +25,12 @@ script; findings go in `Memory\snawys-law\`.
   the learn nudge; the nudge's cost is reported apart. Runs go to
   `<tmp>/snawys-ab/<label>/`. First run:
   [[Memory/snawys-law/ab-test-2026-12-15|ab-test-2026-12-15]].
+- `--base <checkout>` on `ab.mjs`: arms `base` (that checkout's
+  extension) and `with` (this one), both on the vault; make the base with
+  `git worktree add --detach <dir> <commit>`.
+- `node bench/nudge-replay.mjs <base checkout> <ab label or folder>`:
+  replays `needsLesson` of both versions on the recorded calls before the
+  nudge, with `SNAWYS_VAULT` at the run's vault; no model.
 - Probe file shape, shared by `bench.mjs` and `ab.mjs`: `{ "cwd", "probes":
   [{ "id", "prompt", "facts": [regex strings] }] }`; a fact counts when its
   regex (flags `im`) matches the answer. `ab.mjs --probes` takes a path

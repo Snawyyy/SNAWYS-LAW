@@ -14,6 +14,10 @@
 // context size, tokens, characters read, tool calls (vault, code, web,
 // other) and notes the session changed. Runs go to
 // <tmp>/snawys-ab/<label>/<probe>/<arm>-<rep>/, the summary to stdout.
+//
+// --base <checkout> compares two versions of the plugin instead: "base"
+// loads that checkout's extension, "with" this one's, both on the vault, so
+// a change is measured against the code it replaces.
 
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, createWriteStream, rmSync } from 'node:fs';
@@ -23,7 +27,8 @@ import { fileURLToPath } from 'node:url';
 
 const benchDir = dirname(fileURLToPath(import.meta.url));
 const pluginRoot = dirname(benchDir);
-const ARMS = ['with', 'without'];
+const PLAIN_ARMS = ['with', 'without'];
+const VERSION_ARMS = ['base', 'with'];
 const VAULT_TOOL = 'mcp__snawys_law_vault_';
 const CODE_TOOLS = new Set(['read', 'grep', 'glob', 'find', 'lsp', 'ast_grep', 'search', 'bash']);
 const WEB_TOOLS = new Set(['web_search', 'fetch']);
@@ -43,6 +48,7 @@ function options() {
     model: value('model', 'anthropic/claude-sonnet-5-5'),
     label: value('label', 'run'),
     maxCost: value('max-cost', '3'),
+    base: value('base', ''),
     vault: process.env.SNAWYS_VAULT || join(homedir(), 'Vault'),
   };
 }
@@ -142,13 +148,14 @@ function runOnce(config, cwd, probe, arm, rep, outDir) {
   const dir = join(outDir, probe.id, `${arm}-${rep}`);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  const isWith = arm === 'with';
+  const isWith = arm !== 'without';
+  const plugin = arm === 'base' ? resolve(config.base) : pluginRoot;
   const vault = isWith ? freshVault(dir, config.vault) : join(dir, 'no-vault');
   const args = [
     '-p', '--mode', 'json', '--model', config.model, '--thinking', 'medium', '--no-session', '--no-title',
     '--no-extensions', '--no-rules', '--no-context-files', '--approval-mode', 'yolo',
     '-e', join(benchDir, 'dump-prompt.mjs'), '--max-cost', config.maxCost, '--max-time', '12m',
-    ...(isWith ? ['-e', join(pluginRoot, 'omp', 'snawys-law.mjs')] : ['--no-skills', '--only-mcp', 'none']),
+    ...(isWith ? ['-e', join(plugin, 'omp', 'snawys-law.mjs')] : ['--no-skills', '--only-mcp', 'none']),
     probe.prompt,
   ];
   const env = { ...process.env, SNAWYS_VAULT: vault, SNAWYS_BENCH_DUMP: join(dir, 'prompt.txt') };
@@ -189,8 +196,9 @@ async function main() {
   const wanted = config.only.split(',').filter(Boolean);
   const probes = file.probes.filter((probe) => wanted.length === 0 || wanted.includes(probe.id));
   const outDir = join(tmpdir(), 'snawys-ab', config.label);
+  const arms = config.base ? VERSION_ARMS : PLAIN_ARMS;
   const jobs = probes.flatMap((probe) => Array.from({ length: config.reps }, (_, rep) => rep)
-    .flatMap((rep) => ARMS.map((arm) => runOnce(config, probe.cwd || file.cwd, probe, arm, rep, outDir))));
+    .flatMap((rep) => arms.map((arm) => runOnce(config, probe.cwd || file.cwd, probe, arm, rep, outDir))));
   const results = await Promise.all(jobs);
   writeFileSync(join(outDir, 'results.json'), JSON.stringify(results, null, 2));
   console.table(results.map((r) => ({
