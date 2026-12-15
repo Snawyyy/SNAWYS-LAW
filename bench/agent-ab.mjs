@@ -201,8 +201,9 @@ function score(args) {
   const out = resolve(args[0]);
   const manifest = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'));
   // Facts are read from the probe files now, so a scoring fix needs no new
-  // run. A yes/no probe gives agentFacts: the one-line rules answer it with
-  // `Yes.` or `No.`, which the recall facts would never match.
+  // run. A probe gives agentFacts when a right answer can miss the recall
+  // facts: the one-line rules answer yes/no with `Yes.` or `No.`, and agents
+  // often give a value without its code name (`12 lines` for CHUNK_RADIUS).
   const factsOf = new Map();
   for (const set of new Set(manifest.sessions.map((session) => session.set))) {
     for (const probe of JSON.parse(readFileSync(join(benchDir, set), 'utf8')).probes) {
