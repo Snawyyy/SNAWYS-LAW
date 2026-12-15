@@ -22,7 +22,7 @@ import { join, resolve, basename } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert';
-import { projectForCwd, frontmatterFolders } from '../lib/vault.mjs';
+import { projectForCwd, frontmatterFolders, frontmatterMemory } from '../lib/vault.mjs';
 import { rulesText, projectText, PART_BUDGET } from '../lib/law.mjs';
 import { recallText, terms } from '../lib/recall.mjs';
 import { LEARN_NUDGE, needsLesson } from '../lib/learn.mjs';
@@ -137,6 +137,8 @@ function selfTest() {
   assert.deepEqual(frontmatterFolders('# no frontmatter'), []);
   const hub = '---\nproject: "/srv/y"  # moved\ntags: [a]\n---\n# y';
   assert.deepEqual(frontmatterFolders(hub), ['/srv/y']);
+  assert.equal(frontmatterMemory('---\nfolders:\n  - ..\nmemory: "Memory/x"\n---\nmemory: no'), 'Memory/x');
+  assert.equal(frontmatterMemory('# no frontmatter\nmemory: no'), '');
   const root = resolve('/srv/x');
   const projects = [
     { name: 'outer', folders: [root] },
@@ -149,6 +151,7 @@ function selfTest() {
   assert.deepEqual(terms('Landings pushed the pounce_reach'), ['land', 'push', 'pounce_reach', 'pounce', 'reach']);
   recallSelfTest();
   projectSelfTest();
+  carriedSelfTest();
   stopSelfTest();
   console.log('self-test passed');
   return 0;
@@ -201,6 +204,30 @@ function projectSelfTest() {
   assert.ok(cut.length <= PART_BUDGET, `cut notes fit: ${cut.length}`);
   assert.ok(/\[Cut here: .*Long\.md, and split the long note so it fits\.\]\n$/.test(cut), 'cut notice ends the notes');
   assert.match(project(root), /No vault project lists the working folder/);
+  rmSync(root, { recursive: true, force: true });
+}
+
+// A repo carrying a law-vault: with SNAWYS_VAULT unset, a session below the
+// repo loads that vault's project (its folder given relative to the vault),
+// and the leads come from the memory folder its `memory:` key names.
+function carriedSelfTest() {
+  const root = mkdtempSync(join(tmpdir(), 'snawys-carried-'));
+  const repo = join(root, 'repo');
+  const vault = join(repo, 'law-vault');
+  const deep = join(repo, 'src', 'deep');
+  mkdirSync(join(vault, 'Projects', 'Repo'), { recursive: true });
+  mkdirSync(join(vault, 'Memory', 'repo-notes'), { recursive: true });
+  mkdirSync(deep, { recursive: true });
+  writeFileSync(join(vault, 'Projects', 'Repo', 'Repo.md'),
+    '---\nfolders:\n  - ..\nmemory: Memory/repo-notes\n---\n# Repo\nThe carried hub.\n');
+  writeFileSync(join(vault, 'Memory', 'repo-notes', 'hornets.md'), 'hornets nest under the eaves_gutter\n');
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== 'SNAWYS_VAULT'));
+  const hook = (command, payload) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), command], {
+    input: JSON.stringify(payload), encoding: 'utf8', cwd: deep, env,
+  }).stdout;
+  assert.match(hook('project', { cwd: deep }), /This session's project: Repo\.[\s\S]*The carried hub\./);
+  const leads = JSON.parse(hook('prompt', { prompt: 'Where do hornets nest?', cwd: deep }));
+  assert.match(leads.hookSpecificOutput.additionalContext, /repo-notes[\\/]hornets\.md:1: hornets nest/);
   rmSync(root, { recursive: true, force: true });
 }
 

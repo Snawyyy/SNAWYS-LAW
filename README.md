@@ -30,10 +30,15 @@ better than it found it.
 - The `snawys-law` skill: where each kind of note goes, loaded when a
   session writes notes.
 
-The vault is `SNAWYS_VAULT`, or `~/Vault`. A project is
+The vault is `SNAWYS_VAULT`, else a `law-vault` folder (one holding
+`Projects/`) in the working folder or above it, else `~/Vault`. A repo
+that carries a `law-vault` keeps what sessions learn about it with its
+code: this repo carries one for the plugin itself. A project is
 `Projects/<name>.md` or a folder `Projects/<name>/` whose entry note
 (`Read_First.md`, else the hub `<name>.md`) names its working folders with
-`project: <path>` or a `folders:` list. Its memory folder is
+`project: <path>` or a `folders:` list; a relative folder is read from the
+vault folder, so `..` is the repo that carries it. Its memory folder is
+`memory: <vault path>` when the entry note gives one, else
 `Memory/<parent>-<folder>`, named after the working folder.
 
 ## Claude Code

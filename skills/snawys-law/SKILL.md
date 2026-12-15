@@ -53,6 +53,12 @@ description: Snawy's Law - the vault rules for project notes, memory, lessons an
   - Link related notes with `[[links]]`, across projects too.
 - A new project note, or a change to the global rules: run `sync.sh` in the
   vault to rebuild `Index.md`.
+- A repo can carry its own vault, the law vault: a `law-vault/` folder in
+  the repo, used when a session works in the repo (unless `SNAWYS_VAULT`
+  is set). Its hub lists `..` as the working folder and names its memory
+  folder with `memory: Memory/<folder>`. It is part of the repo: commit its
+  notes with the repo's own rules (a branch per change), not on the vault's
+  `main`.
 - The vault is a local git repo with no remote. When the user says "done",
   commit the vault: `git -C <vault> add -A`, then one commit with a plain
   subject that says what changed in the notes, straight on `main`. No
