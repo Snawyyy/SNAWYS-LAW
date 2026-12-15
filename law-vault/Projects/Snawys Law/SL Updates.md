@@ -4,6 +4,7 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-15
+- Keep severity and worker IDs visible on repeated log events. [[large-reads]]
 - Show repeated timestamped log messages once without dropping events.
   [[large-reads]]
 - Separate large reads by source and link each example to the exact call.

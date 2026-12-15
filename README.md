@@ -38,7 +38,8 @@ better than it found it.
 
 In omp, reads of `.log` files and pasted logs show repeated `HH:MM:SS`
 messages once in model context. `[=1]` refers to the first message with
-that label. Timestamps, order and distinct messages stay intact. This
+that label. Repeats show recognized severity and worker IDs alongside
+the label. Timestamps, order and distinct messages stay intact. This
 only applies at 10,000 characters or more and at least 10% savings.
 The file and saved transcript are unchanged. Use `:raw` for exact text.
 Claude Code and Codex can request the same view explicitly with

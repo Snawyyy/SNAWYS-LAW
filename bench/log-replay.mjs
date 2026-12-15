@@ -10,8 +10,10 @@ function expand(text) {
     const match = LABEL.exec(line.endsWith('\r') ? line.slice(0, -1) : line);
     if (!match) return line;
     const [, clock, label, body] = match;
-    if (body !== undefined) bodies.set(label, body);
-    if (!bodies.has(label)) throw new Error('Missing log reference');
+    if (!bodies.has(label)) {
+      if (body === undefined) throw new Error('Missing log reference');
+      bodies.set(label, body);
+    }
     return clock + bodies.get(label) + (line.endsWith('\r') ? '\r' : '');
   }).join('\n');
 }

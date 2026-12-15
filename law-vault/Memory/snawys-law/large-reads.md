@@ -46,5 +46,11 @@ recommend the current labels for Luna without retesting.
 Controlled rerun on Luna low, same two probes: raw 10/12, labels alone
 3/12, adding only severity and worker ID after each repeated label 12/12.
 That variant took 11,289 vs 12,736 raw o200k_base tokens on synthetic
-logs. `lib/logs.mjs` `compactLog` hides these fields. Test keeping them
-visible before changing production; this was an experiment only.
+logs. `lib/logs.mjs` `compactLog` now keeps recognized severity and
+worker fields beside the label. `bench/log-replay.mjs` expands from
+the first occurrence, not from later field summaries.
+
+Production replay: 139 reads, both folded logs reconstructed exactly.
+Real log tokens 30,627 to 25,503 (-16.7%). Fresh Luna low run on the
+same anonymized probes: raw 8/12, folded 11/12 (one worker count missed).
+Variation across runs rules out claiming a general accuracy gain.
