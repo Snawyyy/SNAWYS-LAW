@@ -3,6 +3,9 @@
 Every file in the plugin repo and its job. A new file gets its line here.
 
 ## Managers (`lib/`)
+- `lib/logs.mjs`: `compactLog` labels repeated timestamped messages;
+  `logContext` folds eligible reads only in omp's outgoing context.
+  `hooks/snawys.mjs log` takes stdin for other hosts. [[large-reads]]
 - `lib/law.mjs`: the session text. `rulesText` (answering, work, vault
   rules, the vault path and project names; subagents skip answering),
   `projectText` (the matching project's notes, cut to fit), `sessionText`
@@ -47,6 +50,8 @@ Every file in the plugin repo and its job. A new file gets its line here.
 
 ## Bench (`bench/`): the plugin's experiments and test scripts
 - `history.mjs`: `analyze` and `rank` local omp tool output by prompt.
+- `log-replay.mjs`: `replayLogs` checks archived reads against the omp
+  context hook and reconstructs every changed log. [[SL Bench]]
 - `cases.mjs`: `cases` builds reviewed probes from selected archive entries.
 - `compare.mjs`: paired token, cost and fact deltas from `ab.mjs` results.
 - `bench.mjs`: headless omp sessions on probes with a scratch vault copy;

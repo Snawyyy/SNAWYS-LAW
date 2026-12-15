@@ -4,6 +4,7 @@
 // One node process replaces bash + cat + jq, so the same hooks.json works on
 // Windows and on Linux. Node is guaranteed: Claude Code runs on it.
 //
+//   node snawys.mjs log           fold repeated log lines from stdin
 //   node snawys.mjs law           print the answering rules
 //   node snawys.mjs session-start stamp the session, print the rules
 //   node snawys.mjs project       print the session project's notes
@@ -26,6 +27,7 @@ import { projectForCwd, frontmatterFolders, frontmatterMemory } from '../lib/vau
 import { rulesText, projectText, PART_BUDGET } from '../lib/law.mjs';
 import { recallText, terms } from '../lib/recall.mjs';
 import { LEARN_NUDGE, needsLesson } from '../lib/learn.mjs';
+import { compactLog } from '../lib/logs.mjs';
 
 const UNSAFE_ID_CHARS = /[^A-Za-z0-9-]/g;
 // Some Windows shells prepend a UTF-8 BOM when they pipe; JSON.parse chokes on it.
@@ -266,6 +268,10 @@ async function main() {
   }
   if (command === 'law') {
     process.stdout.write(rulesText());
+    return 0;
+  }
+  if (command === 'log') {
+    process.stdout.write(compactLog(readFileSync(0, 'utf8')));
     return 0;
   }
   const payload = await readStdin();

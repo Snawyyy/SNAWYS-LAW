@@ -11,6 +11,9 @@ script; findings go in `Memory\snawys-law\`.
   `rank` separates file, web, paste and other URI reads. Find the exact
   result by `example.callId` in `archive.messages(example.session)`:
   result entries can be null. [[large-reads]]
+- In omp JS eval, import `replayLogs` from `bench/log-replay.mjs` and call
+  `await replayLogs(archive, sessionId)`. Counts read characters before and
+  after, checks exact reconstruction, never prints log contents. No model.
 
 - `node bench/recall-check.mjs [files]`: recall alone, no model, a second.
   Per probe, how many answer facts the leads hold; `noise.json` chat

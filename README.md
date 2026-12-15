@@ -34,6 +34,16 @@ better than it found it.
 - The `snawys-law` skill: where each kind of note goes, loaded when a
   session writes notes.
 
+### Large logs
+
+In omp, reads of `.log` files and pasted logs show repeated `HH:MM:SS`
+messages once in model context. `[=1]` refers to the first message with
+that label. Timestamps, order and distinct messages stay intact. This
+only applies at 10,000 characters or more and at least 10% savings.
+The file and saved transcript are unchanged. Use `:raw` for exact text.
+Claude Code and Codex can request the same view explicitly with
+`node hooks/snawys.mjs log < run.log` from the plugin folder.
+
 The vault is `SNAWYS_VAULT`, else a `law-vault` folder (one holding
 `Projects/`) in the working folder or above it, else `~/Vault`. A repo
 that carries a `law-vault` keeps what sessions learn about it with its

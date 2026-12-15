@@ -12,6 +12,7 @@
 import { sessionText } from '../lib/law.mjs';
 import { recallText } from '../lib/recall.mjs';
 import { LEARN_NUDGE, needsLesson } from '../lib/learn.mjs';
+import { logContext } from '../lib/logs.mjs';
 
 const REVIVE = 'revive';
 const RECALL_TYPE = 'snawys-law-recall';
@@ -38,6 +39,7 @@ export default function snawysLaw(pi) {
     }
     return result;
   });
+  pi.on('context', logContext);
   pi.on('tool_call', (event) => {
     calls.push({ name: event.toolName, input: event.input });
     return undefined;
