@@ -19,3 +19,4 @@ wiki page with a `Wiki: [[page]]` line.
 - [[recall-repeats-2026-12-15]] - recall stops repeating text the session holds: start-loaded notes give no leads, note text once per session (-35% chars)
 - [[research-2026-12-15]] - papers and vendor docs turned into tested changes; resume stops resending start text
 - [[arena-task-ab-2026-12-15]] - plugin on vs off on a coding task, Haiku: all pass, cost -37%, seconds -43%, code calls 19 to 7.5
+- [[Memory/snawys-law/generated-page-2026-12-18|generated-page-2026-12-18]] - lessons into a generated Code page: Opus 0/3 with or without a rule against it; Haiku untested

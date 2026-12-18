@@ -3,6 +3,13 @@
 Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
+## 2026-12-18
+- `bench/learn-ab.mjs --generated` marks the mock's Code page as
+  tool-written and counts lessons written into it. Opus wrote none there
+  with or without a rule against it, so no rule landed.
+  [[generated-page-2026-12-18]]
+- Removed a stray FUSE copy of the arena note; `.fuse_hidden*` is ignored.
+
 ## 2026-12-15
 - `bench/ab.mjs` runs coding tasks: a probe file with `repo` gives each
   run its own clone, rewrites the vault copy to it, and scores the diff

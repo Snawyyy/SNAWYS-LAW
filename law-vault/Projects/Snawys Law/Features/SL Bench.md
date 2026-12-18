@@ -93,6 +93,8 @@ script; findings go in `Memory\snawys-law\`.
 - `node bench/learn-ab.mjs prepare|stop|again|score <out> <arm>=<dir>`:
   the learn loop across sessions with subagents, tasks in
   `bench/learn-tasks.json`. [[learn-ab-2026-12-15]]
+  `--generated` marks the Code page as tool-written and scores lessons
+  written into it. [[generated-page-2026-12-18]]
 - `node bench/agent-ab.mjs claude <out> <arm>=<dir> ... [--reps N]`: the
   agent A/B sessions in real `claude -p`, one plugin dir per arm; turn
   off the installed plugin first. [[agent-ab-2026-12-15]]

@@ -29,6 +29,8 @@ to [[SL Updates]]).
 - Write-back can land in a generated page: in the arena task both runs
   edited `WWW Creatures Code`, which `tools/wiki_code_map.py` rewrites,
   so the line is lost on its next run. [[arena-task-ab-2026-12-15]]
+  Opus does not do this on the mock (0/3); a rule against it gave no
+  gain there. Test it on Haiku with `ab.mjs`. [[generated-page-2026-12-18]]
 
 ## Planned
 - Model runs (`bench.mjs`, `ab.mjs`) on `law-probes.json`, so the paid
