@@ -47,4 +47,4 @@ Tool calls here count every call but the brief read.
   0.1 tool call a session.
 - What is left of the extra reads is the agent checking wording the lead
   header tells it to check ("check the text below before relying on
-  one"), so it is not a fault to remove.
+  one"), so it is not a fault to remove. See [[limits-2026-12-18]].

@@ -4,6 +4,9 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-18
+- Where the measurable gains stand: facts at ceiling, 0.2 extra tool
+  calls a question, plugin text about 3.5% of session tokens, and the
+  runs that need a paid key or Codex. [[limits-2026-12-18]]
 - Two start-text fixes for extra reads (project folder and note list;
   SL Code named as a fact, not an order) were gated with agents and gave
   no gain past run-to-run spread, so neither was taken.

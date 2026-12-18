@@ -101,3 +101,6 @@ script; findings go in `Memory\snawys-law\`.
 - `node bench/agent-ab.mjs claude <out> <arm>=<dir> ... [--reps N]`: the
   agent A/B sessions in real `claude -p`, one plugin dir per arm; turn
   off the installed plugin first. [[agent-ab-2026-12-15]]
+- The same code gives 17 to 24 tool calls on the 7 law sessions from run
+  to run, so a gap of a few calls needs several reps. What the benches
+  can and cannot show now: [[limits-2026-12-18]]
