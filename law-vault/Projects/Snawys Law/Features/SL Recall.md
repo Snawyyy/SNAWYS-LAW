@@ -17,6 +17,9 @@ The vault lines given with each prompt as `path:line: text` leads, built by
   hub when they fit `PART_BUDGET`) still count toward word weights but
   give no leads, since the session already holds them.
   [[recall-repeats-2026-12-15]]
+- When no line ranks, `isTopicPage` in `lib/recall.mjs` accepts a single
+  project page whose filename and top heading both name a full-weight
+  topic word, optionally after a capitalized prefix like WWW. [[topic-page]]
 - Output: lines over the score floor and near the best one, at most
   `MAX_HITS` 8, `MAX_PER_NOTE` 2, each clipped to 220 characters, then
   the note text around them (`chunksOf`, `spansOf`): `CHUNK_RADIUS` 12

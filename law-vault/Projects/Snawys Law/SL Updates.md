@@ -3,6 +3,10 @@
 Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
+## 2026-12-18
+- 1.8.1 finds a unique feature title when word frequency hides every
+  match. Three more facts on the alarm and cloud prompts. [[topic-page]]
+
 ## 2026-12-15
 - `bench/ab.mjs` runs coding tasks: a probe file with `repo` gives each
   run its own clone, rewrites the vault copy to it, and scores the diff

@@ -1,6 +1,6 @@
 {
   "name": "snawys-law",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Snawy's answering, work and vault rules: one-line replies, one commit per change, project notes in one vault.",
   "author": { "name": "Snawy" },
   "license": "MIT",

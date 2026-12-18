@@ -26,6 +26,8 @@ Ask for a table, or just say "table", to get one instead of a one-line reply.
   does (`lib/english-words.txt`, OpenSubtitles counts from
   [FrequencyWords](https://github.com/hermitdave/FrequencyWords), CC BY-SA
   4.0), so chat like "continue" or "great, go ahead" recalls nothing.
+  If no lines qualify, a strong topic word that names a single wiki
+  page can still bring up that page, for example "clouds" for "WWW Clouds".
   Note text a session was already shown is not sent again; its lead
   says so.
 - A resumed session (`--resume`, `--continue`, a fork) gets neither start
