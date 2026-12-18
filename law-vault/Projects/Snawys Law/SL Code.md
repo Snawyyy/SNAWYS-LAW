@@ -99,6 +99,7 @@ Every file in the plugin repo and its job. A new file gets its line here.
 ## Law vault
 - `law-vault/`: this vault. [[SL Law vault]]
 
-- lib/codex-tools.mjs handles Codex repeat detection in reminder.
+- `codexReminder` in `hooks/snawys.mjs` decodes Codex PostToolUse JSON for
+  `reminder` in `lib/codex-tools.mjs`. `codexHooksSelfTest` tests repeats.
 
 - bench/codex-usage.mjs counts unique responses and matches output to the original call ID.

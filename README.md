@@ -93,8 +93,9 @@ codex plugin add snawys-law@snawys-law
 
 Codex asks the model to inspect only relevant code, batch independent
 calls, limit output, test the requested behavior and stop once verified.
-Codex gets a short reminder every eight calls and targeted advice after
-repeated reads, Git checks or short polls. These hints never block a call.
+Only Codex gets a short reminder every eight calls and targeted advice
+after repeated reads, Git checks or polls under 10 seconds. These hints
+never block a call.
 The session stamp stores short hashes instead of command text.
 
 Codex loads its hooks from `hooks/codex-hooks.json`, which sends the

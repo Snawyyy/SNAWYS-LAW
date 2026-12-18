@@ -280,8 +280,9 @@ function isStamped(session) {
 }
 
 function codexReminder(session, payload) {
-  if (!isStamped(session)) return '';
-  const additionalContext = reminder(join(stampsDir, session), payload);
+  const hasSession = session !== '' && isStamped(session);
+  if (!hasSession) return '';
+  const additionalContext = reminder(join(stampsDir, session), JSON.parse(payload));
   return additionalContext ? JSON.stringify({
     hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext },
   }) : '';
@@ -360,10 +361,10 @@ function codexHooksSelfTest() {
   assert.ok(rules.length <= PART_BUDGET);
   const root = mkdtempSync(join(tmpdir(), 'snawys-tools-'));
   try {
-    const run = (command, session_id) => {
+    const run = (command, session_id, event = {}) => {
       const result = spawnSync(process.execPath, [fileURLToPath(import.meta.url), command], {
         env: { ...process.env, CLAUDE_CONFIG_DIR: root },
-        input: JSON.stringify({ session_id }), encoding: 'utf8',
+        input: JSON.stringify({ session_id, ...event }), encoding: 'utf8',
       });
       assert.equal(result.status, 0, result.stderr);
       return result.stdout;
@@ -379,6 +380,16 @@ function codexHooksSelfTest() {
     }
     assert.equal(run('codex-reminder', 'two'), '');
     assert.equal(run('codex-reminder', 'one'), '');
+    const repeated = [
+      ['Read', { file_path: 'sample' }, /Reuse unchanged output/],
+      ['exec_command', { cmd: 'git status' }, /Reuse the Git result/],
+      ['write_stdin', { session_id: 4, yield_time_ms: 300 }, /Wait for completion/],
+    ];
+    for (const [tool_name, tool_input, advice] of repeated) {
+      const event = { tool_name, tool_input };
+      assert.equal(run('codex-reminder', 'two', event), '');
+      assert.match(run('codex-reminder', 'two', event), advice);
+    }
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

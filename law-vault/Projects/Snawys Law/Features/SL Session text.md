@@ -3,7 +3,9 @@
 What a session starts with, built by `lib/law.mjs` for every host.
 
 - Codex adds the tool use rule at startup. Its PostToolUse hook repeats
-  a short reminder every eight calls. lib/codex-tools.mjs checks fingerprints of the last eight calls for repeats.
+  a short reminder every eight calls. `codexReminder` decodes the event
+  before `lib/codex-tools.mjs` compares the last eight calls for repeated
+  reads, Git checks and short polls. [[codex-tool-use]]
 - Two parts, each under `PART_BUDGET` (9,500 characters): Claude Code
   shows a hook's text whole only up to 10,000 characters, Codex up to about
   2,500 tokens; past that the model gets a short preview.
