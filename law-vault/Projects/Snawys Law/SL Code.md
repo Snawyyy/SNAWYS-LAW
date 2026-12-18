@@ -98,3 +98,5 @@ Every file in the plugin repo and its job. A new file gets its line here.
 - `law-vault/`: this vault. [[SL Law vault]]
 
 - lib/codex-tools.mjs handles Codex repeat detection in reminder.
+
+- bench/codex-usage.mjs counts unique responses and matches output to the original call ID.

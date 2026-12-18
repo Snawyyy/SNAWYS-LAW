@@ -15,3 +15,5 @@ reminder frequency, not savings in model usage.
 six targeted, 1055 characters total instead of 12 full startup rules.
 Repeated Git status, read and short poll fired once per burst. Long waits stayed silent.
 A reminder follows the duplicate and cannot undo it. This measures text only.
+
+The cloud rollout returned 276108 characters across 99 results. Session totals were 138018 uncached input, 10352843 cached and 28656 output tokens. Earlier per-tool token figures assigned input to the next call and are invalid.

@@ -205,3 +205,7 @@ failed runs and lost facts produce a nonzero exit; check individual
 regressions even when the overall score improves.
 
 Codex alone aims for 10 calls per change and 1,000 output tokens per call. It skips previews duplicated in vault excerpts after the first match.
+
+Use `node bench/codex-usage.mjs rollout.jsonl` to inspect a local Codex log.
+It reports model token totals and ranks returned text by character count.
+Only response IDs with usage records count. Tool results have no individual billing data.
