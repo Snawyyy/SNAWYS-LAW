@@ -7,8 +7,8 @@ to [[SL Updates]]).
 - The vault is picked once, at module load, from the process working
   folder (`vaultDir` in `lib/vault.mjs`), not from the session's `cwd`.
   A host that starts the MCP server or the hooks from another folder will
-  not see the law vault. Not yet checked for Claude Code and Codex plugin
-  MCP servers. [[SL Law vault]]
+  not see the law vault. Confirmed for Codex with the bundled server
+  config. Local setup in [[SL Vault MCP server]]. [[SL Law vault]]
 - The skill names `sync.sh`, `Docs\`, `Global\` and an `Index.md` that
   `sync.sh` rebuilds; the plugin ships no `sync.sh`, so vaults keep
   `Index.md` by hand.
@@ -19,6 +19,7 @@ to [[SL Updates]]).
 - omp: recall's once-per-session memory is not emptied on compaction (no
   hook for it here), so afterwards "shown earlier" leads need the note
   opened. [[SL Recall]]
+
 - Write-back can land in a generated page: in the arena task both runs
   edited `WWW Creatures Code`, which `tools/wiki_code_map.py` rewrites,
   so the line is lost on its next run. [[arena-task-ab-2026-12-15]]

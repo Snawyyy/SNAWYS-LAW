@@ -26,6 +26,10 @@ Changes that landed in the plugin, by day, newest first. Seeded
   with or without a rule against it, so no rule landed.
   [[generated-page-2026-12-18]]
 - Removed a stray FUSE copy of the arena note; `.fuse_hidden*` is ignored.
+- 1.8.2 reminds Codex to limit tool output and stop once the requested
+  behavior is verified. [[codex-tool-use]]
+- 1.8.1 finds a unique feature title when word frequency hides every
+  match. Three more facts on the alarm and cloud prompts. [[topic-page]]
 
 ## 2026-12-15
 - `bench/ab.mjs` runs coding tasks: a probe file with `repo` gives each
@@ -153,3 +157,9 @@ Changes that landed in the plugin, by day, newest first. Seeded
 - Workflow rules (2026-09-15); Codex skill packaging and answer rules
   (2026-08-19); hooks run through node so Windows works, first plugin
   (2026-08-12).
+
+## 2026-12-18 (1.8.3)
+- Limit Codex reads and repeated previews. [[codex-tool-use]]
+
+## 2026-12-18 (1.8.4)
+- Advise Codex about repeats and separate usage from tool text. [[codex-tool-use]]

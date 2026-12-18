@@ -7,6 +7,7 @@
 //   node snawys.mjs log           fold repeated log lines from stdin
 //   node snawys.mjs law           print the answering rules
 //   node snawys.mjs session-start stamp the session, print the rules
+//   node snawys.mjs codex-reminder  occasionally repeat the tool rule after a Codex tool call
 //   node snawys.mjs project       print the session project's notes
 //     (session-start and project take --envelope for Codex: JSON additionalContext)
 //   node snawys.mjs subagent      the subagent rules, wrapped for SubagentStart
@@ -26,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert';
 import { projectForCwd, frontmatterFolders, frontmatterMemory } from '../lib/vault.mjs';
 import {
-  rulesText, projectText, startPart, PART_BUDGET,
+  rulesText, projectText, startPart, PART_BUDGET, CODEX_TOOL_RULE,
 } from '../lib/law.mjs';
 import { recallText, terms } from '../lib/recall.mjs';
 import { stopNudge, isNudgeText } from '../lib/learn.mjs';
@@ -38,7 +39,9 @@ const LEADING_BOM = /^﻿/;
 const BADGE_ON = '\u001b[38;5;71m[SNAWYS LAW]\u001b[0m';
 const BADGE_OFF = '\u001b[38;5;131m[SNAWYS LAW: OFF]\u001b[0m';
 const STATUSLINE_DISABLED = '0';
-// One empty file per started session, so sessions running side by side each
+import { reminder } from '../lib/codex-tools.mjs';
+const CODEX_REMINDER_INTERVAL = 8;
+// One file per started session, so sessions running side by side each
 // keep their badge. Stamps older than a week are pruned at session start.
 const STAMPS_NAME = '.snawys-law-sessions';
 const STAMP_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -276,6 +279,14 @@ function isStamped(session) {
   }
 }
 
+function codexReminder(session, payload) {
+  if (!isStamped(session)) return '';
+  const additionalContext = reminder(join(stampsDir, session), payload);
+  return additionalContext ? JSON.stringify({
+    hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext },
+  }) : '';
+}
+
 function selfTest() {
   assert.equal(sessionIdFrom('{"session_id":"ab-12"}'), 'ab-12');
   assert.equal(sessionIdFrom('{"session_id":"a\\u001b[31mb/../c"}'), 'a31mbc');
@@ -325,13 +336,13 @@ function pluginNotesSelfTest() {
   assert.match(start(tmpdir()), /Read SL Rules\.md and Snawys Law\.md/);
 }
 
-// Codex reads its own hooks file: the same commands for the same events,
-// start parts wrapped, and a limit above the largest part or leads, since
-// Codex otherwise shows only the head and tail past about 2,500 tokens.
+// Only Codex gets the tool rule and the periodic reminder.
 function codexHooksSelfTest() {
   const read = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8')).hooks;
   const claude = read('./hooks.json');
-  const codex = read('./codex-hooks.json');
+  const { PostToolUse, ...codex } = read('./codex-hooks.json');
+  assert.match(PostToolUse[0].hooks[0].command, / codex-reminder$/);
+  assert.ok(!rulesText().includes(CODEX_TOOL_RULE));
   assert.deepEqual(Object.keys(codex), Object.keys(claude));
   for (const event of Object.keys(claude)) {
     const handlers = (hooks) => hooks[event].flatMap((group) => group.hooks);
@@ -343,7 +354,34 @@ function codexHooksSelfTest() {
   const wrapped = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'session-start', '--envelope'], {
     input: '{}', encoding: 'utf8',
   }).stdout;
-  assert.match(JSON.parse(wrapped).hookSpecificOutput.additionalContext, /ANSWERING/);
+  const rules = JSON.parse(wrapped).hookSpecificOutput.additionalContext;
+  assert.match(rules, /ANSWERING/);
+  assert.ok(rules.includes(CODEX_TOOL_RULE));
+  assert.ok(rules.length <= PART_BUDGET);
+  const root = mkdtempSync(join(tmpdir(), 'snawys-tools-'));
+  try {
+    const run = (command, session_id) => {
+      const result = spawnSync(process.execPath, [fileURLToPath(import.meta.url), command], {
+        env: { ...process.env, CLAUDE_CONFIG_DIR: root },
+        input: JSON.stringify({ session_id }), encoding: 'utf8',
+      });
+      assert.equal(result.status, 0, result.stderr);
+      return result.stdout;
+    };
+    run('session-start', 'one');
+    run('session-start', 'two');
+    for (let i = 1; i <= CODEX_REMINDER_INTERVAL; i++) {
+      const output = run('codex-reminder', 'one');
+      const isDue = i === CODEX_REMINDER_INTERVAL;
+      assert.equal(output, isDue ? JSON.stringify({
+        hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: 'Reuse results, batch checks, wait for builds. Stop once verified.' },
+      }) : '');
+    }
+    assert.equal(run('codex-reminder', 'two'), '');
+    assert.equal(run('codex-reminder', 'one'), '');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 }
 
 // A resumed session whose transcript holds the start text gets none again;
@@ -536,12 +574,17 @@ async function main() {
     return 0;
   }
   const payload = await readStdin();
+  if (command === 'codex-reminder') {
+    process.stdout.write(codexReminder(sessionIdFrom(payload), payload));
+    return 0;
+  }
   if (command === 'session-start') {
     const session = sessionIdFrom(payload);
     if (session) {
       stampSession(session, payloadField(payload, 'source') === 'resume');
     }
-    process.stdout.write(startOutput(payload, rulesText({ cwd: payloadField(payload, 'cwd') })));
+    const isCodex = process.argv.includes('--envelope');
+    process.stdout.write(startOutput(payload, rulesText({ cwd: payloadField(payload, 'cwd'), isCodex })));
     return 0;
   }
   if (command === 'project') {
@@ -561,6 +604,7 @@ async function main() {
   if (command === 'prompt') {
     const session = sessionIdFrom(payload);
     const state = loadRecallSession(session);
+    state.isCodex = process.argv.includes('--envelope');
     const recall = recallText(payloadField(payload, 'prompt'), payloadField(payload, 'cwd'), state);
     saveRecallSession(session, state);
     const hasRecall = recall !== '';

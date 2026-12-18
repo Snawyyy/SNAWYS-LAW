@@ -4,6 +4,7 @@ Memory notes for [[Snawys Law]]: decisions, findings and root causes, one
 note per topic as `<slug>.md`, one line each below. Each note links its
 wiki page with a `Wiki: [[page]]` line.
 
+- [[codex-tool-use]] - Codex tool reminders and their frequency.
 - [[behavior-checks]] - Test what the model answers, not just what the hook sends.
 - [[plugin-vault-startup]] - Finding the plugin's own notes outside its repo.
 - [[large-reads]] - Pasted logs and web pages outweigh large file reads.
@@ -23,3 +24,4 @@ wiki page with a `Wiki: [[page]]` line.
 - [[Memory/snawys-law/recall-floor-2026-12-18|recall-floor-2026-12-18]] - young vaults judge telling words on at least 12 lines: young probes 4 to 9 of 10, no new noise
 - [[Memory/snawys-law/start-reads-2026-12-18|start-reads-2026-12-18]] - project folder in start text, SL Code as a fact: tool calls inside run-to-run spread, neither taken
 - [[Memory/snawys-law/limits-2026-12-18|limits-2026-12-18]] - why the measurable gains are used up on Opus agents, and what needs a paid key or Codex
+- [[topic-page]] - Why the cloud and alarm prompts needed a wiki title fallback.

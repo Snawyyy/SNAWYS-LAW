@@ -21,6 +21,9 @@ The vault lines given with each prompt as `path:line: text` leads, built by
   hub when they fit `PART_BUDGET`) still count toward word weights but
   give no leads, since the session already holds them.
   [[recall-repeats-2026-12-15]]
+- When no line ranks, `isTopicPage` in `lib/recall.mjs` accepts a single
+  project page whose filename and top heading both name a full-weight
+  topic word, optionally after a capitalized prefix like WWW. [[topic-page]]
 - Output: lines over the score floor and near the best one, at most
   `MAX_HITS` 8, `MAX_PER_NOTE` 2, each clipped to 220 characters, then
   the note text around them (`chunksOf`, `spansOf`): `CHUNK_RADIUS` 12
@@ -39,3 +42,5 @@ The vault lines given with each prompt as `path:line: text` leads, built by
   recalls what it does with `--explain "<prompt>"`. [[SL Bench]]
 
 - Constants swept 2026-12-15; the 1.8.0 values held up with agents. [[recall-sweep-2026-12-15]]
+
+Codex sets session.isCodex for shorter previews in recallText. Other hosts retain the original text.

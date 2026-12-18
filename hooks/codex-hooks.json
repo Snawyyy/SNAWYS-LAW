@@ -1,5 +1,5 @@
 {
-  "description": "Codex hooks: the same as hooks.json, with start parts sent as additionalContext and a token limit that fits the 9,500-character parts and the recall leads.",
+  "description": "Codex session and recall context, with a periodic tool use reminder.",
   "hooks": {
     "SessionStart": [
       {
@@ -22,7 +22,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/snawys.mjs\" prompt",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/snawys.mjs\" prompt --envelope",
             "additionalContextLimit": 6000
           }
         ]
@@ -51,6 +51,16 @@
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/snawys.mjs\" subagent-project",
             "additionalContextLimit": 6000
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/snawys.mjs\" codex-reminder"
           }
         ]
       }

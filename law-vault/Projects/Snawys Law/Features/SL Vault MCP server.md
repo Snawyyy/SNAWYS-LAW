@@ -19,3 +19,10 @@ Every tool is a thin call into `lib/vault.mjs`.
   `SNAWYS_VAULT`), omp loads `.mcp.json` from the plugin.
 - `node mcp/vault-server.mjs --self-test` drives a scratch vault through
   the protocol.
+- Codex starts the bundled server in the plugin cache (`cwd` in
+  `mcp.codex.json`). With no SNAWYS_VAULT it finds the plugin's own vault.
+  For a local checkout, set `[mcp_servers.vault]` in Codex config to run
+  node with the absolute path to `mcp/vault-server.mjs` and
+  `env_vars = ["SNAWYS_VAULT"]`. Omit cwd so it starts in the session
+  folder. Point ~/Vault at the shared vault for projects without a
+  carried vault. Check `vault_projects` in a fresh session.

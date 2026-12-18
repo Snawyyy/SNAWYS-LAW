@@ -26,7 +26,8 @@ Every file in the plugin repo and its job. A new file gets its line here.
   FrequencyWords, CC BY-SA 4.0) for recall's topic weights.
 
 ## Entry points
-- `hooks/hooks.json`: Claude Code and Codex hooks: `SessionStart`
+- `hooks/codex-hooks.json` adds a Codex-only `PostToolUse` reminder.
+- `hooks/hooks.json` lists the hooks shared with Codex: `SessionStart`
   (`session-start`, `project`), `UserPromptSubmit` (`prompt`), `Stop`
   (`stop`), `SubagentStart` (`subagent`, `subagent-project`).
 - `hooks/snawys.mjs`: the hook commands, the statusline badge, and
@@ -97,3 +98,7 @@ Every file in the plugin repo and its job. A new file gets its line here.
 
 ## Law vault
 - `law-vault/`: this vault. [[SL Law vault]]
+
+- lib/codex-tools.mjs handles Codex repeat detection in reminder.
+
+- bench/codex-usage.mjs counts unique responses and matches output to the original call ID.
