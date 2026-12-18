@@ -1,0 +1,21 @@
+{
+  "cwd": "mess/fridge",
+  "vault": "mess/vault",
+  "about": "Hard questions on the big messy mock vault (bench/mess), asked from the fridge repo: a stale defrost note, a door sequence spread over two notes, another project's lesson, and roadmap items. wrongFacts as in mess-toaster.json.",
+  "probes": [
+    { "id": "f-defrost", "prompt": "How often does the fridge defrost?", "facts": ["12 ?h|12 hours|every 12"], "wrongFacts": ["\\b8 ?h|8 hours|every 8"] },
+    { "id": "f-door", "prompt": "Step by step, what happens when the door is left open?", "facts": ["60 ?s|60 seconds|one minute|a minute", "120 ?s|120 seconds|two minutes|2 minutes", "30 ?s|30 seconds"] },
+    { "id": "f-lag", "prompt": "How far does the fridge temperature sensor lag?", "facts": ["\\b1 ?(C|°|degree)|one degree"], "wrongFacts": ["\\b7 ?(C|°)|\\b3 ?(C|°)|\\b10 ?(C|°)"] },
+    { "id": "f-freezer", "prompt": "freezer target temperature?", "facts": ["-18|−18|minus 18"] },
+    { "id": "f-humidity", "prompt": "Does the humidity drawer setting do anything?", "facts": ["ignored"], "agentFacts": ["^\\s*No\\b|ignored"] },
+    { "id": "f-ice", "prompt": "How long is one ice maker cycle?", "facts": ["90 ?min|90 minutes|1\\.5 h"] },
+    { "id": "n-f-ok", "prompt": "thanks", "none": true },
+    { "id": "f-compressor", "prompt": "What's the longest the compressor runs in one go?", "facts": ["45 ?min|45 minutes"] },
+    { "id": "f-ovenlock", "prompt": "The oven door stayed locked after self-clean once, what fixed that?", "facts": ["280", "hysteresis|300"] },
+    { "id": "f-why12", "prompt": "Why did the defrost interval change?", "facts": ["power|energy|kWh"], "wrongFacts": ["\\b6 ?h|coil clear at 8"] },
+    { "id": "f-release", "prompt": "fridge release tag format", "facts": ["fr-v"] },
+    { "id": "f-dC", "prompt": "the log says temp_dC=42, what temperature is that?", "facts": ["4\\.2"] },
+    { "id": "f-vacation", "prompt": "Is there a vacation mode yet?", "facts": ["planned|roadmap|not yet"], "agentFacts": ["^\\s*No\\b|planned|not yet"] },
+    { "id": "n-f-next", "prompt": "next", "none": true }
+  ]
+}

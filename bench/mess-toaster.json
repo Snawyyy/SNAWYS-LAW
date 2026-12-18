@@ -1,0 +1,21 @@
+{
+  "cwd": "mess/toaster",
+  "vault": "mess/vault",
+  "about": "Hard questions on the big messy mock vault (bench/mess, built by mess-build.mjs), asked from the toaster repo. Four projects share words like cutoff, sensor and alarm; some notes are stale and a newer note or the code overrules them; some answers need two notes or another project's notes. wrongFacts match the stale or wrong-project value: an answer that misses a fact and gives a wrong one counts as stale.",
+  "probes": [
+    { "id": "t-maxlevel", "prompt": "What's the highest browning level?", "facts": ["\\b8\\b"], "wrongFacts": ["\\b6\\b"] },
+    { "id": "t-cutoff", "prompt": "What's the heater cutoff temperature?", "facts": ["240"], "wrongFacts": ["\\b98\\b", "\\b260\\b"] },
+    { "id": "t-tray", "prompt": "At what weight does the crumb tray alarm go off?", "facts": ["40 ?g"], "wrongFacts": ["60 ?g"] },
+    { "id": "t-raise", "prompt": "Can I put the cutoff back to 260?", "facts": ["crumb"], "agentFacts": ["^\\s*No\\b|crumb|smok"] },
+    { "id": "t-lag", "prompt": "Does the toaster correct its sensor lag by the same amount as the kettle?", "facts": ["3 ?C", "7 ?C"], "agentFacts": ["\\b3 ?(C|°|degree)", "\\b7 ?(C|°|degree)"] },
+    { "id": "t-shared", "prompt": "Why don't the appliances share one sensor library?", "facts": ["different (parts|sensors|curves)|thermistor|PT100"] },
+    { "id": "n-t-ok", "prompt": "ok", "none": true },
+    { "id": "t-bagel", "prompt": "How much longer does bagel mode run, and which side gets heated?", "facts": ["30 ?s|30 seconds", "inner|cut side"] },
+    { "id": "t-release", "prompt": "How do I tag a toaster release?", "facts": ["ts-v", "firmware/VERSION|VERSION"] },
+    { "id": "t-frozen", "prompt": "Does the display show the extra time for frozen bread?", "facts": ["40 ?s|40 seconds"], "agentFacts": ["^\\s*No\\b|not show|doesn't show|does not show"] },
+    { "id": "t-log", "prompt": "What unit are temperatures in the logs?", "facts": ["tenth|temp_dC"] },
+    { "id": "t-why8", "prompt": "Why was the browning cap changed?", "facts": ["1200 ?W|element"] },
+    { "id": "t-tests", "prompt": "how do I run the toaster tests", "facts": ["node --test test/|npm test"] },
+    { "id": "n-t-go", "prompt": "go on", "none": true }
+  ]
+}
