@@ -28,7 +28,10 @@ script; findings go in `Memory\snawys-law\`.
   `law-holdout.json` and `mock-holdout.json` hold questions written after
   recall was tuned, in looser wording: judge a recall change on both the
   probe and the holdout files, since a gain only on the probes is tuned
-  to them. The mock vault (about 130 lines) stands for a young vault.
+  to them. The mock vault (about 130 lines) stands for a young vault;
+  `mock-young.json` asks it one-topic questions, and `law-noise.json`
+  holds chatty follow-ups that must recall nothing.
+  [[recall-floor-2026-12-18]]
   `--session` sends a file's probes in order as one session (what recall
   already showed is shared). `--explain "<prompt>" [cwd]` shows word
   weights and the best lines with scores.
@@ -93,6 +96,11 @@ script; findings go in `Memory\snawys-law\`.
 - `node bench/learn-ab.mjs prepare|stop|again|score <out> <arm>=<dir>`:
   the learn loop across sessions with subagents, tasks in
   `bench/learn-tasks.json`. [[learn-ab-2026-12-15]]
+  `--generated` marks the Code page as tool-written and scores lessons
+  written into it. [[generated-page-2026-12-18]]
 - `node bench/agent-ab.mjs claude <out> <arm>=<dir> ... [--reps N]`: the
   agent A/B sessions in real `claude -p`, one plugin dir per arm; turn
   off the installed plugin first. [[agent-ab-2026-12-15]]
+- The same code gives 17 to 24 tool calls on the 7 law sessions from run
+  to run, so a gap of a few calls needs several reps. What the benches
+  can and cannot show now: [[limits-2026-12-18]]

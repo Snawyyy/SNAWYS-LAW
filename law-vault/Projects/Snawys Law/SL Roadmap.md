@@ -19,17 +19,20 @@ to [[SL Updates]]).
 - omp: recall's once-per-session memory is not emptied on compaction (no
   hook for it here), so afterwards "shown earlier" leads need the note
   opened. [[SL Recall]]
-- Young vaults: `rank` in `lib/recall.mjs` needs shared words as telling
-  as a word in one line in a hundred, which in a vault under 100 lines
-  means one line. On the mock vault "Which file handles the alarm?"
-  (alarm in about 7 lines) recalls nothing. A floor of 8 lines fixed it
-  (facts 32 to 33 of 37, no new noise), 3 and 5 did not; one probe is too
-  little to land it. Needs more young-vault probes. [[SL Recall]]
-
 - Write-back can land in a generated page: in the arena task both runs
   edited `WWW Creatures Code`, which `tools/wiki_code_map.py` rewrites,
   so the line is lost on its next run. [[arena-task-ab-2026-12-15]]
+  Opus does not do this on the mock (0/3); a rule against it gave no
+  gain there. Test it on Haiku with `ab.mjs`. [[generated-page-2026-12-18]]
 
 ## Planned
+- From the 2026-12-15 research ([[research-2026-12-15]]), each to be
+  measured with agents first: a shorter session start text (a 2026 study
+  found context files add 20-23% cost for no gain; here all plugin text
+  is about 3.5% of a session, [[limits-2026-12-18]]); the nudge worded
+  as background facts, not orders (the SL Code line gave no gain,
+  [[start-reads-2026-12-18]]); lessons asked for as specific
+  (when it applies, what to do, files) that update a near-duplicate line
+  instead of adding one.
 - Model runs (`bench.mjs`, `ab.mjs`) on `law-probes.json`, so the paid
   bench also runs on every clone. [[SL Bench]]

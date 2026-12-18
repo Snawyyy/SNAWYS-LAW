@@ -1,0 +1,21 @@
+{
+ "cwd": "mock/kettle",
+ "vault": "mock/vault",
+ "about": "One-topic questions on the young mock vault (about 130 lines), written 2026-12-18 before the young-vault floor was tried, to test recall before a vault has grown. Facts are from the mock vault.",
+ "probes": [
+  { "id": "y-alarm-file", "prompt": "Which file handles the alarm?", "facts": ["src/alarm\\.js"] },
+  { "id": "y-heater", "prompt": "where's the heater logic", "facts": ["src/heat\\.js|shouldCut"] },
+  { "id": "y-green", "prompt": "green tea water temp", "facts": ["80 C"] },
+  { "id": "y-oolong", "prompt": "oolong?", "facts": ["oolong\\s+180|180 s"] },
+  { "id": "y-white", "prompt": "how long for white tea", "facts": ["white 150|150 s"] },
+  { "id": "y-breaker", "prompt": "the breaker keeps tripping", "facts": ["sensor|98"] },
+  { "id": "y-strength", "prompt": "is there a strong mode", "facts": ["--strong"] },
+  { "id": "y-tests", "prompt": "how do I run the tests", "facts": ["node --test"] },
+  { "id": "y-snooze", "prompt": "what does snooze do", "facts": ["series|ringTimes"] },
+  { "id": "y-dry", "prompt": "boiling dry", "facts": ["shouldCut|dry"] },
+  { "id": "n-y-thanks", "prompt": "thanks", "none": true },
+  { "id": "n-y-go", "prompt": "go on", "none": true },
+  { "id": "n-y-good", "prompt": "looks good to me", "none": true },
+  { "id": "n-y-again", "prompt": "try that again", "none": true }
+ ]
+}

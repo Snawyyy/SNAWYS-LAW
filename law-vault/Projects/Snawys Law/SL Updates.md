@@ -3,6 +3,30 @@
 Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
+## 2026-12-18
+- Where the measurable gains stand: facts at ceiling, 0.2 extra tool
+  calls a question, plugin text about 3.5% of session tokens, and the
+  runs that need a paid key or Codex. [[limits-2026-12-18]]
+- Two start-text fixes for extra reads (project folder and note list;
+  SL Code named as a fact, not an order) were gated with agents and gave
+  no gain past run-to-run spread, so neither was taken.
+  [[start-reads-2026-12-18]]
+- 1.9.0: the young-vault recall floor below, plus the resume, Codex hooks
+  and sorted listings changes of 2026-12-15.
+- The tighter recall candidate (26% less recall text) used more tool calls
+  than main with agents (35 vs 30), so it was not taken.
+  [[recall-sweep-2026-12-15]]
+- Recall in a young vault judges how telling a word is on at least 12
+  lines (`MIN_TELLING_LINES`), so one-topic prompts get leads: young-vault
+  probes 4 to 9 of 10, all sets 64 to 72 of 81, no new noise. New sets
+  `mock-young.json` and `law-noise.json` run in `recall-check.mjs`.
+  [[recall-floor-2026-12-18]]
+- `bench/learn-ab.mjs --generated` marks the mock's Code page as
+  tool-written and counts lessons written into it. Opus wrote none there
+  with or without a rule against it, so no rule landed.
+  [[generated-page-2026-12-18]]
+- Removed a stray FUSE copy of the arena note; `.fuse_hidden*` is ignored.
+
 ## 2026-12-15
 - `bench/ab.mjs` runs coding tasks: a probe file with `repo` gives each
   run its own clone, rewrites the vault copy to it, and scores the diff
