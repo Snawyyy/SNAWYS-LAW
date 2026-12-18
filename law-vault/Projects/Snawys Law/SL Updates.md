@@ -4,6 +4,11 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-18
+- 1.9.0: the young-vault recall floor below, plus the resume, Codex hooks
+  and sorted listings changes of 2026-12-15.
+- The tighter recall candidate (26% less recall text) used more tool calls
+  than main with agents (35 vs 30), so it was not taken.
+  [[recall-sweep-2026-12-15]]
 - Recall in a young vault judges how telling a word is on at least 12
   lines (`MIN_TELLING_LINES`), so one-topic prompts get leads: young-vault
   probes 4 to 9 of 10, all sets 64 to 72 of 81, no new noise. New sets

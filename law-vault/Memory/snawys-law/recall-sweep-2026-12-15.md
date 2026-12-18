@@ -34,3 +34,11 @@ Wiki: [[SL Recall]], [[SL Bench]]
   answer it, so a narrower span loses answers that the offline count
   keeps. Judge span changes with agents, not with `recall-check.mjs`.
 - Result: lib/recall.mjs keeps the 1.8.0 values.
+
+## Re-gate after the scorer fix (2026-12-18)
+- Once right answers in other words counted, candidate c (radius 6, 4 per
+  note, 6 hits, `B` 1) tied on facts with 26% less recall text, so it got a
+  2-rep gate against main (run5 vs run4, same sessions and law vault).
+- The first rep alone settled it: tool calls 35 vs 30, tokens 1,820,635
+  vs 1,833,808 (-0.7%). More tool calls is the costlier side, so c did not
+  land and the second rep was not run.

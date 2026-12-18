@@ -26,5 +26,11 @@ to [[SL Updates]]).
   gain there. Test it on Haiku with `ab.mjs`. [[generated-page-2026-12-18]]
 
 ## Planned
+- From the 2026-12-15 research ([[research-2026-12-15]]), each to be
+  measured with agents first: a shorter session start text (a 2026 study
+  found context files add 20-23% cost for no gain); leads and the nudge
+  worded as background facts, not orders; lessons asked for as specific
+  (when it applies, what to do, files) that update a near-duplicate line
+  instead of adding one.
 - Model runs (`bench.mjs`, `ab.mjs`) on `law-probes.json`, so the paid
   bench also runs on every clone. [[SL Bench]]
