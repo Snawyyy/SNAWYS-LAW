@@ -28,8 +28,9 @@ to [[SL Updates]]).
 ## Planned
 - From the 2026-12-15 research ([[research-2026-12-15]]), each to be
   measured with agents first: a shorter session start text (a 2026 study
-  found context files add 20-23% cost for no gain); leads and the nudge
-  worded as background facts, not orders; lessons asked for as specific
+  found context files add 20-23% cost for no gain); the nudge worded
+  as background facts, not orders (the SL Code line gave no gain,
+  [[start-reads-2026-12-18]]); lessons asked for as specific
   (when it applies, what to do, files) that update a near-duplicate line
   instead of adding one.
 - Model runs (`bench.mjs`, `ab.mjs`) on `law-probes.json`, so the paid

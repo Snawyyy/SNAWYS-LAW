@@ -13,7 +13,9 @@ What a session starts with, built by `lib/law.mjs` for every host.
   the session's project is the plugin and its notes load whole
   (`pluginNotesLine`, given the session `cwd`), it points only to
   [[SL Code]], since asking to read the loaded notes doubled about 4,900
-  characters in context. [[recall-repeats-2026-12-15]]
+  characters in context. [[recall-repeats-2026-12-15]] Wording it as a
+  fact, and naming the project folder and its notes, gave no measured
+  drop in tool calls. [[start-reads-2026-12-18]]
 - Project part (`projectText`): the project whose working folder holds the
   session `cwd` (deepest folder wins, `projectForCwd`), as its
   `* Rules.md` pages then its hub (or `Read_First.md`). Too long: cut at a

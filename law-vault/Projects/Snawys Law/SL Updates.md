@@ -4,6 +4,10 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-18
+- Two start-text fixes for extra reads (project folder and note list;
+  SL Code named as a fact, not an order) were gated with agents and gave
+  no gain past run-to-run spread, so neither was taken.
+  [[start-reads-2026-12-18]]
 - 1.9.0: the young-vault recall floor below, plus the resume, Codex hooks
   and sorted listings changes of 2026-12-15.
 - The tighter recall candidate (26% less recall text) used more tool calls
