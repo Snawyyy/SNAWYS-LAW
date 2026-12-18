@@ -38,3 +38,5 @@ The vault lines given with each prompt as `path:line: text` leads, built by
   recalls what it does with `--explain "<prompt>"`. [[SL Bench]]
 
 - Constants swept 2026-12-15; the 1.8.0 values held up with agents. [[recall-sweep-2026-12-15]]
+
+Codex sets session.isCodex for shorter previews in recallText. Other hosts retain the original text.

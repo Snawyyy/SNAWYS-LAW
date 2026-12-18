@@ -91,7 +91,13 @@ codex plugin marketplace add /path/to/snawys_law
 codex plugin add snawys-law@snawys-law
 ```
 
-Codex runs the same hooks from `hooks/codex-hooks.json`, which sends the
+Codex asks the model to inspect only relevant code, batch independent
+calls, limit output, test the requested behavior and stop once verified.
+Codex gets a short reminder every eight calls and targeted advice after
+repeated reads, Git checks or short polls. These hints never block a call.
+The session stamp stores short hashes instead of command text.
+
+Codex loads its hooks from `hooks/codex-hooks.json`, which sends the
 start parts as `additionalContext` and raises Codex's hook output limit
 (about 2,500 tokens by default, past which the model sees only the head
 and tail) to 6,000 tokens, so a full start part or set of leads arrives
@@ -197,3 +203,5 @@ then `node bench/compare.mjs <run-folder>/results.json`. Positive savings
 mean lower usage. Tokens include cache reads and writes. Missing pairs,
 failed runs and lost facts produce a nonzero exit; check individual
 regressions even when the overall score improves.
+
+Codex alone aims for 10 calls per change and 1,000 output tokens per call. It skips previews duplicated in vault excerpts after the first match.
