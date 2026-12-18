@@ -74,10 +74,12 @@ Every file in the plugin repo and its job. A new file gets its line here.
 - `learn-check.mjs`: on a scratch copy of `mock/`, adds each
   `mock-gaps.json` lesson and checks its own question finds it, no model.
 - `law-probes.json`: questions about this repo's law vault, run on any
-  clone. `mock/`: a mock project (`mock/kettle/`, a tea timer CLI) and its
+  clone; `law-noise.json` chatty follow-ups on it that must recall
+  nothing. `mock/`: a mock project (`mock/kettle/`, a tea timer CLI) and its
   vault (`mock/vault/`, project Kettle, memory `Memory/kettle`), so tests
   have a normal project; `mock-probes.json` its questions,
-  `mock-gaps.json` facts only its code holds, with lesson lines. `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the
+  `mock-gaps.json` facts only its code holds, with lesson lines,
+  `mock-young.json` one-topic questions on the young mock vault. `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the
   gamedev questions.
   [[SL Bench]]
 

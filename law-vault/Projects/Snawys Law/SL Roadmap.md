@@ -19,13 +19,6 @@ to [[SL Updates]]).
 - omp: recall's once-per-session memory is not emptied on compaction (no
   hook for it here), so afterwards "shown earlier" leads need the note
   opened. [[SL Recall]]
-- Young vaults: `rank` in `lib/recall.mjs` needs shared words as telling
-  as a word in one line in a hundred, which in a vault under 100 lines
-  means one line. On the mock vault "Which file handles the alarm?"
-  (alarm in about 7 lines) recalls nothing. A floor of 8 lines fixed it
-  (facts 32 to 33 of 37, no new noise), 3 and 5 did not; one probe is too
-  little to land it. Needs more young-vault probes. [[SL Recall]]
-
 - Write-back can land in a generated page: in the arena task both runs
   edited `WWW Creatures Code`, which `tools/wiki_code_map.py` rewrites,
   so the line is lost on its next run. [[arena-task-ab-2026-12-15]]

@@ -11,6 +11,10 @@ The vault lines given with each prompt as `path:line: text` leads, built by
 - Ranking: BM25 (`K1` 1.2, `B` 0.75) over stemmed words; each prompt word
   weighed by how much more often the vault uses it than everyday English
   (`lib/english-words.txt`), so chat like "continue" recalls nothing.
+  A line's shared words must be as telling as one word found in 1% of
+  the vault's lines, or in `MIN_TELLING_LINES` 12 in a smaller vault, so
+  a young vault still answers one-topic prompts.
+  [[recall-floor-2026-12-18]]
   Lines naming a file that matches the task get a pointer bonus; lines
   repeated across notes (page templates) are dropped. Notes the session
   start loaded whole (`loadedNotes` in `lib/law.mjs`: the Rules page and

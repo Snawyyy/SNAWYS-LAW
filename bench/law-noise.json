@@ -1,0 +1,37 @@
+{
+ "cwd": "..",
+ "vault": "../law-vault",
+ "about": "Chatty follow-ups with no topic, on the plugin's own law vault: recall should send nothing. Written 2026-12-18 to check the young-vault floor adds no noise to a mid-size vault.",
+ "probes": [
+  {
+   "id": "n-law-1",
+   "prompt": "can you check that again",
+   "none": true
+  },
+  {
+   "id": "n-law-2",
+   "prompt": "nice, commit it",
+   "none": true
+  },
+  {
+   "id": "n-law-3",
+   "prompt": "what do you think",
+   "none": true
+  },
+  {
+   "id": "n-law-4",
+   "prompt": "run it",
+   "none": true
+  },
+  {
+   "id": "n-law-5",
+   "prompt": "make it shorter",
+   "none": true
+  },
+  {
+   "id": "n-law-6",
+   "prompt": "why did that fail?",
+   "none": true
+  }
+ ]
+}

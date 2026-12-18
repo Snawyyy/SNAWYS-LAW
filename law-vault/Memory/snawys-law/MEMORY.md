@@ -20,3 +20,4 @@ wiki page with a `Wiki: [[page]]` line.
 - [[research-2026-12-15]] - papers and vendor docs turned into tested changes; resume stops resending start text
 - [[arena-task-ab-2026-12-15]] - plugin on vs off on a coding task, Haiku: all pass, cost -37%, seconds -43%, code calls 19 to 7.5
 - [[Memory/snawys-law/generated-page-2026-12-18|generated-page-2026-12-18]] - lessons into a generated Code page: Opus 0/3 with or without a rule against it; Haiku untested
+- [[Memory/snawys-law/recall-floor-2026-12-18|recall-floor-2026-12-18]] - young vaults judge telling words on at least 12 lines: young probes 4 to 9 of 10, no new noise

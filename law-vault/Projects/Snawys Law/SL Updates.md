@@ -4,6 +4,11 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-18
+- Recall in a young vault judges how telling a word is on at least 12
+  lines (`MIN_TELLING_LINES`), so one-topic prompts get leads: young-vault
+  probes 4 to 9 of 10, all sets 64 to 72 of 81, no new noise. New sets
+  `mock-young.json` and `law-noise.json` run in `recall-check.mjs`.
+  [[recall-floor-2026-12-18]]
 - `bench/learn-ab.mjs --generated` marks the mock's Code page as
   tool-written and counts lessons written into it. Opus wrote none there
   with or without a rule against it, so no rule landed.
