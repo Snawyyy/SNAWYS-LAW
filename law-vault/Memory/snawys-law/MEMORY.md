@@ -23,3 +23,4 @@ wiki page with a `Wiki: [[page]]` line.
 - [[Memory/snawys-law/recall-floor-2026-12-18|recall-floor-2026-12-18]] - young vaults judge telling words on at least 12 lines: young probes 4 to 9 of 10, no new noise
 - [[Memory/snawys-law/start-reads-2026-12-18|start-reads-2026-12-18]] - project folder in start text, SL Code as a fact: tool calls inside run-to-run spread, neither taken
 - [[Memory/snawys-law/limits-2026-12-18|limits-2026-12-18]] - why the measurable gains are used up on Opus agents, and what needs a paid key or Codex
+- [[Memory/snawys-law/hard-evals-2026-12-19|hard-evals-2026-12-19]] - big messy vault: plugin ties no-plugin on facts with half the tool calls; two fixes gave no gain
