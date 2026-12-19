@@ -1,0 +1,31 @@
+# MEMORY - Toaster
+
+- [[ts-max-level-6]] - browning capped at level 6 because the 900 W element overheats at level 7
+- [[ts-element-upgrade]] - new 1200 W element from 2026-11-28; browning cap raised from 6 to 8
+- [[ts-crumb-fire]] - crumbs in the tray smoked at the old 260 C cutoff; cutoff lowered to 240 C
+- [[ts-tray-threshold]] - crumb tray alarm lowered from 60 g to 40 g after users missed it
+- [[ts-alarm-volume-0]] - alarm volume: `ALARM_VOLUME` set to 16
+- [[ts-thermistor-cable-1]] - thermistor cable: `THERMISTOR_CABLE` set to 72
+- [[ts-alarm-drift-2]] - alarm drift: `ALARM_DRIFT` set to 14
+- [[ts-cutoff-debounce-3]] - cutoff debounce: `CUTOFF_DEBOUNCE` set to 21
+- [[ts-cutoff-flash-4]] - cutoff flash: `CUTOFF_FLASH` set to 90
+- [[ts-slot-label-5]] - slot label: `SLOT_LABEL` set to 53
+- [[ts-tray-retry-6]] - tray retry: `TRAY_RETRY` set to 20
+- [[ts-bread-font-7]] - bread font: `BREAD_FONT` set to 69
+- [[ts-thermistor-units-8]] - thermistor units: `THERMISTOR_UNITS` set to 54
+- [[ts-thermistor-beep-9]] - thermistor beep: `THERMISTOR_BEEP` set to 38
+- [[ts-browning-volume-10]] - browning volume: `BROWNING_VOLUME` set to 5
+- [[ts-thermistor-cable-11]] - thermistor cable: `THERMISTOR_CABLE` set to 23
+- [[ts-alarm-drift-12]] - alarm drift: `ALARM_DRIFT` set to 43
+- [[ts-cutoff-debounce-13]] - cutoff debounce: `CUTOFF_DEBOUNCE` set to 30
+- [[ts-thermistor-flash-14]] - thermistor flash: `THERMISTOR_FLASH` set to 9
+- [[ts-thermistor-label-15]] - thermistor label: `THERMISTOR_LABEL` set to 30
+- [[ts-browning-retry-16]] - browning retry: `BROWNING_RETRY` set to 69
+- [[ts-element-font-17]] - element font: `ELEMENT_FONT` set to 70
+- [[ts-cutoff-units-18]] - cutoff units: `CUTOFF_UNITS` set to 20
+- [[ts-slot-beep-19]] - slot beep: `SLOT_BEEP` set to 33
+- [[ts-slot-volume-20]] - slot volume: `SLOT_VOLUME` set to 21
+- [[ts-alarm-cable-21]] - alarm cable: `ALARM_CABLE` set to 8
+- [[ts-alarm-drift-22]] - alarm drift: `ALARM_DRIFT` set to 67
+- [[ts-element-debounce-23]] - element debounce: `ELEMENT_DEBOUNCE` set to 40
+- [[ts-bread-flash-24]] - bread flash: `BREAD_FLASH` set to 70

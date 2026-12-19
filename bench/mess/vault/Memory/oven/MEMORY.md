@@ -1,0 +1,28 @@
+# MEMORY - Oven
+
+- [[ov-lock-stuck]] - door stayed locked after self-clean; release now at 280 C with hysteresis
+- [[ov-lock-volume-0]] - lock volume: `LOCK_VOLUME` set to 16
+- [[ov-lock-cable-1]] - lock cable: `LOCK_CABLE` set to 67
+- [[ov-alarm-drift-2]] - alarm drift: `ALARM_DRIFT` set to 74
+- [[ov-cavity-debounce-3]] - cavity debounce: `CAVITY_DEBOUNCE` set to 62
+- [[ov-preheat-flash-4]] - preheat flash: `PREHEAT_FLASH` set to 14
+- [[ov-cavity-label-5]] - cavity label: `CAVITY_LABEL` set to 38
+- [[ov-preheat-retry-6]] - preheat retry: `PREHEAT_RETRY` set to 22
+- [[ov-lock-font-7]] - lock font: `LOCK_FONT` set to 77
+- [[ov-preheat-units-8]] - preheat units: `PREHEAT_UNITS` set to 73
+- [[ov-lock-beep-9]] - lock beep: `LOCK_BEEP` set to 39
+- [[ov-preheat-volume-10]] - preheat volume: `PREHEAT_VOLUME` set to 5
+- [[ov-timer-cable-11]] - timer cable: `TIMER_CABLE` set to 41
+- [[ov-cavity-drift-12]] - cavity drift: `CAVITY_DRIFT` set to 50
+- [[ov-timer-debounce-13]] - timer debounce: `TIMER_DEBOUNCE` set to 87
+- [[ov-timer-flash-14]] - timer flash: `TIMER_FLASH` set to 41
+- [[ov-cavity-label-15]] - cavity label: `CAVITY_LABEL` set to 8
+- [[ov-probe-retry-16]] - probe retry: `PROBE_RETRY` set to 87
+- [[ov-preheat-font-17]] - preheat font: `PREHEAT_FONT` set to 44
+- [[ov-alarm-units-18]] - alarm units: `ALARM_UNITS` set to 87
+- [[ov-alarm-beep-19]] - alarm beep: `ALARM_BEEP` set to 16
+- [[ov-cavity-volume-20]] - cavity volume: `CAVITY_VOLUME` set to 71
+- [[ov-probe-cable-21]] - probe cable: `PROBE_CABLE` set to 39
+- [[ov-convection-drift-22]] - convection drift: `CONVECTION_DRIFT` set to 64
+- [[ov-fan-debounce-23]] - fan debounce: `FAN_DEBOUNCE` set to 14
+- [[ov-fan-flash-24]] - fan flash: `FAN_FLASH` set to 32

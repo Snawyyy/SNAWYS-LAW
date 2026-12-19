@@ -1,0 +1,28 @@
+# MEMORY - Kettle
+
+- [[kt-overheat-trip]] - heater tripped the breaker at 105 C because the sensor lags 7 C; cutoff lowered to 98 C
+- [[kt-alarm-volume-0]] - alarm volume: `ALARM_VOLUME` set to 29
+- [[kt-steep-cable-1]] - steep cable: `STEEP_CABLE` set to 22
+- [[kt-boil-drift-2]] - boil drift: `BOIL_DRIFT` set to 5
+- [[kt-heater-debounce-3]] - heater debounce: `HEATER_DEBOUNCE` set to 7
+- [[kt-tea-flash-4]] - tea flash: `TEA_FLASH` set to 87
+- [[kt-steep-label-5]] - steep label: `STEEP_LABEL` set to 68
+- [[kt-heater-retry-6]] - heater retry: `HEATER_RETRY` set to 74
+- [[kt-heater-font-7]] - heater font: `HEATER_FONT` set to 5
+- [[kt-sensor-units-8]] - sensor units: `SENSOR_UNITS` set to 75
+- [[kt-tea-beep-9]] - tea beep: `TEA_BEEP` set to 29
+- [[kt-boil-volume-10]] - boil volume: `BOIL_VOLUME` set to 91
+- [[kt-sensor-cable-11]] - sensor cable: `SENSOR_CABLE` set to 47
+- [[kt-heater-drift-12]] - heater drift: `HEATER_DRIFT` set to 8
+- [[kt-alarm-debounce-13]] - alarm debounce: `ALARM_DEBOUNCE` set to 78
+- [[kt-steep-flash-14]] - steep flash: `STEEP_FLASH` set to 46
+- [[kt-heater-label-15]] - heater label: `HEATER_LABEL` set to 42
+- [[kt-sensor-retry-16]] - sensor retry: `SENSOR_RETRY` set to 86
+- [[kt-tea-font-17]] - tea font: `TEA_FONT` set to 49
+- [[kt-tea-units-18]] - tea units: `TEA_UNITS` set to 12
+- [[kt-steep-beep-19]] - steep beep: `STEEP_BEEP` set to 23
+- [[kt-boil-volume-20]] - boil volume: `BOIL_VOLUME` set to 89
+- [[kt-heater-cable-21]] - heater cable: `HEATER_CABLE` set to 32
+- [[kt-alarm-drift-22]] - alarm drift: `ALARM_DRIFT` set to 19
+- [[kt-boil-debounce-23]] - boil debounce: `BOIL_DEBOUNCE` set to 72
+- [[kt-cutoff-flash-24]] - cutoff flash: `CUTOFF_FLASH` set to 91
