@@ -15,8 +15,8 @@ Every file in the plugin repo and its job. A new file gets its line here.
   (for `--explain`), `terms`, `memoryFolderFor`; `notesFor` picks the
   corpus. [[SL Recall]]
 - `lib/learn.mjs`: the stop nudges. `stopNudge`, `learnNudge`,
-  `recallMissNudge`, `lessonFound`, `isNudgeText`, `toolKind`,
-  `needsLesson`. [[SL Learn nudge]]
+  `recallMissNudge`, `correctionNudge`, `isCorrection`, `lessonFound`,
+  `isNudgeText`, `toolKind`, `needsLesson`. [[SL Learn nudge]]
 - `lib/vault.mjs`: the vault on disk. `vaultDir` (`carriedVault`),
   `readProjects`, `projectForCwd`, `frontmatterFolders`,
   `frontmatterMemory`, note read, list, search, create, append, replace,
@@ -73,10 +73,18 @@ Every file in the plugin repo and its job. A new file gets its line here.
   recorded `ab.mjs` runs, no model.
 - `learn-ab.mjs`, `learn-tasks.json`: subagent test of the learn loop
   across sessions on the mock project. [[learn-ab-2026-12-15]]
+  `--tasks learn-corrections.json`: corrections given mid-conversation (a
+  task's `before` exchange), then a fresh session where the rule applies.
+- `corrections.mjs`: typed prompts from local Claude Code transcripts;
+  `kept` counts detected corrections written down in their turn, `score
+  <labels>` scores `isCorrection`. `dupes.mjs`: near-duplicate vault
+  lines. [[claude-smart-ideas-2026-12-20]]
 - `agent-ab.mjs`: subagent A/B of two plugin trees on the probe files,
   hooks run for real. `recall-sweep.mjs`: one-constant recall sweeps.
 - `learn-check.mjs`: on a scratch copy of `mock/`, adds each
-  `mock-gaps.json` lesson and checks its own question finds it, no model.
+  `mock-gaps.json` lesson and checks its own question finds it, and its
+  reworded `again` question, in `written`, `request` and `trigger` forms;
+  no model.
 - `law-probes.json`: questions about this repo's law vault, run on any
   clone; `law-noise.json` chatty follow-ups on it that must recall
   nothing. `mock/`: a mock project (`mock/kettle/`, a tea timer CLI) and its

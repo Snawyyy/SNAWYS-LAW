@@ -428,6 +428,15 @@ function stopSelfTest() {
     encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: join(mock, 'vault'), CLAUDE_CONFIG_DIR: config },
   });
   assert.equal(foundStop.stdout, '', foundStop.stderr);
+  // A correction gets one nudge to keep it as a rule, with no code read.
+  const corrected = join(root, 'corrected.jsonl');
+  writeFileSync(corrected, [
+    { type: 'user', message: { role: 'user', content: 'never make a link again' } },
+    { type: 'assistant', message: { content: [{ type: 'text', text: 'Understood.' }] } },
+  ].map((entry) => JSON.stringify(entry)).join('\n'));
+  const correction = JSON.parse(stopIn(corrected, false, { session_id: 's5' }));
+  assert.match(correction.reason, /^The user corrected you \("never make a link again"\)/);
+  assert.equal(stopIn(corrected, true, { session_id: 's5' }), '');
   rmSync(root, { recursive: true, force: true });
 }
 

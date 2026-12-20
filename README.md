@@ -37,6 +37,10 @@ Ask for a table, or just say "table", to get one instead of a one-line reply.
   starting with what was asked. If the line it wrote would not come back
   in the leads for that same request, it is asked once to reword it. The
   next session asked the same thing finds that line in its leads.
+- A prompt that corrects the assistant ("no, ...", "don't ...", "when I
+  say done ...") gets the same one reminder before stopping, even with no
+  code read: if the correction holds beyond the task, keep it as a rule
+  line saying when it applies, so the next session follows it unasked.
 - The `vault` MCP server (`mcp/vault-server.mjs`, no packages): list
   projects and notes, read a note, a section or its outline, search, find
   backlinks, create a note, append under a heading, replace text. Paths

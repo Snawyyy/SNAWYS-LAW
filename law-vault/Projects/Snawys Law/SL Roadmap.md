@@ -4,6 +4,12 @@ Planned work and known issues. Remove a line when it is done (and add it
 to [[SL Updates]]).
 
 ## Known issues
+- Lets try each and measure it: the recall-miss nudge (`recallMissNudge`
+  via `lessonFound` in `lib/learn.mjs`) fires even when the request recalls
+  nothing at all ("lets try each and measure it": only "measure" weighs, in
+  25 of about 1,300 lines, under `TELLING_SHARE`), so no rewording can pass
+  and the turn is wasted. Skip it when `recallText` of the request is empty.
+  [[claude-smart-ideas-2026-12-20]]
 - The vault is picked once, at module load, from the process working
   folder (`vaultDir` in `lib/vault.mjs`), not from the session's `cwd`.
   A host that starts the MCP server or the hooks from another folder will
@@ -31,8 +37,11 @@ to [[SL Updates]]).
   found context files add 20-23% cost for no gain; here all plugin text
   is about 3.5% of a session, [[limits-2026-12-18]]); the nudge worded
   as background facts, not orders (the SL Code line gave no gain,
-  [[start-reads-2026-12-18]]); lessons asked for as specific
-  (when it applies, what to do, files) that update a near-duplicate line
-  instead of adding one.
+  [[start-reads-2026-12-18]]). Lessons with a when-it-applies trigger and
+  merging near-duplicates were measured with no gain
+  ([[claude-smart-ideas-2026-12-20]]).
+- `isCorrection` catches half the corrections held out (5/10); widen it
+  only with a fresh labelled sample, scored on its held-out half.
+  [[claude-smart-ideas-2026-12-20]]
 - Model runs (`bench.mjs`, `ab.mjs`) on `law-probes.json`, so the paid
   bench also runs on every clone. [[SL Bench]]
