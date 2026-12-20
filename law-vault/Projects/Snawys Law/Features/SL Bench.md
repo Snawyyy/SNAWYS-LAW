@@ -107,3 +107,12 @@ script; findings go in `Memory\snawys-law\`.
 - The messy vault (`node bench/mess-build.mjs`, sets `mess-toaster.json`,
   `mess-fridge.json`) is the hard bench: four projects that share words,
   stale notes, `stale` counted in `agent-ab.mjs score`. [[hard-evals-2026-12-19]]
+- Whole agent pipeline without the agent, 100 simulations for fast
+  metrics: the plugin side replays exactly with no model (`hook` and
+  `workspace` in `bench/agent-ab.mjs` run an arm's real session-start,
+  project and prompt hooks; the `stop` hook reads `tool_use` blocks from a
+  scratch transcript through `lastTask` in `hooks/snawys.mjs`), but the
+  agent's reads can only be rule-based, so check its numbers against a
+  real `agent-ab.mjs` run's `stats.json` before trusting them.
+  `node bench/sim.mjs <arm>=<dir>... [--runs 100] [--real <agent-ab out>]`
+  does this. [[sim-2026-12-20]]

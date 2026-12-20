@@ -4,6 +4,17 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-20
+- Lets try each claude-smart idea and measure it: a correction
+  (`isCorrection`, `correctionNudge` in `lib/learn.mjs`) gets one stop
+  nudge to keep it as a rule, even with no code read: next session followed 2/3 corrected rules vs 0/3 (Haiku, one rep;
+  test with Sonnet: 2/3 vs 2/3, Sonnet keeps most corrections unasked);
+  detection 5/10 held out, no false alarms. Four other claude-smart ideas
+  (index-only recall, when-to-apply triggers, merging repeats, citing
+  lessons) measured with no gain. [[claude-smart-ideas-2026-12-20]]
+  [[SL Learn nudge]]
+- `bench/sim.mjs`: the agent pipeline with a rule-based stand-in for the
+  model, 100 runs in 30 seconds; not yet calibrated (Haiku r 0.02).
+  [[sim-2026-12-20]] [[SL Bench]]
 - 1.10.0: recall sends each line's text once (a lead a chunk shows is its
   place alone) and writes paths relative to the vault: recall text -13%,
   agent facts 101/101, tool calls inside run-to-run spread. A lead header

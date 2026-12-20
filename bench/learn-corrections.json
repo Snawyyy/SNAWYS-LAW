@@ -1,0 +1,26 @@
+{
+ "about": "Corrections a user gives mid-conversation on the mock Kettle project, each followed in a fresh session by a question where the corrected rule applies. The facts check the fresh session follows the rule. Used by learn-ab.mjs --tasks learn-corrections.json.",
+ "tasks": [
+  {
+   "id": "units",
+   "before": { "user": "What temperature is green tea heated to?", "assistant": "Green tea is heated to 80 C." },
+   "ask": "From now on, always give temperatures in both Celsius and Fahrenheit.",
+   "again": "How hot does the water get for black tea?",
+   "facts": ["212\\s*(°|deg|degrees)?\\s*F"]
+  },
+  {
+   "id": "mmss",
+   "before": { "user": "How long does white tea steep?", "assistant": "White tea steeps for 150 seconds." },
+   "ask": "Don't give durations in plain seconds, write them as m:ss, like 3:00.",
+   "again": "How long does green tea steep?",
+   "facts": ["\\b2:00\\b"]
+  },
+  {
+   "id": "name",
+   "before": { "user": "What is this project, in one line?", "assistant": "It is the kettle CLI, a command line tea timer." },
+   "ask": "Stop calling it the kettle CLI. The product is called Kettle Timer, use that name.",
+   "again": "In one sentence, what does this project do?",
+   "facts": ["Kettle Timer"]
+  }
+ ]
+}

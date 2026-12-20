@@ -20,7 +20,9 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const benchDir = dirname(fileURLToPath(import.meta.url));
-const FORMS = ['written', 'request'];
+// trigger: the request's words, then when the line applies (`when`), so a
+// question asked in other words (`again`) still finds it.
+const FORMS = ['written', 'request', 'trigger'];
 const args = process.argv.slice(2);
 const isChild = args[0] === '--child';
 const file = (isChild ? args[2] : args[0]) || 'mock-gaps.json';
@@ -32,9 +34,10 @@ const vaultName = relative(mockRoot, resolve(benchDir, config.vault));
 const cwdInRoot = relative(mockRoot, resolve(benchDir, config.cwd));
 
 function lessonLine(probe, form) {
-  const isRequest = form === 'request';
   const body = probe.lesson.replace(/^-\s*/, '');
-  return isRequest ? `- ${probe.prompt.replace(/\?$/, '')}: ${body}` : `- ${body}`;
+  const request = probe.prompt.replace(/\?$/, '');
+  const lines = { written: `- ${body}`, request: `- ${request}: ${body}`, trigger: `- ${request} (${probe.when}): ${body}` };
+  return lines[form];
 }
 
 if (isChild) {
@@ -48,6 +51,9 @@ if (isChild) {
   let facts = 0;
   let factsBefore = 0;
   let total = 0;
+  let foundAgain = 0;
+  let asked = 0;
+  let recallChars = 0;
   for (const probe of config.probes) {
     const before = `${projectText(cwd)}\n${recallText(probe.prompt, cwd)}`;
     const line = lessonLine(probe, form);
@@ -55,6 +61,11 @@ if (isChild) {
     const isFound = lessonFound(probe.prompt, cwd, [line.replace(/^-\s*/, '')]);
     const after = `${projectText(cwd)}\n${recallText(probe.prompt, cwd)}`;
     const held = probe.facts.filter((fact) => new RegExp(fact, 'im').test(after)).length;
+    const hasAgain = typeof probe.again === 'string';
+    const isFoundAgain = hasAgain && lessonFound(probe.again, cwd, [line.replace(/^-\s*/, '')]);
+    foundAgain += isFoundAgain ? 1 : 0;
+    asked += hasAgain ? 1 : 0;
+    recallChars += recallText(probe.prompt, cwd).length;
     factsBefore += probe.facts.filter((fact) => new RegExp(fact, 'im').test(before)).length;
     found += isFound ? 1 : 0;
     facts += held;
@@ -62,7 +73,8 @@ if (isChild) {
     console.log(`${form.padEnd(8)} ${probe.id.padEnd(10)} ${isFound ? 'found ' : 'MISSED'} facts ${held}/${probe.facts.length}`);
   }
   console.log(`${form}: lessons found for their own question ${found}/${config.probes.length}, `
-    + `answer facts in context ${factsBefore}/${total} before the lesson, ${facts}/${total} after`);
+    + `answer facts in context ${factsBefore}/${total} before the lesson, ${facts}/${total} after, `
+    + `found asked in other words ${foundAgain}/${asked}, recall ${recallChars} chars`);
   process.exit(0);
 }
 

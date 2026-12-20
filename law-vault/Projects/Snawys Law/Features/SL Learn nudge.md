@@ -4,6 +4,14 @@ Before a task stops, one reminder to write the vault line that would have
 led it straight to the answer, and one more if that line would not come
 back for the same request. `lib/learn.mjs`.
 
+- A correction (`isCorrection(prompt)`: "no, ...", "don't put ...",
+  "when i say ...", "why didn't ...") gets the lesson slot's nudge even
+  with no code read: `correctionNudge` asks to keep it as a rule line
+  saying when it applies, or finish if it was one-off. Held-out detection
+  5/10, no false alarms; next session followed 2/3 corrected rules vs 0/3
+  on Haiku, a tie on Sonnet (2/3 both: it keeps most unasked).
+  `bench/corrections.mjs` scores it on real transcripts.
+  [[claude-smart-ideas-2026-12-20]]
 - `needsLesson(calls)`: at least `MIN_CODE_READS` (2) code reads and no
   vault write in the task's tool calls.
 - `toolKind`: `vault-write` for the `vault_create|append|replace` tools,

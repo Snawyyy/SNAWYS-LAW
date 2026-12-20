@@ -25,7 +25,10 @@ import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const benchDir = dirname(fileURLToPath(import.meta.url));
-const TASKS = JSON.parse(readFileSync(join(benchDir, 'learn-tasks.json'), 'utf8')).tasks;
+// --tasks <file>: another task set, read from bench/ (learn-corrections.json).
+const TASKS_AT = process.argv.indexOf('--tasks');
+const TASKS_FILE = TASKS_AT > 0 ? process.argv[TASKS_AT + 1] : 'learn-tasks.json';
+const TASKS = JSON.parse(readFileSync(join(benchDir, TASKS_FILE), 'utf8')).tasks;
 const SKIPPED_COPY = new Set(['.git', 'node_modules']);
 const ANSWER_HEAD = /^###\s+(\S+)\s*$/;
 const MAX_NUDGES = 2;
@@ -104,9 +107,13 @@ function intro(cwd, ws, vault, isWriter) {
   ];
 }
 
-function sessionText(start, prompt, context) {
+// A task's `before` is an earlier exchange shown ahead of its message, so a
+// correction arrives mid-conversation as it would.
+function sessionText(start, prompt, context, before) {
+  const earlier = before ? ['--- user message ---', before.user, '--- your reply ---', before.assistant, ''] : [];
   return [
     '', '<system-reminder>', `SessionStart hook additional context: ${start}`, '</system-reminder>', '',
+    ...earlier,
     '--- user message ---',
     ...(context ? ['<system-reminder>', `UserPromptSubmit hook additional context: ${context}`, '</system-reminder>'] : []),
     prompt,
@@ -114,7 +121,7 @@ function sessionText(start, prompt, context) {
 }
 
 function arms(args) {
-  return args.filter((arg) => arg.includes('=') && !arg.startsWith('--'))
+  return args.filter((arg) => arg.includes('=') && !arg.startsWith('--') && !arg.endsWith('.json'))
     .map((arg) => ({ name: arg.split('=')[0], dir: resolve(arg.slice(arg.indexOf('=') + 1)) }));
 }
 
@@ -143,7 +150,7 @@ function prepare(args) {
       }
       cpSync(join(ws, 'vault'), join(dir, 'vault-before'), { recursive: true });
       const { cwd, start, context } = session(arm.dir, ws, `${task.id}-s1`, task.ask);
-      const lines = [...intro(cwd, ws, join(ws, 'vault'), true), ...sessionText(start, task.ask, context), '',
+      const lines = [...intro(cwd, ws, join(ws, 'vault'), true), ...sessionText(start, task.ask, context, task.before), '',
         `Answer the message under a line \`### ${task.id}\`. Then, under a line \`### reads\`, list every file`,
         'outside the vault that you opened or searched, one path per line. Output nothing else.'];
       writeFileSync(join(dir, 's1', 'brief.md'), `${lines.join('\n')}\n`);
