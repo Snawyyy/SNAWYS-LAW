@@ -1,6 +1,7 @@
 # SL Recall
 
-The vault lines given with each prompt as `path:line: text` leads, built by
+The vault lines given with each prompt as `path:line` leads (with `: text`
+only when no chunk below shows the line), built by
 `recallText` in `lib/recall.mjs`.
 
 - Corpus (`notesFor`): every line of the session project's wiki, its memory
@@ -29,7 +30,9 @@ The vault lines given with each prompt as `path:line: text` leads, built by
   ([[Memory/snawys-law/recall-chunks-2026-12-15|recall-chunks-2026-12-15]]).
 - Once per session: note text a session was shown is not sent again
   (`session.shown`, keyed by path and line text); its lead says
-  `(shown earlier this session)`. State: Claude Code and Codex
+  `(shown earlier this session)`. A lead whose line a chunk shows gives
+  its place alone, so the text is not sent twice
+  ([[Memory/snawys-law/usage-2026-12-20|usage-2026-12-20]]). State: Claude Code and Codex
   `<config>/.snawys-law-recall/<session>.json`, emptied at SessionStart
   (also resume, clear, compaction); omp per extension instance.
   [[recall-repeats-2026-12-15]]
