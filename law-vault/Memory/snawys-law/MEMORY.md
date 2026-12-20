@@ -4,6 +4,7 @@ Memory notes for [[Snawys Law]]: decisions, findings and root causes, one
 note per topic as `<slug>.md`, one line each below. Each note links its
 wiki page with a `Wiki: [[page]]` line.
 
+- [[sim-2026-12-20]] - no-model agent pipeline simulator, 100 runs in 30 s; first Haiku calibration fails (19.1 sim calls vs 2 real)
 - [[behavior-checks]] - Test what the model answers, not just what the hook sends.
 - [[plugin-vault-startup]] - Finding the plugin's own notes outside its repo.
 - [[large-reads]] - Pasted logs and web pages outweigh large file reads.

@@ -65,6 +65,10 @@ Every file in the plugin repo and its job. A new file gets its line here.
   calls. `ab-portsapp.json`: its PortsApp question. `ab-arena.json`: a coding
   task on the World Wide Web game (`repo`, `clone`, `check` keys: one
   clone per run, diff and check scored).
+- `sim.mjs`: real hooks once per session, then a seeded rule-based
+  stand-in agent many times; facts, calls, nudges, tokens, paired arm
+  diffs, `--real` calibration against an `agent-ab.mjs` run.
+  [[sim-2026-12-20]]
 - `nudge-replay.mjs`: two versions' learn nudge decision on the same
   recorded `ab.mjs` runs, no model.
 - `learn-ab.mjs`, `learn-tasks.json`: subagent test of the learn loop

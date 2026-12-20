@@ -4,6 +4,9 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-20
+- `bench/sim.mjs`: the agent pipeline with a rule-based stand-in for the
+  model, 100 runs in 30 seconds; not yet calibrated (Haiku r 0.02).
+  [[sim-2026-12-20]] [[SL Bench]]
 - 1.10.0: recall sends each line's text once (a lead a chunk shows is its
   place alone) and writes paths relative to the vault: recall text -13%,
   agent facts 101/101, tool calls inside run-to-run spread. A lead header

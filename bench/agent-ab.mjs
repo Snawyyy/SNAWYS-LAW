@@ -39,8 +39,8 @@ import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const benchDir = dirname(fileURLToPath(import.meta.url));
-const DEFAULT_SETS = ['law-probes.json', 'law-holdout.json', 'mock-probes.json', 'mock-holdout.json'];
-const DEFAULT_SIZE = 6;
+export const DEFAULT_SETS = ['law-probes.json', 'law-holdout.json', 'mock-probes.json', 'mock-holdout.json'];
+export const DEFAULT_SIZE = 6;
 const ANSWER_HEAD = /^###\s+(\S+)\s*$/;
 const SKIPPED_COPY = new Set(['.git', 'node_modules']);
 
@@ -49,7 +49,7 @@ function option(args, name, fallback) {
   return at >= 0 ? args[at + 1] : fallback;
 }
 
-function hook(pluginDir, command, payload, env) {
+export function hook(pluginDir, command, payload, env) {
   const run = spawnSync(process.execPath, [join(pluginDir, 'hooks', 'snawys.mjs'), command], {
     input: JSON.stringify(payload), encoding: 'utf8', cwd: payload.cwd, env: { ...process.env, ...env },
   });
@@ -64,7 +64,7 @@ function copyTree(from, to) {
 // The workspace a session works in, and its vault, for one probe file. A
 // cwd that starts with a bench folder (`mock/kettle`, `mess/toaster`) works
 // in a copy of that folder; the law sets work in a copy of the arm's tree.
-function workspace(set, pluginDir, dir) {
+export function workspace(set, pluginDir, dir) {
   const config = JSON.parse(readFileSync(join(benchDir, set), 'utf8'));
   const [folder, ...rest] = config.cwd.split('/');
   const ws = join(dir, 'ws');
@@ -263,8 +263,12 @@ function score(args) {
   }
 }
 
-const [command, ...rest] = process.argv.slice(2);
-if (command === 'prepare') {
+// Run as a script, not when bench/sim.mjs imports the helpers above.
+const isMain = resolve(process.argv[1] || '') === fileURLToPath(import.meta.url);
+const [command, ...rest] = isMain ? process.argv.slice(2) : ['import'];
+if (command === 'import') {
+  // Imported: nothing to run.
+} else if (command === 'prepare') {
   prepare(rest);
 } else if (command === 'claude') {
   prepare(rest, true);
