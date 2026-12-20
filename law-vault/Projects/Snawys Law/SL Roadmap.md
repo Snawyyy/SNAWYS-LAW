@@ -40,6 +40,10 @@ to [[SL Updates]]).
   [[start-reads-2026-12-18]]). Lessons with a when-it-applies trigger and
   merging near-duplicates were measured with no gain
   ([[claude-smart-ideas-2026-12-20]]).
+- Test it later on a local model: the correction nudge (PR #5) helps
+  where a model keeps no corrections unasked (Haiku 0/3), ties on Sonnet;
+  run `learn-ab.mjs --tasks learn-corrections.json` on the local model.
+  [[claude-smart-ideas-2026-12-20]]
 - `isCorrection` catches half the corrections held out (5/10); widen it
   only with a fresh labelled sample, scored on its held-out half.
   [[claude-smart-ideas-2026-12-20]]

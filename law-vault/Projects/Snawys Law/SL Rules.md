@@ -11,6 +11,10 @@ notes is on the hub, [[Snawys Law]].
 - Plain keyboard punctuation everywhere: no em dash, en dash, curly quotes
   or ellipsis character.
 - Notes in this vault go in with the change they describe.
+- Make the pr when asked: a PR needs a branch (PR #4 `round5-usage`, #5
+  `correction-nudge`). This Windows machine has no `gh`: push the branch,
+  then POST to `https://api.github.com/repos/Snawyyy/SNAWYS-LAW/pulls`
+  with the token from `git credential fill` (host github.com).
 
 ## Code
 - No code change and no vault note lands unless it is proven to make the
