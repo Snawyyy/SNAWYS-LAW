@@ -1,7 +1,8 @@
 # SL Recall
 
-The vault lines given with each prompt as `path:line` leads (with `: text`
-only when no chunk below shows the line), built by
+The vault lines given with each prompt as `path:line` leads, paths relative
+to the vault named once in the header (with `: text` only when no chunk below
+shows the line), built by
 `recallText` in `lib/recall.mjs`.
 
 - Corpus (`notesFor`): every line of the session project's wiki, its memory
