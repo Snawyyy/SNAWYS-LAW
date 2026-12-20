@@ -79,7 +79,11 @@ Every file in the plugin repo and its job. A new file gets its line here.
   vault (`mock/vault/`, project Kettle, memory `Memory/kettle`), so tests
   have a normal project; `mock-probes.json` its questions,
   `mock-gaps.json` facts only its code holds, with lesson lines,
-  `mock-young.json` one-topic questions on the young mock vault. `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the
+  `mock-young.json` one-topic questions on the young mock vault.
+  `mess-build.mjs` builds `mess/`: a big messy vault (four appliance projects
+  that share words, stale notes overruled by newer ones, about 2,200 lines)
+  with code folders; `mess-toaster.json` and `mess-fridge.json` its hard
+  questions, with `wrongFacts` for stale or wrong-project answers. `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the
   gamedev questions.
   [[SL Bench]]
 

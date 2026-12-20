@@ -3,6 +3,19 @@
 Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
+## 2026-12-20
+- 1.10.0: recall sends each line's text once (a lead a chunk shows is its
+  place alone) and writes paths relative to the vault: recall text -13%,
+  agent facts 101/101, tool calls inside run-to-run spread. A lead header
+  telling agents to trust the shown text gave no gain. [[usage-2026-12-20]]
+
+## 2026-12-19
+- Hard evals on a big messy vault (`bench/mess/`): stale notes, questions
+  over two notes and other projects, long sessions. The plugin ties no
+  plugin on facts (30/30) with half the tool calls (13 vs 25); a sibling
+  project recall scope and a once-per-session lead header gave no gain.
+  [[hard-evals-2026-12-19]]
+
 ## 2026-12-18
 - Where the measurable gains stand: facts at ceiling, 0.2 extra tool
   calls a question, plugin text about 3.5% of session tokens, and the

@@ -104,3 +104,6 @@ script; findings go in `Memory\snawys-law\`.
 - The same code gives 17 to 24 tool calls on the 7 law sessions from run
   to run, so a gap of a few calls needs several reps. What the benches
   can and cannot show now: [[limits-2026-12-18]]
+- The messy vault (`node bench/mess-build.mjs`, sets `mess-toaster.json`,
+  `mess-fridge.json`) is the hard bench: four projects that share words,
+  stale notes, `stale` counted in `agent-ab.mjs score`. [[hard-evals-2026-12-19]]

@@ -20,7 +20,8 @@ Ask for a table, or just say "table", to get one instead of a one-line reply.
     project to use.
 - With each prompt, the vault lines that share its words (BM25 over the
   project wiki, its memory folder and `Memory/global`), as `file:line`
-  leads followed by the note text around them (12 lines each side, up to
+  leads (paths relative to the vault, each line's text sent once) followed
+  by the note text around them (12 lines each side, up to
   6,000 characters), so most answers need no note read at all. A word
   counts by how much more often the vault uses it than everyday English
   does (`lib/english-words.txt`, OpenSubtitles counts from
