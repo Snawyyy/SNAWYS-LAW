@@ -1,23 +1,95 @@
 {
-  "cwd": "mock/kettle",
-  "vault": "mock/vault",
-  "about": "Facts only the mock Kettle code holds. Each has the lesson line a session writes after reading the code, in the form the learn nudge used to ask for (the note, files and symbols), so learn-check.mjs can tell whether a later session asked the same finds it.",
-  "probes": [
-    { "id": "g-rings", "prompt": "How many times does the alarm ring when the tea is ready?", "facts": ["\\b3\\b"],
-      "note": "Projects/Kettle/KT Code.md", "lesson": "- `src/alarm.js`: `ALARM_REPEAT` 3 rings, `ALARM_GAP_SECONDS` 10 s apart, `SNOOZE_SECONDS` 45." },
-    { "id": "g-config", "prompt": "Where does kettle keep its user settings?", "facts": ["kettlerc"],
-      "note": "Projects/Kettle/KT Code.md", "lesson": "- `src/config.js`: `CONFIG_PATH` is `~/.kettlerc` (JSON), merged over `DEFAULTS` (black, normal, celsius)." },
-    { "id": "g-strong", "prompt": "How much longer does a strong brew steep?", "facts": ["\\b60\\b"],
-      "note": "Projects/Kettle/Features/KT Brewing.md", "lesson": "- `STRONG_EXTRA_SECONDS` 60 added for `--strong`, `MILD_LESS_SECONDS` 30 taken off for `--mild` (never under 30 s)." },
-    { "id": "g-oolong", "prompt": "What temperature is oolong heated to?", "facts": ["\\b90\\b"],
-      "note": "Projects/Kettle/Features/KT Heating.md", "lesson": "- `TARGET_CELSIUS`: white 85 C, oolong 90 C." },
-    { "id": "g-dry", "prompt": "How does it detect that the kettle is boiling dry?", "facts": ["\\b4\\b"],
-      "note": "Projects/Kettle/Features/KT Heating.md", "lesson": "- Dry boil: `shouldCut` also stops when the reading rises `DRY_RISE_C_PER_S` (4 C a second) or faster." },
-    { "id": "g-sound", "prompt": "Which sound file plays when the tea is ready?", "facts": ["chime"],
-      "note": "Projects/Kettle/Features/KT Alarm.md", "lesson": "- `ALARM_SOUND` is `sounds/chime.wav`." },
-    { "id": "g-default", "prompt": "What tea does kettle brew if I don't name one?", "facts": ["black"],
-      "note": "Projects/Kettle/KT Code.md", "lesson": "- `DEFAULTS.kind` `black` is used when `kettle brew` gets no kind (`src/cli.js`)." },
-    { "id": "g-snooze", "prompt": "How long is the snooze?", "facts": ["\\b45\\b"],
-      "note": "Memory/kettle/snooze-series.md", "lesson": "- `SNOOZE_SECONDS` 45." }
-  ]
+ "cwd": "mock/kettle",
+ "vault": "mock/vault",
+ "about": "Facts only the mock Kettle code holds. Each has the lesson line a session writes after reading the code, in the form the learn nudge used to ask for (the note, files and symbols), so learn-check.mjs can tell whether a later session asked the same finds it. `again` asks the same fact in other words; `when` is the lesson's when-it-applies trigger, written after `again`.",
+ "probes": [
+  {
+   "id": "g-rings",
+   "prompt": "How many times does the alarm ring when the tea is ready?",
+   "facts": [
+    "\\b3\\b"
+   ],
+   "note": "Projects/Kettle/KT Code.md",
+   "lesson": "- `src/alarm.js`: `ALARM_REPEAT` 3 rings, `ALARM_GAP_SECONDS` 10 s apart, `SNOOZE_SECONDS` 45.",
+   "again": "How often does the ready alarm go off before it stops?",
+   "when": "When asked how the ready alarm repeats (ring count, gap, snooze)"
+  },
+  {
+   "id": "g-config",
+   "prompt": "Where does kettle keep its user settings?",
+   "facts": [
+    "kettlerc"
+   ],
+   "note": "Projects/Kettle/KT Code.md",
+   "lesson": "- `src/config.js`: `CONFIG_PATH` is `~/.kettlerc` (JSON), merged over `DEFAULTS` (black, normal, celsius).",
+   "again": "Which file stores my kettle preferences?",
+   "when": "When asked where settings or config are stored"
+  },
+  {
+   "id": "g-strong",
+   "prompt": "How much longer does a strong brew steep?",
+   "facts": [
+    "\\b60\\b"
+   ],
+   "note": "Projects/Kettle/Features/KT Brewing.md",
+   "lesson": "- `STRONG_EXTRA_SECONDS` 60 added for `--strong`, `MILD_LESS_SECONDS` 30 taken off for `--mild` (never under 30 s).",
+   "again": "If I pick --strong, how many extra seconds does it brew?",
+   "when": "When asked how strength changes steep time (--strong, --mild)"
+  },
+  {
+   "id": "g-oolong",
+   "prompt": "What temperature is oolong heated to?",
+   "facts": [
+    "\\b90\\b"
+   ],
+   "note": "Projects/Kettle/Features/KT Heating.md",
+   "lesson": "- `TARGET_CELSIUS`: white 85 C, oolong 90 C.",
+   "again": "How hot does the water get for oolong?",
+   "when": "When asked the water temperature for a tea kind"
+  },
+  {
+   "id": "g-dry",
+   "prompt": "How does it detect that the kettle is boiling dry?",
+   "facts": [
+    "\\b4\\b"
+   ],
+   "note": "Projects/Kettle/Features/KT Heating.md",
+   "lesson": "- Dry boil: `shouldCut` also stops when the reading rises `DRY_RISE_C_PER_S` (4 C a second) or faster.",
+   "again": "What rise rate makes the heater cut out with no water inside?",
+   "when": "When asked about dry boil detection or the heater cutting out"
+  },
+  {
+   "id": "g-sound",
+   "prompt": "Which sound file plays when the tea is ready?",
+   "facts": [
+    "chime"
+   ],
+   "note": "Projects/Kettle/Features/KT Alarm.md",
+   "lesson": "- `ALARM_SOUND` is `sounds/chime.wav`.",
+   "again": "What audio does the alarm use?",
+   "when": "When asked which sound or audio file the alarm plays"
+  },
+  {
+   "id": "g-default",
+   "prompt": "What tea does kettle brew if I don't name one?",
+   "facts": [
+    "black"
+   ],
+   "note": "Projects/Kettle/KT Code.md",
+   "lesson": "- `DEFAULTS.kind` `black` is used when `kettle brew` gets no kind (`src/cli.js`).",
+   "again": "Which kind of tea is the default for brew?",
+   "when": "When asked which tea is used if none is named"
+  },
+  {
+   "id": "g-snooze",
+   "prompt": "How long is the snooze?",
+   "facts": [
+    "\\b45\\b"
+   ],
+   "note": "Memory/kettle/snooze-series.md",
+   "lesson": "- `SNOOZE_SECONDS` 45.",
+   "again": "After I snooze, how many seconds until it rings again?",
+   "when": "When asked about snooze length"
+  }
+ ]
 }
