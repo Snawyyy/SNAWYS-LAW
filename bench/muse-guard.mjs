@@ -4,7 +4,7 @@ export default function guard(pi) {
   pi.on('tool_call', ({ toolName, input }) => {
     const path = input.path || '';
     const file = path.replace(/:\d+(?:-\d*)?$/, '');
-    const isLocal = !file.includes(':') && resolve(file).startsWith('/mock/');
+    const isLocal = !file.includes(':') && /^\/mock(?:\/|$)/.test(resolve(file));
     const isRead = toolName === 'read' && (isLocal || path === 'skill://snawys-law');
     // omp's freeform patch has no path field. Only the scratch src mount is writable in /mock.
     const isEdit = toolName === 'edit';

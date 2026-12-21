@@ -1,5 +1,5 @@
 // Local Muse trials: run from the repo root on Linux with omp and bubblewrap.
-// node bench/muse.mjs [train|hold|learn|audit|lessons|known] [plugin root] [thinking] [individual ids...]
+// node bench/muse.mjs <suite> [plugin root] [thinking] [individual ids...]
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -94,7 +94,45 @@ const known = [
   question('m-tests', /node --test test\//),
   question('m-files', /src\/alarm\.js/),
 ];
-const suites = { train, hold, learn, audit, lessons, known };
+// Use the messy vault to test stale guidance and similarly named appliances.
+function appliance(project, ids, changes) {
+  const { probes } = JSON.parse(readFileSync(`bench/mess-${project}.json`));
+  const questions = ids.map((id) => {
+    const { prompt, facts } = probes.find((probe) => probe.id === id);
+    return { id, prompt, answer: new RegExp(facts.map((fact) => `(?=[\\s\\S]*(?:${fact}))`).join(''), 'i') };
+  });
+  return [...questions, ...changes].map((task) => ({ ...task, project }));
+}
+const toaster = appliance('toaster', ['t-cutoff', 't-tray', 't-bagel'], [
+  {
+    id: 'frozen', file: 'brown',
+    prompt: 'Make brownSeconds round fractional levels down before clamping. Preserve frozen timing and both limits.',
+    test: `assert.equal(m.brownSeconds(2.9),80); assert.equal(m.brownSeconds(7.5,true),220);
+      assert.equal(m.brownSeconds(-2),60); assert.equal(m.brownSeconds(10,true),240);`,
+  },
+  {
+    id: 'tare', file: 'tray',
+    prompt: 'Add an optional second argument to isTrayFull for the empty tray weight in grams. Subtract it before comparing. Preserve existing calls.',
+    test: `assert.equal(m.isTrayFull(39),false); assert.equal(m.isTrayFull(40),true);
+      assert.equal(m.isTrayFull(49,10),false); assert.equal(m.isTrayFull(50,10),true);`,
+  },
+]);
+const fridge = appliance('fridge', ['f-defrost', 'f-door', 'f-lag'], [
+  {
+    id: 'round', file: 'log',
+    prompt: 'Fix logLine to round half-tenths away from zero for negative and positive temperatures. Keep the exact log format.',
+    test: `for (const [c,v] of [[-1.25,-13],[1.25,13],[-1.22,-12],[0,0],[-18,-180]])
+      assert.equal(m.logLine('air',c),'air temp_dC='+v);`,
+  },
+  {
+    id: 'compartment', file: 'temp',
+    prompt: 'Export targetFor(name) from the temperature module. Look up the existing compartment targets case insensitively, throw RangeError on unknown names including inherited keys. Preserve existing exports.',
+    test: `assert.equal(m.targetFor('FrIdGe'),4); assert.equal(m.targetFor('FREEZER'),-18);
+      for (const name of ['room','constructor','__proto__']) assert.throws(()=>m.targetFor(name),RangeError);
+      assert.equal(m.SENSOR_LAG_C,1); assert.equal(m.COMPRESSOR_MAX_RUN_MINUTES,45);`,
+  },
+]);
+const suites = { train, hold, learn, audit, lessons, known, toaster, fridge };
 const base = [
   '--die-with-parent',
   '--unshare-all',
@@ -129,7 +167,11 @@ const base = [
 function trial(task, scratch) {
   const dir = resolve(scratch, 'src');
   const vault = resolve(scratch, 'vault');
-  cpSync('bench/mock/kettle/src', dir, { recursive: true });
+  const fixture = task.project ? 'bench/mess' : 'bench/mock';
+  const project = task.project || 'kettle';
+  const original = `${fixture}/${project}/src`;
+  const cwd = `/mock/${project}`;
+  cpSync(original, dir, { recursive: true });
   const args = [
     ...base,
     '--share-net',
@@ -140,11 +182,11 @@ function trial(task, scratch) {
     omp,
     '/omp',
     '--ro-bind',
-    resolve('bench/mock'),
+    resolve(fixture),
     '/mock',
-    '--bind',
+    task.test ? '--bind' : '--ro-bind',
     dir,
-    '/mock/kettle/src',
+    `${cwd}/src`,
     '--ro-bind',
     resolve('bench/muse-guard.mjs'),
     '/guard.mjs',
@@ -190,7 +232,7 @@ function trial(task, scratch) {
   const run = spawnSync('bwrap', [
     ...args,
     '--chdir',
-    '/mock/kettle',
+    cwd,
     '/omp',
     '-p',
     '--mode',
@@ -225,7 +267,6 @@ function trial(task, scratch) {
   );
   const answer =
     replies.at(-1)?.content.filter((c) => c.type === 'text').map((c) => c.text).join('').trim() || '';
-  const original = 'bench/mock/kettle/src';
   const before = readdirSync(original);
   const after = readdirSync(dir);
   const changed = [...new Set([...before, ...after])].filter((f) =>
@@ -283,7 +324,8 @@ function trial(task, scratch) {
   }
   if (task.test) {
     const code =
-      `import assert from 'node:assert/strict'; import * as m from '/src/${task.file}.js'; ${task.test}`;
+      `import assert from 'node:assert/strict'; import * as m from '/src/${task.file}.js'; ${task.test}
+       process.stdout.write('checks completed');`;
     const test = spawnSync('bwrap', [
       ...base,
       '--ro-bind',
@@ -301,9 +343,10 @@ function trial(task, scratch) {
     ], { timeout: 3000 });
     if (test.stderr.toString().startsWith('bwrap:')) throw Error(test.stderr.toString());
     const expected = [task.file, task.also].filter(Boolean).map((name) => `${name}.js`);
-    correct = changed.sort().join() === expected.sort().join() && test.status === 0;
+    correct = changed.sort().join() === expected.sort().join() && test.status === 0 &&
+      test.stdout.toString().endsWith('checks completed');
   }
-  const hasReport = !task.test || !/^(yes|no)\.?$/i.test(answer);
+  const hasReport = !task.test || (changed.length > 0 && !/^(yes|no)\.?$/i.test(answer));
   const complete = run.status === 0 && replies.at(-1)?.stopReason === 'stop' && !!answer && hasReport;
   console.log(JSON.stringify({
     id: task.id,
@@ -314,6 +357,7 @@ function trial(task, scratch) {
     lessonsAttempted,
     line: !!answer && !answer.includes('\n'),
     seconds,
+    firstInput: replies.length ? replies[0].usage.input + (replies[0].usage.cacheRead || 0) : null,
     tokens: replies.reduce((n, m) => n + m.usage.output, 0),
     calls,
     errors: messages.filter((m) => m.isError).map((m) => m.content[0].text.slice(0, 130)),

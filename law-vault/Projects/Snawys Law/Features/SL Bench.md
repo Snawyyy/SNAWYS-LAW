@@ -109,3 +109,4 @@ script; findings go in `Memory\snawys-law\`.
   stale notes, `stale` counted in `agent-ab.mjs score`. [[hard-evals-2026-12-19]]
 For local Muse run MUSE_PROMPT=omp/muse.md node bench/muse.mjs audit . medium from this checkout. See README for train, learn, hold and stock comparison. The audit includes a multi-file change. Review final claims and one-line style separately from the fact and patch checks. [[muse-agent-bench]]
 bench/muse.mjs lessons tests five missing facts and known tests three supplied ones with scratch writes enabled. skillBeforeWrite checks prompt inclusion or successful skill read before first append. lessonsAttempted logs proposed text, not proof of recall. [[muse-agent-bench]]
+bench/muse.mjs toaster and fridge run three fact questions and two offline-graded edits each against bench/mess. Inspect firstInput, denied attempts, stale answers and patch reports separately. A check must reach its final marker, not just exit zero. [[muse-agent-bench]]
