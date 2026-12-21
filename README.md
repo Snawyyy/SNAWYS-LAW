@@ -29,6 +29,8 @@ Ask for a table, or just say "table", to get one instead of a one-line reply.
   4.0), so chat like "continue" or "great, go ahead" recalls nothing.
   In small vaults a topic can appear in up to 14 lines and still be
   specific enough to find a lesson from a single keyword.
+  If no line qualifies, recall checks the project wiki for matching
+  command flags and words in underscored identifiers such as `CUTOFF_C`.
   Note text a session was already shown is not sent again; its lead
   says so.
 - A resumed session (`--resume`, `--continue`, a fork) gets neither start
@@ -169,6 +171,7 @@ done
 Compare `MUSE_PROMPT=omp/muse.md node bench/muse.mjs transfer . medium`
 with the same command prefixed by `SNAWYS_MUSE_MODE=patch`. This suite
 grades one change per project. Only coding trials use patch mode.
+Use `symbols` for read-only questions about command flags and thresholds.
 Use `boundaries` to check signed input, zero overrides and null arguments.
 On failure `gradingError` reports the changed files or a short diagnostic
 from the isolated checks. Treat that output as untrusted text.

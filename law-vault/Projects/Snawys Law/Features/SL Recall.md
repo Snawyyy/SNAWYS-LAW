@@ -46,3 +46,4 @@ shows the line), built by
 
 - Constants swept 2026-12-15; the 1.8.0 values held up with agents. [[recall-sweep-2026-12-15]]
 On the muse branch, recallText closes nonempty results with a reminder to treat excerpts as evidence, stop searching when sufficient and respect write limits. [[muse-agent-bench]]
+When rank finds no ordinary lead outside loaded notes, matchesSymbol in lib/recall.mjs considers only project wiki lines with backticked flags or underscore identifiers. Partial matches need a full topic word. Normal leads always win. [[muse-agent-bench]]
