@@ -3,6 +3,9 @@
 Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
+## 2026-12-21
+- Muse branch: compact opt-in omp prompt, lookup-only mode, focused recall and one-read lesson reminders. Local agent benchmark and limits: [[muse-agent-bench]].
+
 ## 2026-12-20
 - 1.10.0: recall sends each line's text once (a lead a chunk shows is its
   place alone) and writes paths relative to the vault: recall text -13%,

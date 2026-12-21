@@ -22,6 +22,7 @@ const SUBAGENT = 'sub';
 
 export default function snawysLaw(pi) {
   pi.setLabel("Snawy's Law");
+  const isLookup = process.env.SNAWYS_MUSE_MODE === 'ask';
   let text = null;
   let calls = [];
   let prompt = '';
@@ -50,10 +51,21 @@ export default function snawysLaw(pi) {
   });
   pi.on('context', logContext);
   pi.on('tool_call', (event) => {
+    if (isLookup && event.toolName !== 'read') {
+      return { block: true, reason: 'Lookup only. Answer the question without changing files.' };
+    }
     calls.push({ name: event.toolName, input: event.input });
     return undefined;
   });
   pi.on('session_stop', () => {
+    if (isLookup) {
+      return undefined;
+    }
+    // omp also exposes MCP commands through bash.
+    const canWrite = pi.getActiveTools().some((name) => name === 'bash' || /vault_(append|replace|create)$/.test(name));
+    if (!canWrite) {
+      return undefined;
+    }
     const nudge = stopNudge({ calls, prompt, cwd, sent });
     const isDue = nudge !== null;
     if (!isDue) {

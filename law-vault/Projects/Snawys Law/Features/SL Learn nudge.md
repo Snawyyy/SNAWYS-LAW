@@ -4,8 +4,7 @@ Before a task stops, one reminder to write the vault line that would have
 led it straight to the answer, and one more if that line would not come
 back for the same request. `lib/learn.mjs`.
 
-- `needsLesson(calls)`: at least `MIN_CODE_READS` (2) code reads and no
-  vault write in the task's tool calls.
+- `needsLesson(calls)`: at least one code read (`MIN_CODE_READS`) and no vault write. In omp, skip the stop reminder if neither a vault write command nor bash is available. Bash can expose MCP commands but does not guarantee the server exists. The reminder returns to the original request. [[muse-agent-bench]]
 - `toolKind`: `vault-write` for the `vault_create|append|replace` tools,
   or a file write inside `vaultDir` or any `law-vault/`; `other` for any
   vault tool or path (either slash, any case on Windows), `skill://`

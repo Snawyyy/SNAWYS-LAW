@@ -120,6 +120,47 @@ powershell -ExecutionPolicy Bypass -File install-omp.ps1
 bash install-omp.sh
 ```
 
+### Local Muse in omp
+
+This branch asks for a missing fact after one code read. In omp it skips
+that reminder without a vault write command or bash. Supplied excerpts
+count as notes already read. A missing tool is not a reason to retry a
+denied write.
+
+After installing this branch, opt into the compact coding prompt from
+the clone with:
+
+```bash
+SNAWYS_MUSE_MODE=ask omp --model llama.cpp/glimmer --thinking medium --tools read --system-prompt "$(cat omp/muse.md)"
+```
+
+Use this for questions. `ask` blocks non-read tool calls and skips
+lesson writes even if another tool is offered. For coding, start a new
+session in a disposable checkout without `SNAWYS_MUSE_MODE=ask` and
+replace `--tools read` with `--tools read,edit --approval-mode always-ask`.
+Review edits and run tests independently. These commands replace omp's
+default coding prompt for that invocation. They are not a sandbox: read
+can still access files and URLs. The installed branch rules apply to all
+models.
+
+To benchmark from the clone on Linux with Node, omp, bubblewrap, prlimit
+and local llama.cpp serving `glimmer`:
+
+```bash
+for suite in train learn hold audit; do
+  MUSE_PROMPT=omp/muse.md node bench/muse.mjs "$suite" . medium
+done
+```
+
+For stock, omit `MUSE_PROMPT` and replace `.` with a trusted main checkout.
+Each JSON line records one session, capped at 55 seconds. `correct`
+scores a fact or an independently checked patch; `complete` also matters
+because an agent may time out after editing. `learned` checks a fresh
+recall for the fact, path and symbol together. Review the answers separately
+for scope, formatting and claims about testing. The harness gives omp
+network access for inference, no shell tool, an empty home and only scratch
+writes. Generated code runs separately without a network. No live vault is used.
+
 ## Statusline
 
 Statusline badge (green when the plugin is live in this session, red when it

@@ -101,3 +101,4 @@ Every file in the plugin repo and its job. A new file gets its line here.
 
 ## Law vault
 - `law-vault/`: this vault. [[SL Law vault]]
+- omp/muse.md: compact coding prompt for manual opt-in. bench/muse.mjs: trial runs local omp in bubblewrap and scores independent checks. bench/muse-guard.mjs: guard filters tools. bench/muse-learn.mjs: learn exposes appendToNote in a scratch vault. [[SL Bench]]

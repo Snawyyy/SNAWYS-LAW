@@ -107,3 +107,4 @@ script; findings go in `Memory\snawys-law\`.
 - The messy vault (`node bench/mess-build.mjs`, sets `mess-toaster.json`,
   `mess-fridge.json`) is the hard bench: four projects that share words,
   stale notes, `stale` counted in `agent-ab.mjs score`. [[hard-evals-2026-12-19]]
+For local Muse run MUSE_PROMPT=omp/muse.md node bench/muse.mjs audit . medium from this checkout. See README for train, learn, hold and stock comparison. The audit includes a multi-file change. Review final claims and one-line style separately from the fact and patch checks. [[muse-agent-bench]]

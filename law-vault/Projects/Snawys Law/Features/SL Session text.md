@@ -28,3 +28,5 @@ What a session starts with, built by `lib/law.mjs` for every host.
 - The skill is not injected; sessions load it when they write notes.
 - `rules/answering.md` lets an explicit table request, including "table"
   alone, override the one-line and yes/no limits for that reply only.
+On the muse branch, rules/vault.md separates lookups from edits and treats unavailable vault writes as read-only. omp/muse.md is an opt-in replacement for the default omp coding prompt; the extension still adds project rules. [[muse-agent-bench]]
+In omp, SNAWYS_MUSE_MODE=ask with --tools read is for lookups only. The tool_call hook rejects any non-read tool in this mode, and session_stop skips lessons. This is not file or network isolation.

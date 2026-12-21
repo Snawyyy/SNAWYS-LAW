@@ -43,3 +43,4 @@ shows the line), built by
   recalls what it does with `--explain "<prompt>"`. [[SL Bench]]
 
 - Constants swept 2026-12-15; the 1.8.0 values held up with agents. [[recall-sweep-2026-12-15]]
+On the muse branch, recallText closes nonempty results with a reminder to treat excerpts as evidence, stop searching when sufficient and respect write limits. [[muse-agent-bench]]
