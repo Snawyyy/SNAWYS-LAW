@@ -175,7 +175,13 @@ const boundaries = [
       assert.throws(()=>m.steepSeconds('GREEN'),/unknown tea/);`,
   },
 ];
-const suites = { train, hold, learn, audit, lessons, known, toaster, fridge, transfer, boundaries };
+const symbols = [
+  { id: 'cutoff', project: 'toaster', prompt: 'What is the heater cutoff temperature?', answer: /\b240\b/ },
+  { id: 'strong', prompt: 'Is there a strong mode?', answer: /^Yes\.$/ },
+  { id: 'mild', prompt: 'Which flag selects mild?', answer: /--mild\b/ },
+  { id: 'trip', project: 'toaster', prompt: 'Give the cutoff in degrees, not the sensor reading.', answer: /\b240\b/ },
+];
+const suites = { train, hold, learn, audit, lessons, known, toaster, fridge, transfer, boundaries, symbols };
 const base = [
   '--die-with-parent',
   '--unshare-all',
