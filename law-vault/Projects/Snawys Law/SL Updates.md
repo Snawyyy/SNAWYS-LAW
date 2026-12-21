@@ -4,6 +4,7 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-21
+- One plugin selects standard Sonnet or optimized Muse rules in omp at each prompt. [[muse-agent-bench]]
 - Recall can find flags and named constants in the project wiki when normal search finds nothing. [[muse-agent-bench]]
 - Muse benchmark: three new boundary cases and failure details from the offline grader. [[muse-agent-bench]]
 - Opt-in Muse patch mode leaves tests to the reviewer and limits tools to read and edit. [[muse-agent-bench]]

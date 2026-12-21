@@ -102,3 +102,5 @@ Every file in the plugin repo and its job. A new file gets its line here.
 ## Law vault
 - `law-vault/`: this vault. [[SL Law vault]]
 - omp/muse.md: compact coding prompt for manual opt-in. bench/muse.mjs: trial runs local omp in bubblewrap and scores independent checks. bench/muse-guard.mjs: guard filters tools. bench/muse-learn.mjs: learn exposes appendToNote in a scratch vault. [[SL Bench]]
+lib/profiles.mjs profileFor selects STANDARD or MUSE from ctx.model at before_agent_start in omp/snawys-law.mjs. lib/law.mjs rulesText selects rules/vault.md or rules/muse-vault.md. Only Muse gets omp/muse.md. [[SL Session text]]
+bench/profile-check.mjs: alternating Sonnet/Muse checks for prompt, tool permissions, recall and lesson thresholds. [[SL Bench]]

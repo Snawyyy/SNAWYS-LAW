@@ -24,8 +24,9 @@ shows the line), built by
   give no leads, since the session already holds them.
   [[recall-repeats-2026-12-15]]
 
-## Recall lead note text: 7 lines each side, 5,000 characters total
-- Output: lines over the score floor and near the best one, at most
+## Recall lead note text: 12 lines each side, 6,000 characters total by default
+- Standard: CHUNK_RADIUS 12, CHUNK_BUDGET 6,000, MAX_HITS 8 and MIN_TELLING_LINES 12. Only Muse uses the smaller excerpts and symbol fallback below.
+- Muse output: lines over the score floor and near the best one, at most
   `MAX_HITS` 7, `MAX_PER_NOTE` 2, each clipped to 220 characters, then
   the note text around them (`chunksOf`, `spansOf`): `CHUNK_RADIUS` 7
   lines each side, spans of one note merged, best lead first, all under

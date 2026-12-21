@@ -370,7 +370,7 @@ function resumeSelfTest() {
   rmSync(root, { recursive: true, force: true });
 }
 
-// Drives the stop hook on scratch transcripts: a code read and no vault
+// Drives the stop hook on scratch transcripts: two code reads and no vault
 // write get one nudge; a write, or a stop already continued, gets none.
 function stopSelfTest() {
   const root = mkdtempSync(join(tmpdir(), 'snawys-stop-'));
@@ -397,8 +397,7 @@ function stopSelfTest() {
   const withLesson = transcript([read('/src/a.rs'), read('/src/b.rs'),
     { type: 'tool_use', name: 'mcp__plugin_snawys_law_vault__vault_append', input: { note: 'x', text: 'y' } }]);
   assert.equal(stop(withLesson, false), '');
-  assert.equal(stop(transcript([read(join(vault, 'n.md'))]), false), '');
-  assert.equal(JSON.parse(stop(transcript([read('/src/a.rs')]), false)).decision, 'block');
+  assert.equal(stop(transcript([read('/src/a.rs'), read(join(vault, 'n.md'))]), false), '');
   // A lesson no recall brings back for its request gets one more nudge per
   // prompt; a session remembers it was sent.
   const config = join(root, 'config');

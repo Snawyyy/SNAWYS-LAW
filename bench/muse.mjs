@@ -348,7 +348,12 @@ function trial(task, scratch) {
   }
   if (task.symbol) {
     const script =
-      `import { recallText } from './lib/recall.mjs'; console.log(recallText(process.argv[1], '/mock/kettle'));`;
+      `import { recallText } from './lib/recall.mjs';
+       const { MUSE } = await import('./lib/profiles.mjs').catch((error) => {
+         if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
+         return {};
+       });
+       console.log(recallText(process.argv[1], '/mock/kettle', { shown: new Set(), profile: MUSE }));`;
     const replay = spawnSync('bwrap', [
       ...base,
       '--setenv',

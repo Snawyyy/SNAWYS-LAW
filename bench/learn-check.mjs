@@ -18,10 +18,12 @@ import { tmpdir } from 'node:os';
 import { join, dirname, resolve, relative } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { MUSE, STANDARD } from '../lib/profiles.mjs';
 
 const benchDir = dirname(fileURLToPath(import.meta.url));
 const FORMS = ['written', 'request'];
-const args = process.argv.slice(2);
+const profile = process.argv.includes('--muse') ? MUSE : STANDARD;
+const args = process.argv.slice(2).filter((arg) => arg !== '--muse');
 const isChild = args[0] === '--child';
 const file = (isChild ? args[2] : args[0]) || 'mock-gaps.json';
 const config = JSON.parse(readFileSync(join(benchDir, file), 'utf8'));
@@ -49,11 +51,11 @@ if (isChild) {
   let factsBefore = 0;
   let total = 0;
   for (const probe of config.probes) {
-    const before = `${projectText(cwd)}\n${recallText(probe.prompt, cwd)}`;
+    const before = `${projectText(cwd)}\n${recallText(probe.prompt, cwd, { profile, shown: new Set() })}`;
     const line = lessonLine(probe, form);
     appendFileSync(join(vault, probe.note), `\n${line}\n`);
-    const isFound = lessonFound(probe.prompt, cwd, [line.replace(/^-\s*/, '')]);
-    const after = `${projectText(cwd)}\n${recallText(probe.prompt, cwd)}`;
+    const isFound = lessonFound(probe.prompt, cwd, [line.replace(/^-\s*/, '')], profile);
+    const after = `${projectText(cwd)}\n${recallText(probe.prompt, cwd, { profile, shown: new Set() })}`;
     const held = probe.facts.filter((fact) => new RegExp(fact, 'im').test(after)).length;
     factsBefore += probe.facts.filter((fact) => new RegExp(fact, 'im').test(before)).length;
     found += isFound ? 1 : 0;
@@ -69,7 +71,9 @@ if (isChild) {
 for (const form of FORMS) {
   const scratch = mkdtempSync(join(tmpdir(), 'snawys-learn-'));
   cpSync(mockRoot, scratch, { recursive: true });
-  const run = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--child', form, file], {
+  const childArgs = [fileURLToPath(import.meta.url), '--child', form, file];
+  if (profile === MUSE) childArgs.push('--muse');
+  const run = spawnSync(process.execPath, childArgs, {
     encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: join(scratch, vaultName) },
   });
   process.stdout.write(run.stdout);

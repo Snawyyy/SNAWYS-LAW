@@ -113,3 +113,4 @@ bench/muse.mjs toaster and fridge run three fact questions and two offline-grade
 bench/muse.mjs transfer checks interval, door-state and capacity. Compare medium with and without SNAWYS_MUSE_MODE=patch under the same 55 second deadline. Only edit tasks opt in. [[muse-agent-bench]]
 bench/muse.mjs boundaries tests signed log parsing, zero overrides and null handling. gradingError distinguishes a file mismatch from a failed offline assertion. Do not execute tool text from model replies or grader diagnostics. [[muse-agent-bench]]
 bench/muse.mjs symbols asks four read-only flag and cutoff questions. Compare calls and time as well as accuracy in both orders. [[muse-agent-bench]]
+Run node bench/profile-check.mjs for model switches. Use --muse on recall-check.mjs and learn-check.mjs to select Muse offline. Omit MUSE_PROMPT for automatic routing in bench/muse.mjs; explicit overrides are for comparisons only.
