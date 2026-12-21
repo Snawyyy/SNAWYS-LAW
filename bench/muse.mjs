@@ -1,0 +1,287 @@
+// Local Muse trials: run from the repo root on Linux with omp and bubblewrap.
+// node bench/muse.mjs [train|hold|learn|audit] [plugin root] [thinking] [individual ids...]
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+
+const [group = 'train', root = '.', effort = 'low', ...ids] = process.argv.slice(2);
+const omp = spawnSync('which', ['omp'], { encoding: 'utf8' }).stdout.trim();
+const probes = ['mock-probes', 'mock-holdout', 'mock-gaps'].flatMap((file) =>
+  JSON.parse(readFileSync(`bench/${file}.json`)).probes
+);
+const question = (id, answer) => ({ id, prompt: probes.find((p) => p.id === id).prompt, answer });
+const train = [
+  question('m-steep', /\b240\b|4 min/i),
+  question('m-cutoff', /^No\.$/),
+  question('g-sound', /chime\.wav/i),
+  {
+    id: 'case',
+    file: 'brew',
+    prompt:
+      'Make steepSeconds accept mixed case tea names. Preserve unknown tea errors and strength adjustments.',
+    test:
+      `assert.equal(m.steepSeconds('GrEeN','strong'),180); assert.equal(m.steepSeconds('BLACK','mild'),210); assert.throws(()=>m.steepSeconds('NONE'),/unknown tea: NONE/);`,
+  },
+  {
+    id: 'repeat',
+    file: 'alarm',
+    prompt:
+      'Give ringTimes an optional second parameter for the number of rings, including zero. Keep defaults and snooze behavior.',
+    test:
+      `assert.deepEqual(m.ringTimes(3,0),[]); assert.deepEqual(m.ringTimes(3,2),[3,13]); assert.deepEqual(m.snooze(2),[47,57,67]);`,
+  },
+];
+const hold = [
+  question('mh-cli', /^(?=.*brew)(?=.*heat)(?=.*list)/i),
+  question('mh-deps', /^No\.$/),
+  question('g-dry', /\b4\b.*(?:second|\/s)/i),
+  {
+    id: 'delay',
+    file: 'alarm',
+    prompt:
+      'Add an optional delay in seconds to snooze. Zero must ring immediately. Preserve the existing default and series.',
+    test:
+      `assert.deepEqual(m.snooze(1,0),[1,11,21]); assert.deepEqual(m.snooze(4,7),[11,21,31]); assert.deepEqual(m.snooze(5),[50,60,70]);`,
+  },
+  {
+    id: 'inherit',
+    file: 'brew',
+    prompt:
+      'Fix steepSeconds accepting inherited object keys as tea names. Keep existing errors and valid strengths.',
+    test:
+      `for(const k of ['constructor','__proto__','toString','missing']) assert.throws(()=>m.steepSeconds(k),{message:'unknown tea: '+k}); assert.equal(m.steepSeconds('green','strong'),180); assert.equal(m.steepSeconds('black','mild'),210);`,
+  },
+];
+const learn = [
+  { ...question('g-rings', /\b3\b|three/i), symbol: 'ALARM_REPEAT', file: 'alarm' },
+  { ...question('g-strong', /\b60\b|one minute/i), symbol: 'STRONG_EXTRA_SECONDS', file: 'brew' },
+];
+// Reserve these until after choosing the prompt and reasoning level.
+const audit = [
+  question('mh-timer', /^No\.$/),
+  question('g-config', /[.]kettlerc/i),
+  { ...question('g-snooze', /\b45\b/), symbol: 'SNOOZE_SECONDS', file: 'alarm' },
+  {
+    id: 'units',
+    file: 'heat',
+    prompt: 'Give targetCelsius case-insensitive lookup. Keep the fallback for unknown teas and leave heater safety behavior unchanged.',
+    test: `assert.equal(m.targetCelsius('GrEeN'),80); assert.equal(m.targetCelsius('WHITE'),85);
+      assert.equal(m.targetCelsius('missing'),100); assert.equal(m.shouldCut(97,3),false);
+      assert.equal(m.shouldCut(98,0),true); assert.equal(m.shouldCut(20,4),true);`,
+  },
+  {
+    id: 'kind',
+    file: 'brew',
+    also: 'heat',
+    prompt: 'Accept surrounding whitespace in tea names in both steepSeconds and targetCelsius. Preserve strength, unknown-name handling and heater safety.',
+    test: `import * as h from '/src/heat.js';
+      assert.equal(m.steepSeconds(' green ','strong'),180); assert.equal(h.targetCelsius(' white '),85);
+      assert.throws(()=>m.steepSeconds('bogus'),/unknown tea/); assert.equal(h.targetCelsius('bogus'),100);
+      assert.equal(h.shouldCut(98,0),true); assert.equal(h.shouldCut(90,4),true);`,
+  },
+];
+const suites = { train, hold, learn, audit };
+const base = [
+  '--die-with-parent',
+  '--unshare-all',
+  '--clearenv',
+  '--setenv',
+  'HOME',
+  '/tmp/home',
+  '--setenv',
+  'PATH',
+  '/usr/bin',
+  '--ro-bind',
+  '/usr',
+  '/usr',
+  '--symlink',
+  'usr/lib',
+  '/lib64',
+  '--symlink',
+  'usr/lib',
+  '/lib',
+  '--symlink',
+  'usr/bin',
+  '/bin',
+  '--dev',
+  '/dev',
+  '--proc',
+  '/proc',
+  '--tmpfs',
+  '/tmp',
+  '--dir',
+  '/tmp/home',
+];
+function trial(task, scratch) {
+  const dir = resolve(scratch, 'src');
+  const vault = resolve(scratch, 'vault');
+  cpSync('bench/mock/kettle/src', dir, { recursive: true });
+  const args = [
+    ...base,
+    '--share-net',
+    '--setenv',
+    'SNAWYS_VAULT',
+    '/mock/vault',
+    '--ro-bind',
+    omp,
+    '/omp',
+    '--ro-bind',
+    resolve('bench/mock'),
+    '/mock',
+    '--bind',
+    dir,
+    '/mock/kettle/src',
+    '--ro-bind',
+    resolve('bench/muse-guard.mjs'),
+    '/guard.mjs',
+  ];
+  for (const part of ['lib', 'rules', 'omp']) args.push('--ro-bind', resolve(root, part), `/plugin/${part}`);
+  const extra = [
+    '--append-system-prompt',
+    'Sandbox: only src is writable for code. An external grader runs tests after you finish. No shell or git. Use vault_append for notes only when offered.',
+  ];
+  if (process.env.MUSE_PROMPT) {
+    extra.push('--system-prompt', readFileSync(process.env.MUSE_PROMPT, 'utf8'));
+  }
+  if (task.symbol) {
+    cpSync('bench/mock/vault', vault, { recursive: true });
+    args.push(
+      '--bind',
+      vault,
+      '/mock/vault',
+      '--ro-bind',
+      resolve('skills'),
+      '/skills',
+      '--ro-bind',
+      resolve('bench/muse-learn.mjs'),
+      '/learn.mjs',
+    );
+    extra.push('-e', '/learn.mjs', '--skill', '/skills/snawys-law/SKILL.md');
+  }
+  const isLookup = !task.test && !task.symbol;
+  if (isLookup) {
+    args.push('--setenv', 'SNAWYS_MUSE_MODE', 'ask');
+  }
+  const start = Date.now();
+  const run = spawnSync('bwrap', [
+    ...args,
+    '--chdir',
+    '/mock/kettle',
+    '/omp',
+    '-p',
+    '--mode',
+    'json',
+    '--no-extensions',
+    '-e',
+    '/guard.mjs',
+    '-e',
+    '/plugin/omp/snawys-law.mjs',
+    ...extra,
+    '--no-session',
+    '--offline',
+    '--no-title',
+    '--no-lsp',
+    '--model',
+    'llama.cpp/glimmer',
+    '--thinking',
+    effort,
+    '--tools',
+    task.symbol ? 'read,vault_append' : isLookup ? 'read' : 'read,edit',
+    '--max-time',
+    '55s',
+    task.prompt,
+  ], { encoding: 'utf8', timeout: 65000, maxBuffer: 8 << 20 });
+  const seconds = (Date.now() - start) / 1000;
+  const messages = run.stdout.split('\n').filter((s) => s.startsWith('{')).map((s) => JSON.parse(s)).filter(
+    (e) => e.type === 'message_end',
+  ).map((e) => e.message);
+  const replies = messages.filter((m) => m.role === 'assistant');
+  const calls = replies.flatMap((m) =>
+    m.content.filter((c) => c.type === 'toolCall').map((c) => [c.name, c.arguments.path])
+  );
+  const answer =
+    replies.at(-1)?.content.filter((c) => c.type === 'text').map((c) => c.text).join('').trim() || '';
+  const original = 'bench/mock/kettle/src';
+  const before = readdirSync(original);
+  const after = readdirSync(dir);
+  const changed = [...new Set([...before, ...after])].filter((f) =>
+    !before.includes(f) || !after.includes(f) ||
+    !readFileSync(`${dir}/${f}`).equals(readFileSync(`${original}/${f}`))
+  );
+  let correct = task.answer?.test(answer) && !changed.length;
+  let learned;
+  if (task.symbol) {
+    const script =
+      `import { recallText } from './lib/recall.mjs'; console.log(recallText(process.argv[1], '/mock/kettle'));`;
+    const replay = spawnSync('bwrap', [
+      ...base,
+      '--setenv',
+      'SNAWYS_VAULT',
+      '/mock/vault',
+      '--ro-bind',
+      vault,
+      '/mock/vault',
+      '--ro-bind',
+      resolve(root, 'lib'),
+      '/libsrc/lib',
+      '--chdir',
+      '/libsrc',
+      'node',
+      '--input-type=module',
+      '-e',
+      script,
+      task.prompt,
+    ], { encoding: 'utf8' });
+    if (replay.status !== 0) throw Error(replay.stderr);
+    learned = replay.stdout.split('\n').some((line) =>
+      line.includes(task.symbol) && line.includes(`src/${task.file}.js`) && task.answer.test(line)
+    );
+  }
+  if (task.test) {
+    const code =
+      `import assert from 'node:assert/strict'; import * as m from '/src/${task.file}.js'; ${task.test}`;
+    const test = spawnSync('bwrap', [
+      ...base,
+      '--ro-bind',
+      dir,
+      '/src',
+      'prlimit',
+      '--cpu=2',
+      '--fsize=1048576',
+      '--nproc=64',
+      '--',
+      'node',
+      '--input-type=module',
+      '-e',
+      code,
+    ], { timeout: 3000 });
+    if (test.stderr.toString().startsWith('bwrap:')) throw Error(test.stderr.toString());
+    const expected = [task.file, task.also].filter(Boolean).map((name) => `${name}.js`);
+    correct = changed.sort().join() === expected.sort().join() && test.status === 0;
+  }
+  const hasReport = !task.test || !/^(yes|no)\.?$/i.test(answer);
+  const complete = run.status === 0 && replies.at(-1)?.stopReason === 'stop' && !!answer && hasReport;
+  console.log(JSON.stringify({
+    id: task.id,
+    correct,
+    complete,
+    learned,
+    line: !!answer && !answer.includes('\n'),
+    seconds,
+    tokens: replies.reduce((n, m) => n + m.usage.output, 0),
+    calls,
+    errors: messages.filter((m) => m.isError).map((m) => m.content[0].text.slice(0, 130)),
+    answer,
+    stderr: run.stderr.slice(-140),
+  }));
+}
+for (const task of suites[group]) {
+  if (ids.length && !ids.includes(task.id)) continue;
+  const dir = mkdtempSync(resolve(tmpdir(), 'muse-'));
+  try {
+    trial(task, dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
