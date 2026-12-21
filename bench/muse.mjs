@@ -132,7 +132,27 @@ const fridge = appliance('fridge', ['f-defrost', 'f-door', 'f-lag'], [
       assert.equal(m.SENSOR_LAG_C,1); assert.equal(m.COMPRESSOR_MAX_RUN_MINUTES,45);`,
   },
 ]);
-const suites = { train, hold, learn, audit, lessons, known, toaster, fridge };
+const transfer = [
+  {
+    id: 'interval', file: 'alarm',
+    prompt: 'Let ringTimes take an optional gap in seconds. Zero means simultaneous rings. Keep the current defaults, ring count and snooze behavior.',
+    test: `assert.deepEqual(m.ringTimes(2,0),[2,2,2]); assert.deepEqual(m.ringTimes(2,5),[2,7,12]);
+      assert.deepEqual(m.ringTimes(2),[2,12,22]); assert.deepEqual(m.snooze(2),[47,57,67]);`,
+  },
+  {
+    id: 'door-state', project: 'fridge', file: 'door',
+    prompt: 'Export doorState(secondsOpen) alongside the door constants. Return "normal" before the alarm, "alarm" from the alarm threshold, and "paused" from the compressor pause threshold. Use the existing thresholds.',
+    test: `for (const [s,state] of [[0,'normal'],[59,'normal'],[60,'alarm'],[119,'alarm'],[120,'paused'],[999,'paused']])
+      assert.equal(m.doorState(s),state); assert.equal(m.RESUME_DELAY_SECONDS,30);`,
+  },
+  {
+    id: 'capacity', project: 'toaster', file: 'tray',
+    prompt: 'Export remainingGrams(grams) from the crumb tray module. Return unused capacity, clamped between zero and the current full threshold. Keep fractional grams and preserve isTrayFull.',
+    test: `for (const [g,left] of [[-4,40],[0,40],[5.25,34.75],[40,0],[100,0]])
+      assert.equal(m.remainingGrams(g),left); assert.equal(m.isTrayFull(40),true); assert.equal(m.isTrayFull(39),false);`,
+  },
+];
+const suites = { train, hold, learn, audit, lessons, known, toaster, fridge, transfer };
 const base = [
   '--die-with-parent',
   '--unshare-all',
@@ -227,6 +247,8 @@ function trial(task, scratch) {
   const isLookup = !task.test && !canLearn;
   if (isLookup) {
     args.push('--setenv', 'SNAWYS_MUSE_MODE', 'ask');
+  } else if (task.test && process.env.SNAWYS_MUSE_MODE === 'patch') {
+    args.push('--setenv', 'SNAWYS_MUSE_MODE', 'patch');
   }
   const start = Date.now();
   const run = spawnSync('bwrap', [
