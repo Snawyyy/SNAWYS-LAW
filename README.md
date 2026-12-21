@@ -145,6 +145,13 @@ default coding prompt for that invocation. They are not a sandbox: read
 can still access files and URLs. The installed branch rules apply to all
 models.
 
+If a reviewer will run the tests and the test files are mounted read-only,
+use `SNAWYS_MUSE_MODE=patch` with `--tools read,edit --approval-mode always-ask`.
+This mode blocks other tools and skips lesson writes. It tells Muse to stop
+after editing and report that tests were not run. It does not restrict
+paths: enforce write limits outside omp. Leave the mode unset when Muse
+should write or run tests.
+
 When omp offers a direct vault append tool, Muse gets the order of steps
 for saving a missing fact. It should read the source and skill first, then
 write the question and answer together. With only append permission it
@@ -158,6 +165,10 @@ for suite in train learn hold audit; do
   MUSE_PROMPT=omp/muse.md node bench/muse.mjs "$suite" . medium
 done
 ```
+
+Compare `MUSE_PROMPT=omp/muse.md node bench/muse.mjs transfer . medium`
+with the same command prefixed by `SNAWYS_MUSE_MODE=patch`. This suite
+grades one change per project. Only coding trials use patch mode.
 
 Use `toaster` and `fridge` to test a larger vault with stale notes and
 overlapping project names. Each suite asks three questions and grades

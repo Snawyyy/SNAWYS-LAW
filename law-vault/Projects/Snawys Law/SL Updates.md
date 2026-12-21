@@ -4,6 +4,7 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-21
+- Opt-in Muse patch mode leaves tests to the reviewer and limits tools to read and edit. [[muse-agent-bench]]
 - Muse: each recall lead now comes with note text up to 7 lines each side (`CHUNK_RADIUS`), 5,000 characters total (`CHUNK_BUDGET`), at most 7 leads. Separate instructions for local fixes and interface changes. Toaster and Fridge trials: [[muse-agent-bench]].
 - Small vaults find a symbol-only snooze lesson after writing it: 3/3 replay locations vs none. [[muse-agent-bench]]
 - Direct vault lesson sequence: 7/7 skill reads before writing vs 4/7, 7/7 recalled vs 6/7. Do not request corrections in append-only sessions. [[muse-agent-bench]]

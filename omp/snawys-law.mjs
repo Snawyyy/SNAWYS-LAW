@@ -22,7 +22,9 @@ const SUBAGENT = 'sub';
 
 export default function snawysLaw(pi) {
   pi.setLabel("Snawy's Law");
-  const isLookup = process.env.SNAWYS_MUSE_MODE === 'ask';
+  const mode = process.env.SNAWYS_MUSE_MODE;
+  const isLookup = mode === 'ask';
+  const isPatch = mode === 'patch';
   let text = null;
   let calls = [];
   let prompt = '';
@@ -42,7 +44,13 @@ export default function snawysLaw(pi) {
     cwd = ctx.cwd;
     text ??= sessionText(ctx.cwd, { isSubagent: ctx.agent?.kind === SUBAGENT });
     const result = { systemPrompt: [...event.systemPrompt, text] };
-    if (!isLookup) {
+    if (isPatch) {
+      result.systemPrompt.push(
+        'Patch only. The reviewer owns all testing. Tests are read-only. Resolve the request from the relevant source, ' +
+        'not by exploring tests or tooling. After all requested edits succeed, stop using tools and report what changed and that tests were not run.',
+        'Use native tool calls only. Never print tool markup. For a self-contained function, read its definition and patch it directly.',
+      );
+    } else if (!isLookup) {
       const append = pi.getActiveTools().find((name) => /(?:^|__)vault_append$/.test(name));
       if (append) result.systemPrompt.push(lessonWorkflow(append));
     }
@@ -58,11 +66,14 @@ export default function snawysLaw(pi) {
     if (isLookup && event.toolName !== 'read') {
       return { block: true, reason: 'Lookup only. Answer the question without changing files.' };
     }
-    calls.push({ name: event.toolName, input: event.input });
+    if (isPatch && event.toolName !== 'read' && event.toolName !== 'edit') {
+      return { block: true, reason: 'Patch only. Use read and edit; the reviewer runs tests.' };
+    }
+    if (!isLookup && !isPatch) calls.push({ name: event.toolName, input: event.input });
     return undefined;
   });
   pi.on('session_stop', () => {
-    if (isLookup) {
+    if (isLookup || isPatch) {
       return undefined;
     }
     // omp also exposes MCP commands through bash.
