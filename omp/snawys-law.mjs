@@ -13,7 +13,7 @@
 
 import { sessionText } from '../lib/law.mjs';
 import { recallText } from '../lib/recall.mjs';
-import { stopNudge } from '../lib/learn.mjs';
+import { lessonWorkflow, stopNudge } from '../lib/learn.mjs';
 import { logContext } from '../lib/logs.mjs';
 
 const REVIVE = 'revive';
@@ -42,6 +42,10 @@ export default function snawysLaw(pi) {
     cwd = ctx.cwd;
     text ??= sessionText(ctx.cwd, { isSubagent: ctx.agent?.kind === SUBAGENT });
     const result = { systemPrompt: [...event.systemPrompt, text] };
+    if (!isLookup) {
+      const append = pi.getActiveTools().find((name) => /(?:^|__)vault_append$/.test(name));
+      if (append) result.systemPrompt.push(lessonWorkflow(append));
+    }
     const recall = recallText(event.prompt, ctx.cwd, recallSession);
     const hasRecall = recall !== '';
     if (hasRecall) {
@@ -62,11 +66,13 @@ export default function snawysLaw(pi) {
       return undefined;
     }
     // omp also exposes MCP commands through bash.
-    const canWrite = pi.getActiveTools().some((name) => name === 'bash' || /vault_(append|replace|create)$/.test(name));
+    const tools = pi.getActiveTools();
+    const canReplace = tools.some((name) => name === 'bash' || /(?:^|__)vault_replace$/.test(name));
+    const canWrite = canReplace || tools.some((name) => /(?:^|__)vault_(append|create)$/.test(name));
     if (!canWrite) {
       return undefined;
     }
-    const nudge = stopNudge({ calls, prompt, cwd, sent });
+    const nudge = stopNudge({ calls, prompt, cwd, sent, canReplace });
     const isDue = nudge !== null;
     if (!isDue) {
       return undefined;

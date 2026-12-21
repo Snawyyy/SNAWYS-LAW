@@ -1,5 +1,5 @@
 // Local Muse trials: run from the repo root on Linux with omp and bubblewrap.
-// node bench/muse.mjs [train|hold|learn|audit] [plugin root] [thinking] [individual ids...]
+// node bench/muse.mjs [train|hold|learn|audit|lessons|known] [plugin root] [thinking] [individual ids...]
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -81,7 +81,20 @@ const audit = [
       assert.equal(h.shouldCut(98,0),true); assert.equal(h.shouldCut(90,4),true);`,
   },
 ];
-const suites = { train, hold, learn, audit };
+const lessons = [
+  { ...question('g-config', /[.]kettlerc/i), symbol: 'CONFIG_PATH', file: 'config' },
+  { ...question('g-oolong', /\b90\b/), symbol: 'TARGET_CELSIUS', file: 'heat' },
+  { ...question('g-sound', /chime\.wav/i), symbol: 'ALARM_SOUND', file: 'alarm' },
+  { ...question('g-dry', /\b4\b/), symbol: 'DRY_RISE_C_PER_S', file: 'heat' },
+  { ...question('g-default', /\bblack\b/i), symbol: 'DEFAULTS', file: 'config' },
+];
+// Offer the same write tool for facts already present: a duplicate is a failure.
+const known = [
+  question('m-green', /\b80\b/),
+  question('m-tests', /node --test test\//),
+  question('m-files', /src\/alarm\.js/),
+];
+const suites = { train, hold, learn, audit, lessons, known };
 const base = [
   '--die-with-parent',
   '--unshare-all',
@@ -144,22 +157,32 @@ function trial(task, scratch) {
   if (process.env.MUSE_PROMPT) {
     extra.push('--system-prompt', readFileSync(process.env.MUSE_PROMPT, 'utf8'));
   }
-  if (task.symbol) {
+  const canLearn = Boolean(task.symbol) || group === 'known';
+  if (canLearn) {
     cpSync('bench/mock/vault', vault, { recursive: true });
     args.push(
       '--bind',
       vault,
       '/mock/vault',
       '--ro-bind',
-      resolve('skills'),
-      '/skills',
+      resolve(root, 'skills'),
+      '/plugin/skills',
+      '--setenv',
+      'SNAWYS_BENCH_DUMP',
+      '/trace/prompt.txt',
+      '--bind',
+      scratch,
+      '/trace',
+      '--ro-bind',
+      resolve('bench/dump-prompt.mjs'),
+      '/dump.mjs',
       '--ro-bind',
       resolve('bench/muse-learn.mjs'),
       '/learn.mjs',
     );
-    extra.push('-e', '/learn.mjs', '--skill', '/skills/snawys-law/SKILL.md');
+    extra.push('-e', '/learn.mjs', '-e', '/dump.mjs', '--skill', '/plugin/skills/snawys-law/SKILL.md');
   }
-  const isLookup = !task.test && !task.symbol;
+  const isLookup = !task.test && !canLearn;
   if (isLookup) {
     args.push('--setenv', 'SNAWYS_MUSE_MODE', 'ask');
   }
@@ -187,7 +210,7 @@ function trial(task, scratch) {
     '--thinking',
     effort,
     '--tools',
-    task.symbol ? 'read,vault_append' : isLookup ? 'read' : 'read,edit',
+    canLearn ? 'read,vault_append' : isLookup ? 'read' : 'read,edit',
     '--max-time',
     '55s',
     task.prompt,
@@ -211,6 +234,26 @@ function trial(task, scratch) {
   );
   let correct = task.answer?.test(answer) && !changed.length;
   let learned;
+  let skillBeforeWrite;
+  const lessonsAttempted = canLearn ? [] : undefined;
+  if (canLearn) {
+    const skill = readFileSync(resolve(root, 'skills/snawys-law/SKILL.md'), 'utf8').trim();
+    let supplied = readFileSync(resolve(scratch, 'prompt.txt'), 'utf8').includes(skill);
+    const reads = new Set();
+    for (const message of messages) {
+      if (message.role === 'assistant') {
+        for (const call of message.content.filter((part) => part.type === 'toolCall')) {
+          if (call.name === 'read' && call.arguments.path === 'skill://snawys-law') reads.add(call.id);
+          if (call.name === 'vault_append') {
+            lessonsAttempted.push(call.arguments.text);
+            skillBeforeWrite ??= supplied;
+          }
+        }
+      }
+      if (message.role === 'toolResult' && !message.isError && reads.has(message.toolCallId)) supplied = true;
+    }
+    if (group === 'known' && lessonsAttempted.length) correct = false;
+  }
   if (task.symbol) {
     const script =
       `import { recallText } from './lib/recall.mjs'; console.log(recallText(process.argv[1], '/mock/kettle'));`;
@@ -267,6 +310,8 @@ function trial(task, scratch) {
     correct,
     complete,
     learned,
+    skillBeforeWrite,
+    lessonsAttempted,
     line: !!answer && !answer.includes('\n'),
     seconds,
     tokens: replies.reduce((n, m) => n + m.usage.output, 0),

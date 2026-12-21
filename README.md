@@ -143,6 +143,11 @@ default coding prompt for that invocation. They are not a sandbox: read
 can still access files and URLs. The installed branch rules apply to all
 models.
 
+When omp offers a direct vault append tool, Muse gets the order of steps
+for saving a missing fact. It should read the source and skill first, then
+write the question and answer together. With only append permission it
+does not get asked to reword a missed lesson by adding a second copy.
+
 To benchmark from the clone on Linux with Node, omp, bubblewrap, prlimit
 and local llama.cpp serving `glimmer`:
 
@@ -151,6 +156,11 @@ for suite in train learn hold audit; do
   MUSE_PROMPT=omp/muse.md node bench/muse.mjs "$suite" . medium
 done
 ```
+
+Use `lessons` for five more missing facts and `known` to check that
+already documented answers cause no writes. `skillBeforeWrite` records
+whether the skill was supplied before the first append attempt. Inspect
+`lessonsAttempted` for repeated or inaccurate entries, not proof of success.
 
 For stock, omit `MUSE_PROMPT` and replace `.` with a trusted main checkout.
 Each JSON line records one session, capped at 55 seconds. `correct`

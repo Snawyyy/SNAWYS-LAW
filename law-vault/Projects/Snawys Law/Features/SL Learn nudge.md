@@ -31,3 +31,4 @@ back for the same request. `lib/learn.mjs`.
 - Judge a change with `node bench/nudge-replay.mjs <base> <ab label>`:
   both versions' decision on the same recorded runs.
   [[Memory/snawys-law/nudge-fix-2026-12-15|nudge-fix-2026-12-15]]
+lessonWorkflow names a direct vault_append tool in omp outside ask mode. stopNudge skips rewording with canReplace=false: a second append leaves duplicates. Bash may expose replacement commands. [[muse-agent-bench]]
