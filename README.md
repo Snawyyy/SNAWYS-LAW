@@ -27,6 +27,8 @@ Ask for a table, or just say "table", to get one instead of a one-line reply.
   does (`lib/english-words.txt`, OpenSubtitles counts from
   [FrequencyWords](https://github.com/hermitdave/FrequencyWords), CC BY-SA
   4.0), so chat like "continue" or "great, go ahead" recalls nothing.
+  In small vaults a topic can appear in up to 14 lines and still be
+  specific enough to find a lesson from a single keyword.
   Note text a session was already shown is not sent again; its lead
   says so.
 - A resumed session (`--resume`, `--continue`, a fork) gets neither start

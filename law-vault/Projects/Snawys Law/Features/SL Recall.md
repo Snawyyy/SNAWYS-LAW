@@ -14,7 +14,7 @@ shows the line), built by
   weighed by how much more often the vault uses it than everyday English
   (`lib/english-words.txt`), so chat like "continue" recalls nothing.
   A line's shared words must be as telling as one word found in 1% of
-  the vault's lines, or in `MIN_TELLING_LINES` 12 in a smaller vault, so
+  the vault's lines, or in `MIN_TELLING_LINES` 14 in a smaller vault, so
   a young vault still answers one-topic prompts.
   [[recall-floor-2026-12-18]]
   Lines naming a file that matches the task get a pointer bonus; lines

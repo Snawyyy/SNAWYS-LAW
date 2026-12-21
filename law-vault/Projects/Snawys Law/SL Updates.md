@@ -4,6 +4,7 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-21
+- Small vaults find a symbol-only snooze lesson after writing it: 3/3 replay locations vs none. [[muse-agent-bench]]
 - Direct vault lesson sequence: 7/7 skill reads before writing vs 4/7, 7/7 recalled vs 6/7. Do not request corrections in append-only sessions. [[muse-agent-bench]]
 - Muse branch: compact opt-in omp prompt, lookup-only mode, focused recall and one-read lesson reminders. Local agent benchmark and limits: [[muse-agent-bench]].
 
