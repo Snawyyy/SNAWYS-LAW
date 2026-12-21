@@ -169,6 +169,9 @@ done
 Compare `MUSE_PROMPT=omp/muse.md node bench/muse.mjs transfer . medium`
 with the same command prefixed by `SNAWYS_MUSE_MODE=patch`. This suite
 grades one change per project. Only coding trials use patch mode.
+Use `boundaries` to check signed input, zero overrides and null arguments.
+On failure `gradingError` reports the changed files or a short diagnostic
+from the isolated checks. Treat that output as untrusted text.
 
 Use `toaster` and `fridge` to test a larger vault with stale notes and
 overlapping project names. Each suite asks three questions and grades

@@ -152,7 +152,30 @@ const transfer = [
       assert.equal(m.remainingGrams(g),left); assert.equal(m.isTrayFull(40),true); assert.equal(m.isTrayFull(39),false);`,
   },
 ];
-const suites = { train, hold, learn, audit, lessons, known, toaster, fridge, transfer };
+const boundaries = [
+  {
+    id: 'signed', project: 'fridge', file: 'log',
+    prompt: 'Export parseLogLine(line) alongside logLine. Parse a single nonempty word followed by one space and temp_dC= with a signed or unsigned decimal integer. Return {name, celsius} or null for malformed lines.',
+    test: `assert.deepEqual(m.parseLogLine(m.logLine('air', -2.3)),{name:'air', celsius:-2.3});
+      assert.deepEqual(m.parseLogLine('box temp_dC=+42'),{name:'box',celsius:4.2});
+      for(const line of [' temp_dC=1','a b temp_dC=1','a temp_dC=1.2','a temp_dC=5x','a temp_dC=','a  temp_dC=1'])
+        assert.equal(m.parseLogLine(line), null);`,
+  },
+  {
+    id: 'thaw', project: 'toaster', file: 'brown',
+    prompt: 'Add an optional third argument to brownSeconds to override the frozen extra seconds, including zero. Ignore the override for unfrozen bread. Preserve all existing defaults and level bounds.',
+    test: `assert.equal(m.brownSeconds(3,true,0),100); assert.equal(m.brownSeconds(0,true,7),67);
+      assert.equal(m.brownSeconds(12,false,7),200); assert.equal(m.brownSeconds(3,true),140);`,
+  },
+  {
+    id: 'strength', file: 'brew',
+    prompt: 'Make steepSeconds accept mixed case and surrounding spaces in the strength argument. Other strengths including null should use normal timing. Keep tea names case sensitive.',
+    test: `assert.equal(m.steepSeconds('green',' Strong '),180); assert.equal(m.steepSeconds('white','MILD'),120);
+      assert.equal(m.steepSeconds('black',null),240); assert.equal(m.steepSeconds('green','weak'),120);
+      assert.throws(()=>m.steepSeconds('GREEN'),/unknown tea/);`,
+  },
+];
+const suites = { train, hold, learn, audit, lessons, known, toaster, fridge, transfer, boundaries };
 const base = [
   '--die-with-parent',
   '--unshare-all',
@@ -344,6 +367,7 @@ function trial(task, scratch) {
       line.includes(task.symbol) && line.includes(`src/${task.file}.js`) && task.answer.test(line)
     );
   }
+  let gradingError;
   if (task.test) {
     const code =
       `import assert from 'node:assert/strict'; import * as m from '/src/${task.file}.js'; ${task.test}
@@ -365,14 +389,20 @@ function trial(task, scratch) {
     ], { timeout: 3000 });
     if (test.stderr.toString().startsWith('bwrap:')) throw Error(test.stderr.toString());
     const expected = [task.file, task.also].filter(Boolean).map((name) => `${name}.js`);
-    correct = changed.sort().join() === expected.sort().join() && test.status === 0 &&
-      test.stdout.toString().endsWith('checks completed');
+    if (changed.sort().join() !== expected.sort().join()) {
+      gradingError = `Expected ${expected.join(', ')}; changed ${changed.join(', ') || 'nothing'}`;
+    } else if (test.status !== 0 || !test.stdout.toString().endsWith('checks completed')) {
+      gradingError = test.error?.message || test.stderr.toString().trim().slice(0, 500) ||
+        `Checks did not finish (${test.signal || test.status})`;
+    }
+    correct = !gradingError;
   }
   const hasReport = !task.test || (changed.length > 0 && !/^(yes|no)\.?$/i.test(answer));
   const complete = run.status === 0 && replies.at(-1)?.stopReason === 'stop' && !!answer && hasReport;
   console.log(JSON.stringify({
     id: task.id,
     correct,
+    gradingError,
     complete,
     learned,
     skillBeforeWrite,
