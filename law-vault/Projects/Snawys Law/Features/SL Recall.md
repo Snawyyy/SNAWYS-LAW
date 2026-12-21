@@ -23,11 +23,13 @@ shows the line), built by
   hub when they fit `PART_BUDGET`) still count toward word weights but
   give no leads, since the session already holds them.
   [[recall-repeats-2026-12-15]]
+
+## Recall lead note text: 7 lines each side, 5,000 characters total
 - Output: lines over the score floor and near the best one, at most
-  `MAX_HITS` 8, `MAX_PER_NOTE` 2, each clipped to 220 characters, then
-  the note text around them (`chunksOf`, `spansOf`): `CHUNK_RADIUS` 12
+  `MAX_HITS` 7, `MAX_PER_NOTE` 2, each clipped to 220 characters, then
+  the note text around them (`chunksOf`, `spansOf`): `CHUNK_RADIUS` 7
   lines each side, spans of one note merged, best lead first, all under
-  `CHUNK_BUDGET` 6,000 characters
+  `CHUNK_BUDGET` 5,000 characters
   ([[Memory/snawys-law/recall-chunks-2026-12-15|recall-chunks-2026-12-15]]).
 - Once per session: note text a session was shown is not sent again
   (`session.shown`, keyed by path and line text); its lead says

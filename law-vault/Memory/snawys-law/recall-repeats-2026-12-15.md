@@ -28,7 +28,7 @@ Wiki: [[SL Recall]], [[SL Bench]]
 | Recall chars, 18 fresh prompts | 80,221 | 80,822 |
 | Of those, already held | 5,206 | 63 |
 
-- Same budget, so the freed room goes to notes the session lacks.
+- Same budget in that trial, so the freed room goes to notes the session lacks. Current Muse limits: 7 lines each side, 5,000 characters total ([[SL Recall]]).
 
 ## Note text sent once per session
 - `recallText(prompt, cwd, session)` keeps `session.shown`, keys of note
