@@ -12,7 +12,7 @@ Every file in the plugin repo and its job. A new file gets its line here.
   both, `loadedNotes` (the notes the project part holds whole),
   `pluginNotesLine`. `PART_BUDGET` 9,500. [[SL Session text]]
 - `lib/recall.mjs`: the per-prompt leads. `recallText`, `recallRanking`
-  (for `--explain`), `terms`, `memoryFolderFor`; `notesFor` picks the
+  (for `--explain`), `canRecall` (could any line come back), `terms`, `memoryFolderFor`; `notesFor` picks the
   corpus. [[SL Recall]]
 - `lib/learn.mjs`: the stop nudges. `stopNudge`, `learnNudge`,
   `recallMissNudge`, `lessonFound`, `isNudgeText`, `isNoticeText`, `toolKind`,

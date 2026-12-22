@@ -8,6 +8,9 @@ Changes that landed in the plugin, by day, newest first. Seeded
   summary) are no request: reminders quoting one fell from 13 to 0 over 25
   real sessions, and leads sent for them from 119,062 characters to 0.
   [[Memory/snawys-law/notices-2026-12-22|notices-2026-12-22]]
+- No rewording is asked for after requests like "done" or "yes", which
+  find no line whatever it says (`canRecall`): 172 to 157 reminders over
+  40 real sessions. [[Memory/snawys-law/notices-2026-12-22|notices-2026-12-22]]
 
 ## 2026-12-18
 - 1.9.1 fixes Codex repeat detection at the hook entry point. Targeted

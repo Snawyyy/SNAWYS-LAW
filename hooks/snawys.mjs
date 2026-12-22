@@ -464,12 +464,28 @@ function stopSelfTest() {
     input: JSON.stringify({ transcript_path: path, stop_hook_active: active, session_id: 's2', ...extra }),
     encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: vault, CLAUDE_CONFIG_DIR: config },
   }).stdout;
-  const unfound = transcript([read('/src/a.rs'), read('/src/b.rs'), { type: 'tool_use',
-    name: 'mcp__plugin_snawys_law_vault__vault_append', input: { note: 'x', text: 'the eaves_gutter holds the hornets nest' } }]);
-  const miss = JSON.parse(stopIn(unfound, false));
+  const mock = fileURLToPath(new URL('../bench/mock/', import.meta.url));
+  const lessonFor = (prompt, session) => {
+    const path = join(root, `${session}.jsonl`);
+    writeFileSync(path, [
+      { type: 'user', message: { role: 'user', content: prompt } },
+      { type: 'assistant', message: { content: [read('/src/a.rs'), read('/src/b.rs'), { type: 'tool_use',
+        name: 'mcp__plugin_snawys_law_vault__vault_append', input: { note: 'x', text: 'the eaves_gutter holds the hornets nest' } }] } },
+    ].map((entry) => JSON.stringify(entry)).join('\n'));
+    return () => spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'stop'], {
+      input: JSON.stringify({ transcript_path: path, session_id: session, cwd: join(mock, 'kettle') }),
+      encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: join(mock, 'vault'), CLAUDE_CONFIG_DIR: config },
+    }).stdout;
+  };
+  const stopUnfound = lessonFor('Why did the breaker trip when the kettle boiled?', 's2');
+  const miss = JSON.parse(stopUnfound());
   assert.equal(miss.decision, 'block');
-  assert.match(miss.reason, /does not come back in the vault leads[\s\S]*"where is it\?"/);
-  assert.equal(stopIn(unfound, true), '');
+  assert.match(miss.reason, /does not come back in the vault leads[\s\S]*"Why did the breaker trip/);
+  assert.equal(stopUnfound(), '');
+  // Words too everyday to find any line: no rewording would help.
+  for (const [index, prompt] of ['done', 'yes.', 'where is it?'].entries()) {
+    assert.equal(lessonFor(prompt, `short${index}`)(), '', prompt);
+  }
   const first = JSON.parse(stopIn(codeOnly, false, { session_id: 's3' }));
   assert.match(first.reason, /Start the line with what the request asked, in its words \("where is it\?"\)/);
   assert.equal(stopIn(codeOnly, true, { session_id: 's3' }), '');
@@ -501,7 +517,6 @@ function stopSelfTest() {
   ].map((entry) => JSON.stringify(entry)).join('\n'));
   assert.match(JSON.parse(stopIn(pasted, false, { session_id: 'n9' })).reason, /what is this\?/);
   // A lesson the request's recall brings back needs nothing more.
-  const mock = fileURLToPath(new URL('../bench/mock/', import.meta.url));
   const found = join(root, 'found.jsonl');
   writeFileSync(found, [
     { type: 'user', message: { role: 'user', content: 'Why did the breaker trip when the kettle boiled?' } },
