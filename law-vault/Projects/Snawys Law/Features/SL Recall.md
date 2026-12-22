@@ -30,6 +30,8 @@ The vault lines given with each prompt as `path:line: text` leads, built by
   lines each side, spans of one note merged, best lead first, all under
   `CHUNK_BUDGET` 6,000 characters
   ([[Memory/snawys-law/recall-chunks-2026-12-15|recall-chunks-2026-12-15]]).
+- A host's notice (`isNoticeText` in `lib/learn.mjs`) gets no leads: the
+  `prompt` hook returns nothing for it.
 - Once per session: note text a session was shown is not sent again
   (`session.shown`, keyed by path and line text); its lead says
   `(shown earlier this session)`. State: Claude Code and Codex

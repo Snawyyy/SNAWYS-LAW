@@ -25,3 +25,4 @@ wiki page with a `Wiki: [[page]]` line.
 - [[Memory/snawys-law/start-reads-2026-12-18|start-reads-2026-12-18]] - project folder in start text, SL Code as a fact: tool calls inside run-to-run spread, neither taken
 - [[Memory/snawys-law/limits-2026-12-18|limits-2026-12-18]] - why the measurable gains are used up on Opus agents, and what needs a paid key or Codex
 - [[topic-page]] - Why the cloud and alarm prompts needed a wiki title fallback.
+- [[Memory/snawys-law/notices-2026-12-22|notices-2026-12-22]] - background and compaction notices are no request: reminders quoting one 13 to 0, their leads 119,062 characters to 0

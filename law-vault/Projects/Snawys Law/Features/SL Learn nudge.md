@@ -25,6 +25,7 @@ back for the same request. `lib/learn.mjs`.
   `<config>/.snawys-law-recall/<session>.learn.json`; with no record,
   `stop_hook_active` counts as both sent. omp `session_stop` keeps it in
   the extension and returns the text as `additionalContext`.
+- Host notices: [[Memory/snawys-law/notices-2026-12-22|notices-2026-12-22]]
 - Measure with `node bench/learn-check.mjs` (no model): is each
   `mock-gaps.json` lesson found by its own question, in the old written
   form and in the request form. [[learn-loop-2026-12-15]]

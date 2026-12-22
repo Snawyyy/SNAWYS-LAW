@@ -3,6 +3,12 @@
 Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
+## 2026-12-22
+- A host's own notices (a background command that ended, a compaction
+  summary) are no request: reminders quoting one fell from 13 to 0 over 25
+  real sessions, and leads sent for them from 119,062 characters to 0.
+  [[Memory/snawys-law/notices-2026-12-22|notices-2026-12-22]]
+
 ## 2026-12-18
 - 1.9.1 fixes Codex repeat detection at the hook entry point. Targeted
   reminders now fire for 3 of 3 repeat types, up from 0. [[codex-tool-use]]

@@ -15,7 +15,7 @@ Every file in the plugin repo and its job. A new file gets its line here.
   (for `--explain`), `terms`, `memoryFolderFor`; `notesFor` picks the
   corpus. [[SL Recall]]
 - `lib/learn.mjs`: the stop nudges. `stopNudge`, `learnNudge`,
-  `recallMissNudge`, `lessonFound`, `isNudgeText`, `toolKind`,
+  `recallMissNudge`, `lessonFound`, `isNudgeText`, `isNoticeText`, `toolKind`,
   `needsLesson`. [[SL Learn nudge]]
 - `lib/vault.mjs`: the vault on disk. `vaultDir` (`carriedVault`),
   `readProjects`, `projectForCwd`, `frontmatterFolders`,
@@ -66,6 +66,8 @@ Every file in the plugin repo and its job. A new file gets its line here.
   calls. `ab-portsapp.json`: its PortsApp question. `ab-arena.json`: a coding
   task on the World Wide Web game (`repo`, `clone`, `check` keys: one
   clone per run, diff and check scored).
+- `notice-replay.mjs`: two versions' Stop and prompt hooks on real Claude
+  Code transcripts, at the turns a host's notice started. No model.
 - `nudge-replay.mjs`: two versions' learn nudge decision on the same
   recorded `ab.mjs` runs, no model.
 - `learn-ab.mjs`, `learn-tasks.json`: subagent test of the learn loop

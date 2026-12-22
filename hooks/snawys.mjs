@@ -30,7 +30,7 @@ import {
   rulesText, projectText, startPart, PART_BUDGET, CODEX_TOOL_RULE,
 } from '../lib/law.mjs';
 import { recallText, terms } from '../lib/recall.mjs';
-import { stopNudge, isNudgeText } from '../lib/learn.mjs';
+import { stopNudge, isNoticeText, isNudgeText } from '../lib/learn.mjs';
 import { compactLog } from '../lib/logs.mjs';
 
 const UNSAFE_ID_CHARS = /[^A-Za-z0-9-]/g;
@@ -199,8 +199,18 @@ function startOutput(payload, text) {
   return isWrapped ? JSON.stringify(envelope) : part;
 }
 
+// Claude Code marks who a user message came from, and its own summaries.
+const HUMAN = 'human';
+
+function isNotice(entry, text) {
+  const origin = entry.origin?.kind;
+  const isFromHost = typeof origin === 'string' && origin !== HUMAN;
+  return isFromHost || entry.isCompactSummary === true || (origin !== HUMAN && isNoticeText(text));
+}
+
 // The user's last prompt and the tool calls since, from a Claude Code
-// transcript. A nudge the host logged as a user message is not a prompt.
+// transcript. A nudge or a notice the host logged as a user message is not
+// a prompt.
 function lastTask(transcriptPath) {
   let lines = [];
   try {
@@ -219,7 +229,7 @@ function lastTask(transcriptPath) {
     }
     const content = entry?.message?.content;
     const text = entry.type === 'user' ? promptTextOf(content) : '';
-    const isPrompt = text !== '' && entry.isMeta !== true && !isNudgeText(text);
+    const isPrompt = text !== '' && entry.isMeta !== true && !isNudgeText(text) && !isNotice(entry, text);
     if (isPrompt) {
       calls = [];
       prompt = text;
@@ -463,6 +473,33 @@ function stopSelfTest() {
   const first = JSON.parse(stopIn(codeOnly, false, { session_id: 's3' }));
   assert.match(first.reason, /Start the line with what the request asked, in its words \("where is it\?"\)/);
   assert.equal(stopIn(codeOnly, true, { session_id: 's3' }), '');
+  // Work after a host's notice belongs to the user's last request: the
+  // nudge quotes that one, once, and never the notice.
+  const notices = [
+    { type: 'user', origin: { kind: 'task-notification' }, message: { role: 'user', content: '<task-notification> <task-id>b1</task-id>' } },
+    { type: 'user', isCompactSummary: true, message: { role: 'user', content: 'This session is being continued from a previous conversation that ran out of context.' } },
+    { type: 'user', message: { role: 'user', content: '<system-reminder>\n[SYSTEM NOTIFICATION - NOT USER INPUT]' } },
+  ];
+  notices.forEach((notice, index) => {
+    const path = join(root, `notice${index}.jsonl`);
+    const work = { type: 'assistant', message: { content: [read('/src/c.rs'), read('/src/d.rs')] } };
+    writeFileSync(path, `${readFileSync(codeOnly, 'utf8')}\n${JSON.stringify(notice)}\n${JSON.stringify(work)}`);
+    const session = { session_id: `n${index}` };
+    assert.match(JSON.parse(stopIn(path, false, session)).reason, /in its words \("where is it\?"\)/);
+    assert.equal(stopIn(path, false, session), '');
+    const leads = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'prompt'], {
+      input: JSON.stringify({ prompt: notice.message.content, cwd: join(fileURLToPath(new URL('../bench/mock/', import.meta.url)), 'kettle') }),
+      encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: vault },
+    });
+    assert.equal(leads.stdout, '', leads.stderr);
+  });
+  // The user's own words count, also when they open with a pasted notice.
+  const pasted = join(root, 'pasted.jsonl');
+  writeFileSync(pasted, [
+    { type: 'user', origin: { kind: 'human' }, message: { role: 'user', content: '<task-notification> what is this?' } },
+    { type: 'assistant', message: { content: [read('/src/a.rs'), read('/src/b.rs')] } },
+  ].map((entry) => JSON.stringify(entry)).join('\n'));
+  assert.match(JSON.parse(stopIn(pasted, false, { session_id: 'n9' })).reason, /what is this\?/);
   // A lesson the request's recall brings back needs nothing more.
   const mock = fileURLToPath(new URL('../bench/mock/', import.meta.url));
   const found = join(root, 'found.jsonl');
@@ -613,6 +650,9 @@ async function main() {
     return 0;
   }
   if (command === 'prompt') {
+    if (isNoticeText(payloadField(payload, 'prompt'))) {
+      return 0;
+    }
     const session = sessionIdFrom(payload);
     const state = loadRecallSession(session);
     state.isCodex = process.argv.includes('--envelope');
