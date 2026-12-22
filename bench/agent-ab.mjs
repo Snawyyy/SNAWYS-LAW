@@ -21,8 +21,10 @@
 // stats.json ({ "tokens": n, "tools": n, "seconds": n }). Name the arms
 // with neutral letters: the subagent sees its folder's path. Law-vault
 // probes run in a copy of the arm's own plugin folder, hooks run from that
-// copy (the plugin working on itself); mock probes in a copy of
-// bench/mock. Sessions with no scored probe are skipped.
+// copy (the plugin working on itself); mock and mess probes in a copy of
+// bench/mock or bench/mess. Sessions with no scored probe are skipped. A
+// probe's wrongFacts (stale or wrong-project values) count an answer that
+// misses a fact and gives one as stale; --probes marks it with `!`.
 //
 // claude runs the same sessions in real Claude Code instead of writing
 // briefs: one `claude -p` per message, the first starting the session and
@@ -59,14 +61,17 @@ function copyTree(from, to) {
   cpSync(from, to, { recursive: true, filter: (path) => !SKIPPED_COPY.has(path.split(/[\\/]/).pop()) });
 }
 
-// The workspace a session works in, and its vault, for one probe file.
+// The workspace a session works in, and its vault, for one probe file. A
+// cwd that starts with a bench folder (`mock/kettle`, `mess/toaster`) works
+// in a copy of that folder; the law sets work in a copy of the arm's tree.
 function workspace(set, pluginDir, dir) {
   const config = JSON.parse(readFileSync(join(benchDir, set), 'utf8'));
-  const isMock = config.cwd.startsWith('mock');
+  const [folder, ...rest] = config.cwd.split('/');
   const ws = join(dir, 'ws');
-  if (isMock) {
-    copyTree(join(benchDir, 'mock'), ws);
-    return { config, cwd: join(ws, 'kettle'), vault: join(ws, 'vault'), ws, plugin: pluginDir };
+  if (folder !== '..') {
+    copyTree(join(benchDir, folder), ws);
+    const vault = config.vault.split('/').slice(1).join('/');
+    return { config, cwd: join(ws, ...rest), vault: join(ws, vault), ws, plugin: pluginDir };
   }
   copyTree(pluginDir, ws);
   return { config, cwd: ws, vault: join(ws, 'law-vault'), ws, plugin: ws };
@@ -205,9 +210,11 @@ function score(args) {
   // facts: the one-line rules answer yes/no with `Yes.` or `No.`, and agents
   // often give a value without its code name (`12 lines` for CHUNK_RADIUS).
   const factsOf = new Map();
+  const wrongOf = new Map();
   for (const set of new Set(manifest.sessions.map((session) => session.set))) {
     for (const probe of JSON.parse(readFileSync(join(benchDir, set), 'utf8')).probes) {
       factsOf.set(probe.id, probe.agentFacts || probe.facts || []);
+      wrongOf.set(probe.id, probe.wrongFacts || []);
     }
   }
   const totals = new Map();
@@ -220,7 +227,7 @@ function score(args) {
     }
     const answers = answersOf(readFileSync(answerFile, 'utf8'));
     const stats = existsSync(join(dir, 'stats.json')) ? JSON.parse(readFileSync(join(dir, 'stats.json'), 'utf8')) : {};
-    const sum = totals.get(session.arm) || { sessions: 0, facts: 0, of: 0, tokens: 0, tools: 0, seconds: 0, start: 0, recall: 0, missing: 0 };
+    const sum = totals.get(session.arm) || { sessions: 0, facts: 0, of: 0, tokens: 0, tools: 0, seconds: 0, start: 0, recall: 0, missing: 0, stale: 0 };
     sum.sessions += 1;
     sum.tokens += stats.tokens || 0;
     sum.tools += stats.tools || 0;
@@ -235,14 +242,17 @@ function score(args) {
       const facts = factsOf.get(probe.id) || probe.facts;
       const hits = facts.filter((fact) => new RegExp(fact, 'im').test(answer || '')).length;
       sum.facts += hits;
+      // Stale: a fact missed and a stale or wrong-project value given.
+      const isStale = hits < facts.length && (wrongOf.get(probe.id) || []).some((fact) => new RegExp(fact, 'im').test(answer || ''));
+      sum.stale += isStale ? 1 : 0;
       sum.of += facts.length;
       const key = `${session.arm} ${probe.id}`;
-      perProbe.set(key, `${perProbe.get(key) || ''}${hits}/${facts.length} `);
+      perProbe.set(key, `${perProbe.get(key) || ''}${hits}/${facts.length}${isStale ? '!' : ''} `);
     }
     totals.set(session.arm, sum);
   }
   for (const [arm, sum] of totals) {
-    console.log(`${arm.padEnd(6)} sessions ${sum.sessions}  facts ${sum.facts}/${sum.of}  unanswered ${sum.missing}  `
+    console.log(`${arm.padEnd(6)} sessions ${sum.sessions}  facts ${sum.facts}/${sum.of}  stale ${sum.stale}  unanswered ${sum.missing}  `
       + `tokens ${sum.tokens}  tool calls ${sum.tools}  seconds ${sum.seconds}  `
       + `start chars ${sum.start}  recall chars ${sum.recall}`);
   }

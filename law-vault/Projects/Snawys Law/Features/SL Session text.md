@@ -32,3 +32,6 @@ What a session starts with, built by `lib/law.mjs` for every host.
 - The skill is not injected; sessions load it when they write notes.
 - `rules/answering.md` lets an explicit table request, including "table"
   alone, override the one-line and yes/no limits for that reply only.
+One plugin for Sonnet and Muse: lib/profiles.mjs profileFor uses ctx.model per prompt. Sonnet, unrecognized models and non-omp hosts use the original rules. Only Muse gets rules/muse-vault.md and omp/muse.md automatically. Host prompts stay intact. Switching profiles resets recall and replaces the active rules. SNAWYS_MUSE_MODE only affects Muse. [[muse-agent-bench]]
+In omp, SNAWYS_MUSE_MODE=ask with --tools read is for lookups only. The tool_call hook rejects any non-read tool in this mode, and session_stop skips lessons. This is not file or network isolation.
+SNAWYS_MUSE_MODE=patch in omp/snawys-law.mjs is for externally tested source edits. before_agent_start assigns testing to the reviewer after project rules, tool_call allows read and edit only, session_stop skips vault writes. Enforce read-only test paths outside omp. [[muse-agent-bench]]

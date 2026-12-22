@@ -26,14 +26,16 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { recallText, recallRanking } from '../lib/recall.mjs';
 import { sessionText } from '../lib/law.mjs';
+import { MUSE, STANDARD } from '../lib/profiles.mjs';
 
 const EXPLAIN_LINES = 15;
 // A recall line this long that the session already holds (start text, or
 // recall earlier in the same session) counts as repeated text.
 const REPEAT_MIN_CHARS = 20;
-const DEFAULT_SETS = ['law-probes.json', 'law-holdout.json', 'law-noise.json', 'mock-probes.json', 'mock-holdout.json', 'mock-young.json', 'probes.json', 'holdout.json', 'gaps.json', 'noise.json'];
+const DEFAULT_SETS = ['law-probes.json', 'law-holdout.json', 'law-noise.json', 'mock-probes.json', 'mock-holdout.json', 'mock-young.json', 'mess-toaster.json', 'mess-fridge.json', 'probes.json', 'holdout.json', 'gaps.json', 'noise.json'];
 const benchDir = dirname(fileURLToPath(import.meta.url));
-const args = process.argv.slice(2);
+const profile = process.argv.includes('--muse') ? MUSE : STANDARD;
+const args = process.argv.slice(2).filter((arg) => arg !== '--muse');
 const isSession = args.includes('--session');
 const isChild = args.includes('--child');
 const files = args.filter((arg) => arg !== '--session' && arg !== '--child');
@@ -45,7 +47,7 @@ function probeCwd(config) {
 
 if (files[0] === '--explain') {
   const cwd = files[2] || probeCwd(JSON.parse(readFileSync(join(benchDir, 'law-probes.json'), 'utf8')));
-  const { weights, ranked, floor } = recallRanking(files[1], cwd);
+  const { weights, ranked, floor } = recallRanking(files[1], cwd, profile);
   console.log([...weights].map(([word, weight]) => `${word} ${weight.toFixed(2)}`).join(', '));
   for (const { line, score, shared, evidence } of ranked.slice(0, EXPLAIN_LINES)) {
     const mark = score < floor ? '-' : '+';
@@ -81,6 +83,7 @@ function repeatedChars(recall, held) {
 // Runs one probe file with its own vault, adding its numbers to the totals.
 function runInChild(file, vault) {
   const childArgs = [fileURLToPath(import.meta.url), '--child', ...(isSession ? ['--session'] : []), file];
+  if (profile === MUSE) childArgs.push('--muse');
   const run = spawnSync(process.execPath, childArgs, {
     encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: vault },
   });
@@ -120,16 +123,16 @@ for (const file of sets) {
     console.log(`${file}: skipped, ${config.cwd} is not on this machine`);
     continue;
   }
-  const start = sessionText(cwd);
+  const start = sessionText(cwd, { profile });
   startChars += start.length;
   // One session per file with --session, else a fresh session per probe.
   const startLines = start.split('\n').map((text) => text.trim());
-  let session = { shown: new Set() };
+  let session = { shown: new Set(), profile };
   let seenLines = new Set(startLines);
   let context = start;
   for (const probe of config.probes) {
     if (!isSession) {
-      session = { shown: new Set() };
+      session = { shown: new Set(), profile };
       seenLines = new Set(startLines);
       context = start;
     }

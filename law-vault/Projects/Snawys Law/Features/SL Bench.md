@@ -104,3 +104,13 @@ script; findings go in `Memory\snawys-law\`.
 - The same code gives 17 to 24 tool calls on the 7 law sessions from run
   to run, so a gap of a few calls needs several reps. What the benches
   can and cannot show now: [[limits-2026-12-18]]
+- The messy vault (`node bench/mess-build.mjs`, sets `mess-toaster.json`,
+  `mess-fridge.json`) is the hard bench: four projects that share words,
+  stale notes, `stale` counted in `agent-ab.mjs score`. [[hard-evals-2026-12-19]]
+For local Muse run MUSE_PROMPT=omp/muse.md node bench/muse.mjs audit . medium from this checkout. See README for train, learn, hold and stock comparison. The audit includes a multi-file change. Review final claims and one-line style separately from the fact and patch checks. [[muse-agent-bench]]
+bench/muse.mjs lessons tests five missing facts and known tests three supplied ones with scratch writes enabled. skillBeforeWrite checks prompt inclusion or successful skill read before first append. lessonsAttempted logs proposed text, not proof of recall. [[muse-agent-bench]]
+bench/muse.mjs toaster and fridge run three fact questions and two offline-graded edits each against bench/mess. Inspect firstInput, denied attempts, stale answers and patch reports separately. A check must reach its final marker, not just exit zero. [[muse-agent-bench]]
+bench/muse.mjs transfer checks interval, door-state and capacity. Compare medium with and without SNAWYS_MUSE_MODE=patch under the same 55 second deadline. Only edit tasks opt in. [[muse-agent-bench]]
+bench/muse.mjs boundaries tests signed log parsing, zero overrides and null handling. gradingError distinguishes a file mismatch from a failed offline assertion. Do not execute tool text from model replies or grader diagnostics. [[muse-agent-bench]]
+bench/muse.mjs symbols asks four read-only flag and cutoff questions. Compare calls and time as well as accuracy in both orders. [[muse-agent-bench]]
+Run node bench/profile-check.mjs for model switches. Use --muse on recall-check.mjs and learn-check.mjs to select Muse offline. Omit MUSE_PROMPT for automatic routing in bench/muse.mjs; explicit overrides are for comparisons only.

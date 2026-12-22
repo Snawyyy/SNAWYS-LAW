@@ -4,6 +4,9 @@ Changes that landed in the plugin, by day, newest first. Seeded
 2026-12-15 from `git log`.
 
 ## 2026-12-22
+- 1.11.0 joins the two lines that had grown apart: Codex-only tool advice
+  and the wiki title fallback (1.9.1) with the Muse profile and shorter
+  recall text (1.10.0). One clone now serves Claude Code, Codex and omp.
 - A host's own notices (a background command that ended, a compaction
   summary) are no request: reminders quoting one fell from 13 to 0 over 25
   real sessions, and leads sent for them from 119,062 characters to 0.
@@ -11,6 +14,29 @@ Changes that landed in the plugin, by day, newest first. Seeded
 - No rewording is asked for after requests like "done" or "yes", which
   find no line whatever it says (`canRecall`): 172 to 157 reminders over
   40 real sessions. [[Memory/snawys-law/notices-2026-12-22|notices-2026-12-22]]
+
+## 2026-12-21
+- One plugin selects standard Sonnet or optimized Muse rules in omp at each prompt. [[muse-agent-bench]]
+- Recall can find flags and named constants in the project wiki when normal search finds nothing. [[muse-agent-bench]]
+- Muse benchmark: three new boundary cases and failure details from the offline grader. [[muse-agent-bench]]
+- Opt-in Muse patch mode leaves tests to the reviewer and limits tools to read and edit. [[muse-agent-bench]]
+- Muse: each recall lead now comes with note text up to 7 lines each side (`CHUNK_RADIUS`), 5,000 characters total (`CHUNK_BUDGET`), at most 7 leads. Separate instructions for local fixes and interface changes. Toaster and Fridge trials: [[muse-agent-bench]].
+- Small vaults find a symbol-only snooze lesson after writing it: 3/3 replay locations vs none. [[muse-agent-bench]]
+- Direct vault lesson sequence: 7/7 skill reads before writing vs 4/7, 7/7 recalled vs 6/7. Do not request corrections in append-only sessions. [[muse-agent-bench]]
+- Muse branch: compact opt-in omp prompt, lookup-only mode, focused recall and one-read lesson reminders. Local agent benchmark and limits: [[muse-agent-bench]].
+
+## 2026-12-20
+- 1.10.0: recall sends each line's text once (a lead a chunk shows is its
+  place alone) and writes paths relative to the vault: recall text -13%,
+  agent facts 101/101, tool calls inside run-to-run spread. A lead header
+  telling agents to trust the shown text gave no gain. [[usage-2026-12-20]]
+
+## 2026-12-19
+- Hard evals on a big messy vault (`bench/mess/`): stale notes, questions
+  over two notes and other projects, long sessions. The plugin ties no
+  plugin on facts (30/30) with half the tool calls (13 vs 25); a sibling
+  project recall scope and a once-per-session lead header gave no gain.
+  [[hard-evals-2026-12-19]]
 
 ## 2026-12-18
 - 1.9.1 fixes Codex repeat detection at the hook entry point. Targeted
@@ -95,8 +121,7 @@ Changes that landed in the plugin, by day, newest first. Seeded
   [[SL Session text]], [[plugin-vault-startup]].
 - Rank history candidates, build reviewed probes and compare paired costs
   and facts. [[history-profile]]
-- Recall leads carry the note text around them (`CHUNK_RADIUS` 12
-  lines each side, `CHUNK_BUDGET` 6,000 characters), replacing the ask
+- Recall added surrounding text (original limits superseded on the Muse branch, see [[SL Recall]]), replacing the ask
   to read 40 lines around each lead. PortsApp A/B vs 15ea2ec: Sonnet
   cost $0.126 to $0.065, Haiku $0.091 to $0.068, turns to 2.75 on both.
   [[Memory/snawys-law/recall-chunks-2026-12-15|recall-chunks-2026-12-15]]

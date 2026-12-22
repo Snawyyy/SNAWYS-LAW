@@ -2,7 +2,7 @@
   "name": "snawys_law",
   "displayName": "Snawy's Law",
   "description": "Snawy's answering, work and vault rules: one-line replies, one commit per change, project notes in one vault.",
-  "version": "1.9.1",
+  "version": "1.11.0",
   "author": {
     "name": "Snawy",
     "email": "etanss9911@gmail.com"

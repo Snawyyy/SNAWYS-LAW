@@ -32,7 +32,8 @@ Every file in the plugin repo and its job. A new file gets its line here.
   (`stop`), `SubagentStart` (`subagent`, `subagent-project`).
 - `hooks/snawys.mjs`: the hook commands, the statusline badge, and
   `--self-test` (recall, project cut, carried vault, stop nudge).
-- `omp/snawys-law.mjs`: omp extension doing the hooks' work:
+- `omp/snawys-law.mjs`: omp runs no command hooks, so this extension does
+  the hooks' work and injects the text:
   `before_agent_start` adds the session text and the leads, `tool_call`
   counts calls, `session_stop` sends the nudge.
 - `mcp/vault-server.mjs`: the `vault_*` MCP server, stdio JSON-RPC, and
@@ -82,7 +83,11 @@ Every file in the plugin repo and its job. A new file gets its line here.
   vault (`mock/vault/`, project Kettle, memory `Memory/kettle`), so tests
   have a normal project; `mock-probes.json` its questions,
   `mock-gaps.json` facts only its code holds, with lesson lines,
-  `mock-young.json` one-topic questions on the young mock vault. `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the
+  `mock-young.json` one-topic questions on the young mock vault.
+  `mess-build.mjs` builds `mess/`: a big messy vault (four appliance projects
+  that share words, stale notes overruled by newer ones, about 2,200 lines)
+  with code folders; `mess-toaster.json` and `mess-fridge.json` its hard
+  questions, with `wrongFacts` for stale or wrong-project answers. `probes.json`, `holdout.json`, `gaps.json`, `noise.json`: the
   gamedev questions.
   [[SL Bench]]
 
@@ -105,3 +110,7 @@ Every file in the plugin repo and its job. A new file gets its line here.
   `reminder` in `lib/codex-tools.mjs`. `codexHooksSelfTest` tests repeats.
 
 - bench/codex-usage.mjs counts unique responses and matches output to the original call ID.
+
+- omp/muse.md: compact coding prompt for manual opt-in. bench/muse.mjs: trial runs local omp in bubblewrap and scores independent checks. bench/muse-guard.mjs: guard filters tools. bench/muse-learn.mjs: learn exposes appendToNote in a scratch vault. [[SL Bench]]
+lib/profiles.mjs profileFor selects STANDARD or MUSE from ctx.model at before_agent_start in omp/snawys-law.mjs. lib/law.mjs rulesText selects rules/vault.md or rules/muse-vault.md. Only Muse gets omp/muse.md. [[SL Session text]]
+bench/profile-check.mjs: alternating Sonnet/Muse checks for prompt, tool permissions, recall and lesson thresholds. [[SL Bench]]

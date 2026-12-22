@@ -571,7 +571,7 @@ function carriedSelfTest() {
   }).stdout;
   assert.match(hook('project', { cwd: deep }), /This session's project: Repo\.[\s\S]*The carried hub\./);
   const leads = JSON.parse(hook('prompt', { prompt: 'Where do hornets nest?', cwd: deep }));
-  assert.match(leads.hookSpecificOutput.additionalContext, /repo-notes[\\/]hornets\.md:1: hornets nest/);
+  assert.match(leads.hookSpecificOutput.additionalContext, /repo-notes[\\/]hornets\.md:1\n[^]*hornets nest/);
   rmSync(root, { recursive: true, force: true });
 }
 
@@ -591,7 +591,9 @@ function recallSelfTest() {
     input: payload, encoding: 'utf8', env: { ...process.env, SNAWYS_VAULT: vault },
   });
   const context = JSON.parse(run.stdout).hookSpecificOutput.additionalContext;
-  assert.match(context, /wasps\.md:2: description: wasps stop attacking past give_up_range 40/);
+  // The lead names its line; the chunk below carries the text once.
+  assert.match(context, /wasps\.md:2\n/);
+  assert.equal(context.split('give_up_range 40').length, 2);
   // In one session the note text comes once; a new start sends it again.
   const config = join(root, 'config');
   const inSession = (command, prompt) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), command], {

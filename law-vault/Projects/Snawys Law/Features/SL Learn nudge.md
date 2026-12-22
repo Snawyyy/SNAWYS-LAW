@@ -4,8 +4,7 @@ Before a task stops, one reminder to write the vault line that would have
 led it straight to the answer, and one more if that line would not come
 back for the same request. `lib/learn.mjs`.
 
-- `needsLesson(calls)`: at least `MIN_CODE_READS` (2) code reads and no
-  vault write in the task's tool calls.
+- `needsLesson(calls)`: at least two code reads by default, one code read for Muse, and no vault write. For Muse only, skip the stop reminder if neither a vault write command nor bash is available. Bash can expose MCP commands but does not guarantee the server exists. The reminder returns to the original request. [[muse-agent-bench]]
 - `toolKind`: `vault-write` for the `vault_create|append|replace` tools,
   or a file write inside `vaultDir` or any `law-vault/`; `other` for any
   vault tool or path (either slash, any case on Windows), `skill://`
@@ -33,3 +32,4 @@ back for the same request. `lib/learn.mjs`.
 - Judge a change with `node bench/nudge-replay.mjs <base> <ab label>`:
   both versions' decision on the same recorded runs.
   [[Memory/snawys-law/nudge-fix-2026-12-15|nudge-fix-2026-12-15]]
+lessonWorkflow names a direct vault_append tool in omp outside ask mode. stopNudge skips rewording with canReplace=false: a second append leaves duplicates. Bash may expose replacement commands. [[muse-agent-bench]]

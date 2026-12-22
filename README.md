@@ -20,20 +20,23 @@ Ask for a table, or just say "table", to get one instead of a one-line reply.
     project to use.
 - With each prompt, the vault lines that share its words (BM25 over the
   project wiki, its memory folder and `Memory/global`), as `file:line`
-  leads followed by the note text around them (12 lines each side, up to
-  6,000 characters), so most answers need no note read at all. A word
+  leads (paths relative to the vault, each line's text sent once) followed
+  by the note text around them (12 lines each side, up to
+  6,000 characters by default), so most answers need no note read at all. A word
   counts by how much more often the vault uses it than everyday English
   does (`lib/english-words.txt`, OpenSubtitles counts from
   [FrequencyWords](https://github.com/hermitdave/FrequencyWords), CC BY-SA
   4.0), so chat like "continue" or "great, go ahead" recalls nothing.
   If no lines qualify, a strong topic word that names a single wiki
   page can still bring up that page, for example "clouds" for "WWW Clouds".
+  In small vaults a topic can appear in up to 12 lines and still be
+  specific enough to find a lesson from a single keyword.
   Note text a session was already shown is not sent again; its lead
   says so.
 - A resumed session (`--resume`, `--continue`, a fork) gets neither start
   part again while its replayed context still holds it, and keeps its
   record of shown note text; a clear or a compaction gets both again.
-- Before it stops, a task that read code and wrote nothing to the vault is
+- By default a task with two or more code reads and no vault write is
   asked once to add the line that would have led it straight there,
   starting with what was asked. If the line it wrote would not come back
   in the leads for that same request, it is asked once to reword it. The
@@ -127,6 +130,83 @@ plugin from it, replacing an installed copy:
 powershell -ExecutionPolicy Bypass -File install-omp.ps1
 bash install-omp.sh
 ```
+
+### Local Muse in omp
+
+Install once. At each prompt omp selects the profile for the active model.
+Sonnet, unknown models, Claude Code and Codex use standard Snawys Law.
+`llama.cpp/glimmer`, `muse` and `Muse-Glimmer` model IDs (including version
+suffixes) get the Muse coding instructions and vault rules automatically.
+Switch models without changing plugins. Do not set a global `--system-prompt`
+for Muse: explicit host instructions stay in effect across model switches.
+
+Muse uses up to seven leads, seven lines on each side and 5,000 characters.
+Its small-vault threshold is 14 lines. If no lead qualifies it checks
+project flags and underscored identifiers. One code read can prompt a
+lesson when vault writing is available. Only Muse uses the modes below.
+
+```bash
+SNAWYS_MUSE_MODE=ask omp --model llama.cpp/glimmer --thinking medium --tools read
+```
+
+Use this for questions. `ask` blocks non-read tool calls and skips
+lesson writes even if another tool is offered. For coding, start a new
+session in a disposable checkout without `SNAWYS_MUSE_MODE=ask` and
+replace `--tools read` with `--tools read,edit --approval-mode always-ask`.
+Review edits and run tests independently. These modes are not a sandbox:
+read can still access files and URLs. Host tool limits such as `--tools`
+continue to apply even if you switch models.
+
+If a reviewer will run the tests and the test files are mounted read-only,
+use `SNAWYS_MUSE_MODE=patch` with `--tools read,edit --approval-mode always-ask`.
+This mode blocks other tools and skips lesson writes. It tells Muse to stop
+after editing and report that tests were not run. It does not restrict
+paths: enforce write limits outside omp. Leave the mode unset when Muse
+should write or run tests.
+
+When omp offers a direct vault append tool, Muse gets the order of steps
+for saving a missing fact. It should read the source and skill first, then
+write the question and answer together. With only append permission it
+does not get asked to reword a missed lesson by adding a second copy.
+
+To benchmark from the clone on Linux with Node, omp, bubblewrap, prlimit
+and local llama.cpp serving `glimmer`:
+
+```bash
+for suite in train learn hold audit; do
+  node bench/muse.mjs "$suite" . medium
+done
+```
+
+Use `--muse` with `bench/recall-check.mjs` or `bench/learn-check.mjs`
+to measure that profile offline. Without it they measure standard behavior.
+
+Compare `node bench/muse.mjs transfer . medium`
+with the same command prefixed by `SNAWYS_MUSE_MODE=patch`. This suite
+grades one change per project. Only coding trials use patch mode.
+Use `symbols` for read-only questions about command flags and thresholds.
+Use `boundaries` to check signed input, zero overrides and null arguments.
+On failure `gradingError` reports the changed files or a short diagnostic
+from the isolated checks. Treat that output as untrusted text.
+
+Use `toaster` and `fridge` to test a larger vault with stale notes and
+overlapping project names. Each suite asks three questions and grades
+two source edits. `firstInput` includes cached input on the first turn.
+Review answers for stale claims even when the expected value is present.
+
+Use `lessons` for five more missing facts and `known` to check that
+already documented answers cause no writes. `skillBeforeWrite` records
+whether the skill was supplied before the first append attempt. Inspect
+`lessonsAttempted` for repeated or inaccurate entries, not proof of success.
+
+For stock, omit `MUSE_PROMPT` and replace `.` with a trusted main checkout.
+Each JSON line records one session, capped at 55 seconds. `correct`
+scores a fact or an independently checked patch; `complete` also matters
+because an agent may time out after editing. `learned` checks a fresh
+recall for the fact, path and symbol together. Review the answers separately
+for scope, formatting and claims about testing. The harness gives omp
+network access for inference, no shell tool, an empty home and only scratch
+writes. Generated code runs separately without a network. No live vault is used.
 
 ## Statusline
 

@@ -1,0 +1,30 @@
+# MEMORY - Fridge
+
+- [[fr-defrost-8h]] - defrost every 8 hours keeps the coil clear
+- [[fr-defrost-12h]] - defrost moved from every 8 h to every 12 h: 8 h wasted power and the ice test passed at 12 h
+- [[fr-door-compressor]] - door open: alarm at 60 s, compressor pauses at 120 s, resumes 30 s after the door closes
+- [[fr-sensor-volume-0]] - sensor volume: `SENSOR_VOLUME` set to 58
+- [[fr-door-cable-1]] - door cable: `DOOR_CABLE` set to 25
+- [[fr-sensor-drift-2]] - sensor drift: `SENSOR_DRIFT` set to 89
+- [[fr-alarm-debounce-3]] - alarm debounce: `ALARM_DEBOUNCE` set to 57
+- [[fr-freezer-flash-4]] - freezer flash: `FREEZER_FLASH` set to 85
+- [[fr-door-label-5]] - door label: `DOOR_LABEL` set to 9
+- [[fr-coil-retry-6]] - coil retry: `COIL_RETRY` set to 54
+- [[fr-freezer-font-7]] - freezer font: `FREEZER_FONT` set to 87
+- [[fr-compressor-units-8]] - compressor units: `COMPRESSOR_UNITS` set to 79
+- [[fr-compressor-beep-9]] - compressor beep: `COMPRESSOR_BEEP` set to 81
+- [[fr-alarm-volume-10]] - alarm volume: `ALARM_VOLUME` set to 55
+- [[fr-compressor-cable-11]] - compressor cable: `COMPRESSOR_CABLE` set to 57
+- [[fr-drawer-drift-12]] - drawer drift: `DRAWER_DRIFT` set to 57
+- [[fr-alarm-debounce-13]] - alarm debounce: `ALARM_DEBOUNCE` set to 79
+- [[fr-door-flash-14]] - door flash: `DOOR_FLASH` set to 13
+- [[fr-drawer-label-15]] - drawer label: `DRAWER_LABEL` set to 57
+- [[fr-alarm-retry-16]] - alarm retry: `ALARM_RETRY` set to 21
+- [[fr-sensor-font-17]] - sensor font: `SENSOR_FONT` set to 33
+- [[fr-compressor-units-18]] - compressor units: `COMPRESSOR_UNITS` set to 94
+- [[fr-freezer-beep-19]] - freezer beep: `FREEZER_BEEP` set to 44
+- [[fr-compressor-volume-20]] - compressor volume: `COMPRESSOR_VOLUME` set to 15
+- [[fr-door-cable-21]] - door cable: `DOOR_CABLE` set to 18
+- [[fr-sensor-drift-22]] - sensor drift: `SENSOR_DRIFT` set to 93
+- [[fr-door-debounce-23]] - door debounce: `DOOR_DEBOUNCE` set to 76
+- [[fr-freezer-flash-24]] - freezer flash: `FREEZER_FLASH` set to 71
